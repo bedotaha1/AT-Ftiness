@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">at-fitness-web</string>
+    <string name="title_activity_main">at-fitness-web</string>
+    <string name="package_name">com.atfitness.at</string>
+    <string name="custom_url_scheme">com.atfitness.at</string>
+</resources>

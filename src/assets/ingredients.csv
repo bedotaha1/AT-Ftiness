@@ -1,0 +1,383 @@
+Food Name,Brand Name,Category,Calories (kcal),Protein (g),Carbs (g),Fat (g),Fiber (g),Sugar (g)
+Chicken Breast (Raw),Generic,Protein,120,22.5,0.0,2.6,0.0,0.0
+Chicken Breast (Cooked),Generic,Protein,165,31.0,0.0,3.6,0.0,0.0
+Chicken Thigh (Raw),Generic,Protein,119,19.7,0.0,4.0,0.0,0.0
+Ground Beef 90/10 (Raw),Generic,Protein,176,20.0,0.0,10.0,0.0,0.0
+Beef Steak (Sirloin, Raw),Generic,Protein,144,22.8,0.0,5.2,0.0,0.0
+Turkey Breast (Raw),Generic,Protein,114,23.7,0.0,1.5,0.0,0.0
+Salmon (Raw),Generic,Protein,208,20.4,0.0,13.4,0.0,0.0
+Tuna (Canned in Water),Generic,Protein,86,19.4,0.0,0.9,0.0,0.0
+Tilapia (Raw),Generic,Protein,96,20.1,0.0,1.7,0.0,0.0
+Shrimp (Raw),Generic,Protein,85,20.1,0.2,0.5,0.0,0.0
+Whole Egg (Raw),Generic,Protein,143,12.6,0.7,9.5,0.0,0.2
+Egg White (Raw),Generic,Protein,52,10.9,0.7,0.2,0.0,0.7
+Tofu (Firm),Generic,Protein,144,15.8,2.8,8.7,2.3,0.0
+Tempeh,Generic,Protein,192,20.3,7.6,10.8,0.0,0.0
+White Rice (Cooked),Generic,Grains,130,2.7,28.2,0.3,0.4,0.1
+Brown Rice (Cooked),Generic,Grains,112,2.3,23.5,0.8,1.8,0.3
+Jasmine Rice (Cooked),Generic,Grains,130,2.7,28.0,0.3,0.4,0.1
+Oats (Rolled, Dry),Generic,Grains,389,16.9,66.3,6.9,10.6,0.8
+Sweet Potato (Raw),Generic,Carbohydrates,86,1.6,20.1,0.1,3.0,4.2
+Sweet Potato (Baked),Generic,Carbohydrates,90,2.0,20.7,0.1,3.3,6.5
+Potato (White, Raw),Generic,Carbohydrates,77,2.0,17.5,0.1,2.2,0.8
+Potato (White, Baked),Generic,Carbohydrates,93,2.5,21.2,0.1,2.2,1.2
+Quinoa (Cooked),Generic,Grains,120,4.4,21.3,1.9,2.8,0.9
+Pasta (Wheat, Dry),Generic,Carbohydrates,371,13.0,74.7,1.5,3.2,2.7
+Pasta (Wheat, Cooked),Generic,Carbohydrates,158,5.8,30.9,0.9,1.8,0.6
+Bread (White),Generic,Carbohydrates,266,8.9,49.4,3.3,2.7,4.3
+Bread (Whole Wheat),Generic,Carbohydrates,252,12.5,42.7,3.4,6.0,4.3
+Lentils (Cooked),Generic,Carbohydrates,116,9.0,20.1,0.4,7.9,1.8
+Chickpeas (Cooked),Generic,Carbohydrates,164,8.9,27.4,2.6,7.6,4.8
+Black Beans (Cooked),Generic,Carbohydrates,132,8.9,23.7,0.5,8.7,0.3
+Olive Oil (Extra Virgin),Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Coconut Oil,Generic,Fats,862,0.0,0.0,100.0,0.0,0.0
+Butter,Generic,Fats,717,0.9,0.1,81.1,0.0,0.1
+Almonds (Raw),Generic,Fats,579,21.2,21.6,49.9,12.5,4.4
+Walnuts (Raw),Generic,Fats,654,15.2,13.7,65.2,6.7,2.6
+Peanuts (Raw),Generic,Fats,567,25.8,16.1,49.2,8.5,4.7
+Peanut Butter (Natural),Generic,Fats,588,25.1,20.0,50.4,6.0,9.2
+Almond Butter (Natural),Generic,Fats,614,21.0,18.8,55.5,10.3,4.4
+Avocado (Raw),Generic,Fats,160,2.0,8.5,14.7,6.7,0.7
+Chia Seeds,Generic,Fats,486,16.5,42.1,30.7,34.4,0.0
+Flaxseeds (Ground),Generic,Fats,534,18.3,28.9,42.2,27.3,1.6
+Broccoli (Raw),Generic,Vegetables,34,2.8,6.6,0.4,2.6,1.7
+Spinach (Raw),Generic,Vegetables,23,2.9,3.6,0.4,2.2,0.4
+Asparagus (Raw),Generic,Vegetables,20,2.2,3.9,0.1,2.1,1.9
+Zucchini (Raw),Generic,Vegetables,17,1.2,3.1,0.3,1.0,2.5
+Cauliflower (Raw),Generic,Vegetables,25,1.9,5.0,0.3,2.0,1.9
+Carrots (Raw),Generic,Vegetables,41,0.9,9.6,0.2,2.8,4.7
+Bell Pepper (Red, Raw),Generic,Vegetables,31,1.0,6.0,0.3,2.1,4.2
+Bell Pepper (Green, Raw),Generic,Vegetables,20,0.9,4.6,0.2,1.7,2.4
+Onion (Raw),Generic,Vegetables,40,1.1,9.3,0.1,1.7,4.2
+Garlic (Raw),Generic,Vegetables,149,6.4,33.1,0.5,2.1,1.0
+Tomato (Raw),Generic,Vegetables,18,0.9,3.9,0.2,1.2,2.6
+Cucumber (Raw),Generic,Vegetables,15,0.7,3.6,0.1,0.5,1.7
+Mushrooms (White, Raw),Generic,Vegetables,22,3.1,3.3,0.3,1.0,2.0
+Green Beans (Raw),Generic,Vegetables,31,1.8,7.0,0.2,2.7,3.3
+Cabbage (Raw),Generic,Vegetables,25,1.3,5.8,0.1,2.5,3.2
+Apple (Raw),Generic,Fruits,52,0.3,13.8,0.2,2.4,10.4
+Banana (Raw),Generic,Fruits,89,1.1,22.8,0.3,2.6,12.2
+Orange (Raw),Generic,Fruits,47,0.9,11.8,0.1,2.4,9.4
+Strawberries (Raw),Generic,Fruits,32,0.7,7.7,0.3,2.0,4.9
+Blueberries (Raw),Generic,Fruits,57,0.7,14.5,0.3,2.4,10.0
+Raspberries (Raw),Generic,Fruits,52,1.2,11.9,0.7,6.5,4.4
+Grapes (Red/Green, Raw),Generic,Fruits,69,0.7,18.1,0.2,0.9,15.5
+Watermelon (Raw),Generic,Fruits,30,0.6,7.6,0.2,0.4,6.2
+Pineapple (Raw),Generic,Fruits,50,0.5,13.1,0.1,1.4,9.9
+Mango (Raw),Generic,Fruits,60,0.8,15.0,0.4,1.6,13.7
+Peach (Raw),Generic,Fruits,39,0.9,9.5,0.3,1.5,8.4
+Milk (Whole, 3.25%),Generic,Dairy,61,3.2,4.8,3.3,0.0,5.1
+Milk (Skim, 0%),Generic,Dairy,34,3.4,5.0,0.1,0.0,5.1
+Greek Yogurt (Plain, Nonfat),Generic,Dairy,59,10.3,3.6,0.4,0.0,3.2
+Greek Yogurt (Plain, Whole Milk),Generic,Dairy,97,9.0,4.0,5.0,0.0,4.0
+Cottage Cheese (2%),Generic,Dairy,84,11.0,4.3,2.3,0.0,4.1
+Cheddar Cheese,Generic,Dairy,403,24.9,1.3,33.1,0.0,0.5
+Mozzarella (Part Skim),Generic,Dairy,254,24.3,2.8,15.9,0.0,1.0
+Whey Protein Isolate,Generic,Supplements,359,80.0,5.0,1.0,0.0,2.0
+Whey Protein Concentrate,Generic,Supplements,380,72.0,10.0,6.0,0.0,5.0
+Creatine Monohydrate,Generic,Supplements,0,0.0,0.0,0.0,0.0,0.0
+Honey,Generic,Carbohydrates,304,0.3,82.4,0.0,0.2,82.1
+Maple Syrup,Generic,Sauces,260,0.0,67.0,0.1,0.0,60.4
+Sugar (White),Generic,Carbohydrates,387,0.0,100.0,0.0,0.0,100.0
+Ketchup,Generic,Sauces,101,1.0,27.4,0.1,0.3,21.8
+Mustard (Yellow),Generic,Sauces,60,3.8,5.8,3.3,3.3,0.0
+Mayonnaise,Generic,Sauces,680,1.0,0.6,74.9,0.0,0.0
+Soy Sauce,Generic,Sauces,53,5.5,4.9,0.1,0.8,0.4
+Sriracha,Generic,Sauces,120,2.0,24.0,1.0,2.0,20.0
+Balsamic Vinegar,Generic,Other,88,0.5,17.0,0.0,0.0,15.0
+Apple Cider Vinegar,Generic,Other,21,0.0,0.9,0.0,0.0,0.4
+Pickles (Dill),Generic,Vegetables,11,0.3,2.3,0.2,1.2,1.1
+Jalapeno (Raw),Generic,Vegetables,29,0.9,6.5,0.4,2.8,4.1
+Black Olives,Generic,Fats,116,0.8,6.0,10.9,1.6,0.0
+Hummus,Generic,Fats,166,7.9,14.3,9.6,6.0,0.3
+Pita Bread,Generic,Carbohydrates,275,9.8,55.7,1.2,2.2,1.0
+Tortilla (Flour),Generic,Carbohydrates,297,8.0,49.3,7.5,2.4,2.5
+Tortilla (Corn),Generic,Carbohydrates,218,5.7,46.0,2.8,6.2,1.5
+Popcorn (Air Popped),Generic,Snacks,387,13.0,77.9,4.5,14.5,0.9
+Dark Chocolate (70%),Generic,Snacks,598,7.8,45.9,42.6,10.9,24.0
+Turkey Bacon (Cooked),Generic,Protein,368,29.6,3.1,25.4,0.0,0.0
+Ground Turkey 93/7 (Raw),Generic,Protein,150,18.7,0.0,8.3,0.0,0.0
+Cod (Raw),Generic,Protein,82,17.8,0.0,0.7,0.0,0.0
+Mahi-Mahi (Raw),Generic,Protein,85,18.5,0.0,0.7,0.0,0.0
+Scallops (Raw),Generic,Protein,69,12.1,3.2,0.5,0.0,0.0
+Crab Meat (Cooked),Generic,Protein,84,18.1,0.0,0.7,0.0,0.0
+Lobster (Cooked),Generic,Protein,89,19.0,0.0,0.9,0.0,0.0
+Lamb (Leg, Raw),Generic,Protein,195,19.9,0.0,12.2,0.0,0.0
+Veal (Raw),Generic,Protein,114,21.3,0.0,2.6,0.0,0.0
+Venison (Raw),Generic,Protein,120,23.0,0.0,2.4,0.0,0.0
+Duck Breast (Raw),Generic,Protein,123,19.3,0.0,4.6,0.0,0.0
+Plantain (Raw),Generic,Carbohydrates,122,1.3,31.9,0.4,2.3,15.0
+Yam (Raw),Generic,Carbohydrates,118,1.5,27.9,0.2,4.1,0.5
+Butternut Squash (Raw),Generic,Carbohydrates,45,1.0,11.7,0.1,2.0,2.2
+Acorn Squash (Raw),Generic,Carbohydrates,40,0.8,10.4,0.1,1.5,0.0
+Spaghetti Squash (Raw),Generic,Carbohydrates,31,0.6,6.9,0.6,1.5,2.8
+Pumpkin (Raw),Generic,Carbohydrates,26,1.0,6.5,0.1,0.5,2.8
+Green Peas (Raw),Generic,Vegetables,81,5.4,14.5,0.4,5.1,5.7
+Edamame (Cooked),Generic,Vegetables,121,11.9,8.9,5.2,5.2,2.2
+Kidney Beans (Cooked),Generic,Carbohydrates,127,8.7,22.8,0.5,6.4,0.3
+Navy Beans (Cooked),Generic,Carbohydrates,140,8.2,26.0,0.6,10.5,0.3
+Pinto Beans (Cooked),Generic,Carbohydrates,143,9.0,26.2,0.7,9.0,0.3
+Soybeans (Cooked),Generic,Vegetables,172,16.6,9.9,9.0,6.0,3.0
+Macadamia Nuts (Raw),Generic,Fats,718,7.9,13.8,75.8,8.6,4.6
+Pecans (Raw),Generic,Fats,691,9.2,13.9,72.0,9.6,4.0
+Pistachios (Raw),Generic,Fats,562,20.2,27.2,45.3,10.6,7.7
+Cashews (Raw),Generic,Fats,553,18.2,30.2,43.8,3.3,5.9
+Brazil Nuts (Raw),Generic,Fats,659,14.3,12.3,67.1,7.5,2.3
+Pine Nuts (Raw),Generic,Fats,673,13.7,13.1,68.4,3.7,3.6
+Sunflower Seeds (Raw),Generic,Fats,584,20.8,20.0,51.5,8.6,2.6
+Pumpkin Seeds (Raw),Generic,Fats,559,30.2,10.7,49.1,6.0,1.4
+Hemp Seeds,Generic,Fats,553,31.6,8.7,48.8,4.0,1.5
+Sesame Seeds,Generic,Fats,573,17.7,23.4,49.7,11.8,0.3
+Tahini,Generic,Fats,595,17.0,21.2,53.8,9.3,0.5
+Butter (Unsalted),Generic,Fats,717,0.9,0.1,81.1,0.0,0.1
+Ghee,Generic,Fats,898,0.3,0.0,99.5,0.0,0.0
+Tallow (Beef),Generic,Fats,902,0.0,0.0,100.0,0.0,0.0
+Avocado Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Sesame Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Canola Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Peanut Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Soybean Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Corn Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Grapeseed Oil,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Artichoke (Raw),Generic,Vegetables,47,3.3,10.5,0.2,5.4,1.0
+Eggplant (Raw),Generic,Vegetables,25,1.0,5.9,0.2,3.0,3.5
+Celery (Raw),Generic,Vegetables,16,0.7,3.0,0.2,1.6,1.3
+Radish (Raw),Generic,Vegetables,16,0.7,3.4,0.1,1.6,1.9
+Turnip (Raw),Generic,Vegetables,28,0.9,6.4,0.1,1.8,3.8
+Beets (Raw),Generic,Vegetables,43,1.6,9.6,0.2,2.8,6.8
+Brussels Sprouts (Raw),Generic,Vegetables,43,3.4,9.0,0.3,3.8,2.2
+Kale (Raw),Generic,Vegetables,35,2.9,4.4,1.5,4.1,1.0
+Arugula (Raw),Generic,Vegetables,25,2.6,3.7,0.7,1.6,2.0
+Iceberg Lettuce (Raw),Generic,Vegetables,14,0.9,3.0,0.1,1.2,2.0
+Romaine Lettuce (Raw),Generic,Vegetables,17,1.2,3.3,0.3,2.1,1.2
+Bok Choy (Raw),Generic,Vegetables,13,1.5,2.2,0.2,1.0,1.2
+Swiss Chard (Raw),Generic,Vegetables,19,1.8,3.7,0.2,1.6,1.1
+Collard Greens (Raw),Generic,Vegetables,32,3.0,5.4,0.6,4.0,0.5
+Watercress (Raw),Generic,Vegetables,11,2.3,1.3,0.1,0.5,0.2
+Leeks (Raw),Generic,Vegetables,61,1.5,14.2,0.3,1.8,3.9
+Scallions (Raw),Generic,Vegetables,32,1.8,7.3,0.2,2.6,2.3
+Parsnips (Raw),Generic,Vegetables,75,1.2,18.0,0.3,4.9,4.8
+Rutabaga (Raw),Generic,Vegetables,38,1.1,8.6,0.2,2.3,4.5
+Kohlrabi (Raw),Generic,Vegetables,27,1.7,6.2,0.1,3.6,2.6
+Okra (Raw),Generic,Vegetables,33,1.9,7.5,0.2,3.2,1.5
+Snow Peas (Raw),Generic,Vegetables,42,2.8,7.6,0.2,2.6,4.0
+Sugar Snap Peas (Raw),Generic,Vegetables,42,2.8,7.6,0.2,2.6,4.0
+Cherry Tomatoes (Raw),Generic,Vegetables,18,0.9,3.9,0.2,1.2,2.6
+Tomatillo (Raw),Generic,Vegetables,32,1.0,5.8,1.0,1.9,3.9
+Plum (Raw),Generic,Fruits,46,0.7,11.4,0.3,1.4,9.9
+Apricot (Raw),Generic,Fruits,48,1.4,11.1,0.4,2.0,9.2
+Nectarine (Raw),Generic,Fruits,44,1.1,10.6,0.3,1.7,7.9
+Cherry (Raw),Generic,Fruits,63,1.1,16.0,0.2,2.1,12.8
+Kiwi (Raw),Generic,Fruits,61,1.1,14.7,0.5,3.0,9.0
+Papaya (Raw),Generic,Fruits,43,0.5,10.8,0.3,1.7,7.8
+Pomegranate (Raw),Generic,Fruits,83,1.7,18.7,1.2,4.0,13.7
+Fig (Raw),Generic,Fruits,74,0.8,19.2,0.3,2.9,16.3
+Date (Medjool),Generic,Fruits,277,1.8,75.0,0.2,6.7,66.5
+Raisins,Generic,Fruits,299,3.1,79.2,0.5,3.7,59.2
+Prunes,Generic,Fruits,240,2.2,63.9,0.4,7.1,38.1
+Grapefruit (Raw),Generic,Fruits,42,0.8,10.7,0.1,1.6,6.9
+Lemon (Raw),Generic,Fruits,29,1.1,9.3,0.3,2.8,2.5
+Lime (Raw),Generic,Fruits,30,0.7,10.5,0.2,2.8,1.7
+Cranberries (Raw),Generic,Fruits,46,0.4,12.2,0.1,4.6,4.0
+Blackberries (Raw),Generic,Fruits,43,1.4,9.6,0.5,5.3,4.9
+Cantaloupe (Raw),Generic,Fruits,34,0.8,8.2,0.2,0.9,7.9
+Honeydew (Raw),Generic,Fruits,36,0.5,9.1,0.1,0.8,8.1
+Pear (Raw),Generic,Fruits,57,0.4,15.2,0.1,3.1,9.7
+Avocado Oil Spray,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Olive Oil Spray,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Canola Oil Spray,Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Balsamic Glaze,Generic,Sauces,266,0.0,66.6,0.0,0.0,60.0
+Soy Sauce (Low Sodium),Generic,Sauces,43,5.5,5.3,0.1,0.8,0.4
+Oyster Sauce,Generic,Sauces,51,1.3,10.9,0.2,0.3,4.4
+Fish Sauce,Generic,Sauces,35,5.0,3.6,0.0,0.0,3.6
+Hot Sauce (Generic),Generic,Sauces,11,0.9,1.8,0.3,0.9,0.0
+Buffalo Sauce,Generic,Sauces,65,1.0,4.0,5.0,0.0,2.0
+Beef Ribeye Steak (Raw),Generic,Protein,291,23.8,0.0,21.0,0.0,0.0
+Beef Chuck Roast (Raw),Generic,Protein,277,25.4,0.0,18.8,0.0,0.0
+Beef Brisket (Raw),Generic,Protein,284,20.8,0.0,21.8,0.0,0.0
+Beef Flank Steak (Raw),Generic,Protein,192,27.7,0.0,8.2,0.0,0.0
+Chicken Wings (Raw),Generic,Protein,191,17.5,0.0,13.0,0.0,0.0
+Chicken Drumsticks (Raw),Generic,Protein,161,19.2,0.0,8.9,0.0,0.0
+Turkey Thigh (Raw),Generic,Protein,144,19.5,0.0,6.9,0.0,0.0
+Ground Chicken (Raw),Generic,Protein,143,17.5,0.0,7.6,0.0,0.0
+Bison (Raw),Generic,Protein,109,21.6,0.0,1.8,0.0,0.0
+Sardines (Canned in Oil),Generic,Protein,208,24.6,0.0,11.4,0.0,0.0
+Sardines (Canned in Water),Generic,Protein,163,22.6,0.0,7.3,0.0,0.0
+Mackerel (Raw),Generic,Protein,205,18.6,0.0,13.9,0.0,0.0
+Trout (Raw),Generic,Protein,148,20.8,0.0,6.6,0.0,0.0
+Halibut (Raw),Generic,Protein,110,20.8,0.0,2.3,0.0,0.0
+Flounder (Raw),Generic,Protein,91,18.8,0.0,1.2,0.0,0.0
+Oysters (Raw),Generic,Protein,81,9.5,4.9,2.3,0.0,1.1
+Mussels (Raw),Generic,Protein,86,11.9,3.7,2.2,0.0,0.0
+Clams (Raw),Generic,Protein,74,12.8,2.6,1.0,0.0,0.0
+Squid (Raw),Generic,Protein,92,15.6,3.1,1.4,0.0,0.0
+Octopus (Raw),Generic,Protein,82,14.9,2.2,1.0,0.0,0.0
+Almond Milk (Unsweetened),Generic,Dairy,15,0.4,0.3,1.2,0.0,0.0
+Oat Milk (Unsweetened),Generic,Dairy,49,1.2,6.8,1.5,0.8,1.4
+Soy Milk (Unsweetened),Generic,Dairy,33,2.9,1.8,1.6,0.6,0.4
+Coconut Milk (Canned, Full Fat),Generic,Dairy,197,2.0,2.8,21.3,2.2,0.0
+Coconut Milk (Carton, Unsweetened),Generic,Dairy,21,0.2,1.1,2.0,0.0,0.0
+Macadamia Milk (Unsweetened),Generic,Dairy,19,0.4,0.4,2.1,0.0,0.0
+Brie Cheese,Generic,Dairy,334,20.7,0.4,27.7,0.0,0.4
+Feta Cheese,Generic,Dairy,264,14.2,4.1,21.3,0.0,4.1
+Goat Cheese (Soft),Generic,Dairy,268,18.5,0.9,21.1,0.0,0.9
+Ricotta Cheese (Whole Milk),Generic,Dairy,174,11.3,3.0,13.0,0.0,0.3
+Parmesan Cheese (Grated),Generic,Dairy,431,38.5,3.2,28.6,0.0,0.9
+Provolone Cheese,Generic,Dairy,351,25.6,2.1,26.6,0.0,0.6
+Swiss Cheese,Generic,Dairy,380,27.0,1.4,27.8,0.0,0.0
+Gouda Cheese,Generic,Dairy,356,25.0,2.2,27.4,0.0,2.2
+Blue Cheese,Generic,Dairy,353,21.4,2.3,28.7,0.0,0.5
+Cream Cheese,Generic,Dairy,342,5.9,4.1,34.2,0.0,3.2
+Sour Cream (Full Fat),Generic,Dairy,198,2.4,4.6,19.4,0.0,3.4
+Heavy Whipping Cream,Generic,Dairy,340,2.8,2.8,36.1,0.0,2.8
+Half and Half,Generic,Dairy,130,3.0,4.3,11.5,0.0,4.0
+Butter (Salted),Generic,Fats,717,0.9,0.1,81.1,0.0,0.1
+Bulgur (Cooked),Generic,Grains,83,3.1,18.6,0.2,4.5,0.1
+Couscous (Cooked),Generic,Grains,112,3.8,23.2,0.2,1.4,0.1
+Farro (Cooked),Generic,Grains,160,5.6,33.5,0.9,4.1,0.0
+Barley (Cooked),Generic,Grains,123,2.3,28.2,0.4,3.8,0.3
+Millet (Cooked),Generic,Grains,119,3.5,23.7,1.0,1.3,0.1
+Amaranth (Cooked),Generic,Grains,102,3.8,18.7,1.6,2.1,0.0
+Spelt (Cooked),Generic,Grains,127,5.5,27.4,0.9,3.9,0.0
+Buckwheat (Cooked),Generic,Grains,92,3.4,19.9,0.6,2.7,0.9
+Wild Rice (Cooked),Generic,Grains,101,4.0,21.3,0.3,1.8,0.7
+Rice Noodles (Cooked),Generic,Carbohydrates,109,0.9,24.9,0.2,1.0,0.0
+Soba Noodles (Cooked),Generic,Carbohydrates,99,5.1,21.4,0.1,0.0,0.5
+Udon Noodles (Cooked),Generic,Carbohydrates,131,3.4,27.5,0.6,1.0,0.4
+Egg Noodles (Cooked),Generic,Carbohydrates,138,4.5,25.3,2.1,1.2,0.4
+Gnocchi,Generic,Carbohydrates,166,4.0,34.0,1.0,2.0,1.0
+Bagel (Plain),Generic,Carbohydrates,275,10.6,53.3,1.7,4.1,6.1
+English Muffin,Generic,Carbohydrates,235,8.1,44.9,1.8,3.9,3.2
+Croissant,Generic,Carbohydrates,406,8.2,45.8,21.0,2.6,11.3
+Sourdough Bread,Generic,Carbohydrates,289,11.9,56.1,1.8,2.4,3.8
+Rye Bread,Generic,Carbohydrates,259,8.5,48.3,3.3,5.8,3.8
+Pumpernickel Bread,Generic,Carbohydrates,250,8.7,47.1,3.1,6.5,4.3
+Cornmeal (Dry),Generic,Grains,362,8.1,76.9,3.6,7.3,0.6
+Polenta (Cooked),Generic,Carbohydrates,70,1.5,15.0,0.2,1.0,0.1
+Tapioca Pearls (Dry),Generic,Carbohydrates,358,0.2,88.7,0.0,0.9,3.4
+Cassava (Raw),Generic,Carbohydrates,160,1.4,38.1,0.3,1.8,1.7
+Taro (Raw),Generic,Carbohydrates,112,1.5,26.5,0.2,4.1,0.4
+Plantain Chips,Generic,Snacks,500,2.5,60.0,28.0,6.0,3.0
+Corn Chips,Generic,Snacks,539,6.5,58.8,33.4,4.5,0.9
+Chestnuts (Roasted),Generic,Fats,245,3.2,52.9,2.2,5.1,10.6
+Hazelnuts (Raw),Generic,Fats,628,15.0,16.7,60.8,9.7,4.3
+Cashew Butter (Plain),Generic,Fats,587,17.6,27.5,49.4,4.7,5.7
+Sunflower Seed Butter,Generic,Fats,617,19.3,21.5,55.5,5.6,4.4
+Fava Beans (Cooked),Generic,Carbohydrates,110,7.6,19.7,0.4,5.4,1.8
+Lima Beans (Cooked),Generic,Carbohydrates,115,7.8,20.9,0.4,7.0,1.5
+Mung Beans (Cooked),Generic,Carbohydrates,105,7.0,19.1,0.4,7.6,2.0
+Adzuki Beans (Cooked),Generic,Carbohydrates,128,7.5,24.8,0.1,7.3,0.0
+Split Peas (Cooked),Generic,Carbohydrates,118,8.3,21.1,0.4,8.3,2.9
+Cannellini Beans (Cooked),Generic,Carbohydrates,139,9.7,25.1,0.6,6.3,0.3
+Great Northern Beans (Cooked),Generic,Carbohydrates,114,8.2,21.1,0.5,7.0,0.4
+Lupini Beans (Cooked),Generic,Carbohydrates,119,15.6,9.9,2.9,2.8,0.0
+Peanuts (Dry Roasted),Generic,Fats,585,23.7,21.3,49.7,8.0,4.2
+Walnuts (Dry Roasted),Generic,Fats,654,15.2,13.7,65.2,6.7,2.6
+Almonds (Dry Roasted),Generic,Fats,598,21.1,20.9,52.5,10.9,4.9
+Artichoke Hearts (Cooked),Generic,Vegetables,53,2.9,12.0,0.3,5.7,1.0
+Bamboo Shoots (Canned),Generic,Vegetables,19,1.7,3.2,0.4,1.4,1.2
+Water Chestnuts (Canned),Generic,Vegetables,50,0.9,12.2,0.0,2.1,1.9
+Hearts of Palm (Canned),Generic,Vegetables,28,2.5,4.6,0.6,2.4,0.0
+Jicama (Raw),Generic,Vegetables,38,0.7,8.8,0.1,4.9,1.8
+Daikon Radish (Raw),Generic,Vegetables,18,0.6,4.1,0.1,1.6,2.5
+Bitter Melon (Raw),Generic,Vegetables,17,1.0,3.7,0.2,2.8,0.0
+Chayote (Raw),Generic,Vegetables,19,0.8,4.5,0.1,1.7,1.7
+Nopales (Raw),Generic,Vegetables,16,1.3,3.3,0.1,2.2,1.1
+Beet Greens (Raw),Generic,Vegetables,22,2.2,4.3,0.1,3.7,0.5
+Mustard Greens (Raw),Generic,Vegetables,27,2.9,4.7,0.4,3.2,1.3
+Turnip Greens (Raw),Generic,Vegetables,32,1.5,7.1,0.3,3.2,0.8
+Dandelion Greens (Raw),Generic,Vegetables,45,2.7,9.2,0.7,3.5,0.7
+Endive (Raw),Generic,Vegetables,17,1.2,3.3,0.2,3.1,0.2
+Radicchio (Raw),Generic,Vegetables,23,1.4,4.5,0.3,0.9,0.6
+Fennel (Raw),Generic,Vegetables,31,1.2,7.3,0.2,3.1,3.9
+Rhubarb (Raw),Generic,Vegetables,21,0.9,4.5,0.2,1.8,1.1
+Persimmon (Raw),Generic,Fruits,81,0.6,18.6,0.2,3.6,12.5
+Guava (Raw),Generic,Fruits,68,2.6,14.3,0.9,5.4,8.9
+Lychee (Raw),Generic,Fruits,66,0.8,16.5,0.4,1.3,15.2
+Passionfruit (Raw),Generic,Fruits,97,2.2,23.4,0.7,10.4,11.2
+Dragonfruit (Raw),Generic,Fruits,60,1.2,13.0,0.0,3.0,8.0
+Starfruit (Raw),Generic,Fruits,31,1.0,6.7,0.3,2.8,4.0
+Jackfruit (Raw),Generic,Fruits,95,1.7,23.2,0.6,1.5,19.1
+Tamarind (Raw),Generic,Fruits,239,2.8,62.5,0.6,5.1,38.8
+Kumquat (Raw),Generic,Fruits,71,1.9,15.9,0.9,6.5,9.4
+Plantain (Cooked),Generic,Carbohydrates,116,0.8,31.2,0.2,2.3,14.0
+Boysenberry (Raw),Generic,Fruits,43,1.3,10.0,0.3,5.3,4.6
+Mulberry (Raw),Generic,Fruits,43,1.4,9.8,0.4,1.7,8.1
+Gooseberry (Raw),Generic,Fruits,44,0.9,10.2,0.6,4.3,0.0
+Elderberry (Raw),Generic,Fruits,73,0.7,18.4,0.5,7.0,0.0
+Red Currant (Raw),Generic,Fruits,56,1.4,13.8,0.2,4.3,7.4
+Black Currant (Raw),Generic,Fruits,63,1.4,15.4,0.4,5.8,7.4
+Quince (Raw),Generic,Fruits,57,0.4,15.3,0.1,1.9,0.0
+Asian Pear (Raw),Generic,Fruits,42,0.5,10.6,0.2,3.6,7.1
+Peach (Canned in Water),Generic,Fruits,24,0.6,5.8,0.0,1.0,4.6
+Pineapple (Canned in Water),Generic,Fruits,32,0.4,8.4,0.1,0.9,7.5
+Guacamole,Generic,Fats,157,2.0,8.6,13.6,6.3,1.3
+Salsa (Tomato),Generic,Vegetables,36,1.5,7.4,0.2,1.8,3.9
+Pico de Gallo,Generic,Vegetables,25,1.0,5.0,0.0,1.0,3.0
+Tomato Paste,Generic,Sauces,82,4.3,18.9,0.5,4.1,11.5
+Tomato Sauce (Canned),Generic,Sauces,29,1.3,6.2,0.2,1.4,3.7
+Pesto (Basil),Generic,Sauces,474,5.4,4.8,49.2,2.1,0.5
+Tapenade (Olive),Generic,Fats,250,1.5,3.0,26.0,2.0,0.0
+Harissa Paste,Generic,Sauces,80,3.0,10.0,3.0,3.0,2.0
+Gochujang Paste,Generic,Sauces,207,4.3,44.5,1.3,0.0,21.5
+Miso Paste,Generic,Sauces,198,11.8,25.4,6.0,5.4,6.2
+Curry Paste (Red/Green),Generic,Sauces,116,3.0,14.0,5.0,4.0,2.0
+Peanut Sauce,Generic,Sauces,250,7.0,20.0,18.0,2.0,10.0
+Tzatziki,Generic,Dairy,100,4.0,5.0,7.0,0.0,3.0
+Garlic Hummus,Generic,Fats,177,7.4,15.0,10.7,5.5,0.4
+Baba Ganoush,Generic,Fats,142,2.1,8.9,11.9,3.1,1.2
+Casein Protein Powder,Generic,Supplements,350,75.0,8.0,1.5,0.0,3.0
+Vegan Protein Blend (Pea/Rice),Generic,Supplements,380,70.0,10.0,6.0,3.0,0.0
+BCAA Powder (Unflavored),Generic,Supplements,400,100.0,0.0,0.0,0.0,0.0
+Maltodextrin Powder,Generic,Supplements,380,0.0,95.0,0.0,0.0,5.0
+Dextrose Powder,Generic,Supplements,368,0.0,92.0,0.0,0.0,92.0
+Agave Nectar,Generic,Sauces,310,0.1,76.4,0.5,0.2,68.0
+Erythritol,Generic,Supplements,20,0.0,100.0,0.0,0.0,0.0
+Xylitol,Generic,Supplements,240,0.0,100.0,0.0,0.0,0.0
+Cocoa Powder (Unsweetened),Generic,Other,228,19.6,57.9,13.7,37.0,1.8
+Carob Powder,Generic,Other,222,4.6,88.9,0.7,39.8,49.1
+Matcha Powder,Generic,Supplements,276,28.6,38.5,5.3,28.6,0.0
+Spirulina Powder,Generic,Supplements,290,57.5,23.9,7.7,3.6,3.1
+Maca Powder,Generic,Supplements,325,14.3,71.4,3.6,21.4,32.1
+Nutritional Yeast,Generic,Supplements,333,50.0,33.3,4.2,20.8,0.0
+Protein Bar (Chocolate Peanut Butter),Generic,Snacks,380,30.0,35.0,12.0,10.0,5.0
+Collagen Peptides,Generic,Supplements,360,90.0,0.0,0.0,0.0,0.0
+Beef Jerky,Generic,Snacks,410,33.2,11.0,25.6,1.8,9.0
+Turkey Jerky,Generic,Snacks,286,46.5,14.3,4.5,0.0,11.0
+Canned Chicken Breast (in water),Generic,Protein,111,21.6,0.0,2.1,0.0,0.0
+Canned Salmon (in water),Generic,Protein,139,21.5,0.0,5.1,0.0,0.0
+Seaweed (Dried Nori),Generic,Vegetables,35,5.8,5.1,0.3,0.3,0.5
+Kimchi,Generic,Vegetables,15,1.1,2.4,0.5,1.6,1.1
+Sauerkraut,Generic,Vegetables,19,0.9,4.3,0.1,2.9,1.8
+Kefir (Plain, Whole Milk),Generic,Dairy,61,3.3,4.8,3.5,0.0,4.5
+Bone Broth (Beef),Generic,Other,17,3.5,0.5,0.2,0.0,0.0
+Bone Broth (Chicken),Generic,Other,15,3.1,0.4,0.2,0.0,0.0
+Coconut Water,Generic,Other,19,0.7,3.7,0.2,1.1,2.6
+Aloe Vera Juice,Generic,Other,15,0.0,3.8,0.0,0.0,3.8
+Apple Juice (Unsweetened),Generic,Fruits,46,0.1,11.3,0.1,0.2,9.6
+Orange Juice (Unsweetened),Generic,Fruits,45,0.7,10.4,0.2,0.2,8.4
+Grape Juice (Unsweetened),Generic,Fruits,60,0.4,14.8,0.1,0.2,14.2
+Cranberry Juice (Unsweetened),Generic,Fruits,46,0.4,12.2,0.1,0.1,12.1
+Pomegranate Juice,Generic,Fruits,54,0.2,13.1,0.3,0.1,12.7
+Soy Sauce (Tamari),Generic,Sauces,60,10.5,5.3,0.1,0.8,1.7
+Coconut Aminos,Generic,Sauces,140,0.0,30.0,0.0,0.0,26.0
+Worcestershire Sauce,Generic,Sauces,78,0.0,19.5,0.0,0.0,10.0
+Barbecue Sauce,Generic,Sauces,200,0.8,47.8,0.6,0.8,33.0
+Sweet Chili Sauce,Generic,Sauces,190,0.5,46.0,0.2,0.5,40.0
+Ranch Dressing,Generic,Sauces,432,1.5,5.8,46.0,0.0,3.6
+Italian Dressing,Generic,Sauces,292,0.2,9.6,28.6,0.0,7.9
+Caesar Dressing,Generic,Sauces,530,2.1,3.1,57.1,0.0,2.1
+Vinaigrette Dressing,Generic,Sauces,260,0.0,14.0,24.0,0.0,12.0
+Mayonnaise (Light),Generic,Sauces,334,0.8,4.8,35.0,0.0,2.0
+Margarine (80% Fat),Generic,Fats,717,0.2,0.7,80.5,0.0,0.0
+Shortening (Vegetable),Generic,Fats,884,0.0,0.0,100.0,0.0,0.0
+Flour (All-Purpose White),Generic,Grains,364,10.3,76.3,1.0,2.7,0.3
+Flour (Whole Wheat),Generic,Grains,340,13.2,72.6,2.5,10.7,0.4
+Almond Flour,Generic,Grains,590,21.4,18.6,52.5,9.9,4.3
+Coconut Flour,Generic,Grains,400,20.0,60.0,13.3,33.3,6.7
+Oat Flour,Generic,Grains,404,14.7,65.7,9.1,6.5,0.8
+Tapioca Starch,Generic,Carbohydrates,358,0.2,88.7,0.0,0.9,3.4
+Cornstarch,Generic,Carbohydrates,381,0.3,91.3,0.1,0.9,0.0
+Potato Starch,Generic,Carbohydrates,357,6.9,83.1,0.3,5.9,0.0
+Baking Powder,Generic,Other,53,0.0,27.7,0.0,0.2,0.0
+Baking Soda,Generic,Other,0,0.0,0.0,0.0,0.0,0.0

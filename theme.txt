@@ -1,0 +1,31 @@
+# AT Fitness — Design System & UI Theme
+
+## Core Theme
+Premium "Sci-Fi Neon" Dark Mode. A high-contrast, immersive interface that utilizes glassmorphism, neon accents, and dynamic background effects to create a professional coaching environment.
+
+## 1. Color Palette
+- **Background (Base):** #09090B (Zinc-950)
+- **Primary Accent (Amber):** #F59E0B — Used for main CTAs and Training.
+- **Secondary Accent (Cyan):** #22D3EE — Used for Nutrition and interactive elements.
+- **Success Accent (Emerald):** #10B981 — Used for "Individual Differences" and progress.
+- **Text (Primary):** #FAFAFA
+- **Text (Muted):** #71717A (Zinc-500)
+
+## 2. Visual Architecture
+- **Glassmorphism:** Components use low-opacity backgrounds (3%) with heavy backdrop blurs (24px) for depth.
+- **Borders:** Thin, semi-transparent borders (6-10%) define shapes without visual weight.
+- **Rounding:** Large corner radii (2xl / 1rem) for a modern, softened tech feel.
+
+## 3. Dynamic Elements
+- **Background Orbs:** Four distinct gradient orbs (Amber, Emerald, Magenta, Cyan) with infinite floating animations.
+- **Neon Glows:** Box-shadow pulses on FABs and active states.
+- **3D Tilt:** Hover-driven card rotation (Gyro-cards) for interactive depth.
+- **Haptics:** Micro-scaling (active:scale-95) on all buttons for tactile feedback.
+
+## 4. Typography
+- **Font Family:** 'Outfit', sans-serif.
+- **Weight:** Heavy reliance on font-black (900) for headers.
+- **Styling:** Wide tracking (tracking-widest) and uppercase transforms for a dashboard-centric aesthetic.
+
+## 5. UI Philosophy
+Avoids generic colors and flat layouts. Every element is designed to feel "state of the art," reactive, and visually premium.

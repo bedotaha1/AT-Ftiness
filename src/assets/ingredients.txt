@@ -1,0 +1,2480 @@
+Food Name (English),Food Name (Arabic),Brand Name,Category,Calories (kcal),Protein (g),Carbs (g),Fat (g),Fiber (g),Sugar (g),Common Score
+Chicken Breast,صدر الدجاج,Generic,Protein,165,31.0,0.0,3.6,0.0,0.0,1000
+Egg,بيض,Generic,Protein,155,13.0,1.1,11.0,0.0,0.9,999
+White Bread,خبز أبيض,Generic,Carb,265,8.9,51.0,3.2,2.7,5.0,998
+White Rice,أرز أبيض,Generic,Carb,130,2.7,28.0,0.3,0.4,0.1,997
+Potato,بطاطا,Generic,Carb,77,2.0,17.0,0.1,2.2,0.8,996
+Whole Milk,حليب كامل الدسم,Generic,Dairy,61,3.2,4.8,3.3,0.0,5.1,995
+Onion,بصل,Generic,Vegetable,40,1.1,9.0,0.1,1.7,4.2,994
+Tomato,طماطم,Generic,Vegetable,18,0.9,3.9,0.2,1.2,2.6,993
+Banana,موز,Generic,Fruit,89,1.1,23.0,0.3,2.6,12.0,992
+Apple,تفاح,Generic,Fruit,52,0.3,14.0,0.2,2.4,10.0,991
+Butter,زبدة,Generic,Fat,717,0.9,0.1,81.0,0.0,0.1,990
+Garlic,ثوم,Generic,Vegetable,149,6.4,33.0,0.5,2.1,1.0,989
+Carrot,جزر,Generic,Vegetable,41,0.9,10.0,0.2,2.8,4.7,988
+Olive Oil,زيت الزيتون,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,987
+Broccoli,بروكلي,Generic,Vegetable,34,2.8,7.0,0.4,2.6,1.7,986
+Spinach,سبانخ,Generic,Vegetable,23,2.9,3.6,0.4,2.2,0.4,985
+Salmon,سلمون,Generic,Protein,208,20.0,0.0,13.0,0.0,0.0,984
+Oats,شوفان,Generic,Carb,389,17.0,66.0,7.0,10.6,0.0,983
+Avocado,أفوكادو,Generic,Fat/Fruit,160,2.0,9.0,15.0,7.0,0.7,982
+Lettuce,خس,Generic,Vegetable,16,1.4,2.9,0.2,1.3,1.8,981
+Greek Yogurt,زبادي يوناني,Generic,Dairy,59,10.0,3.6,0.4,0.0,3.2,980
+Sweet Potato,بطاطا حلوة,Generic,Carb,86,1.6,20.0,0.1,3.0,4.2,979
+Peanut Butter,زبدة الفول السوداني,Generic,Fat,588,25.0,20.0,50.0,8.0,4.7,978
+Almonds,لوز,Generic,Nut,579,21.0,22.0,50.0,12.5,4.4,977
+Orange,برتقال,Generic,Fruit,47,0.9,12.0,0.1,2.4,9.4,976
+Lemon,ليمون,Generic,Fruit,29,1.1,9.3,0.3,2.8,2.5,975
+Cucumber,خيار,Generic,Vegetable,16,0.7,3.6,0.1,0.5,1.7,974
+Bell Pepper,فلفل حلو,Generic,Vegetable,31,1.0,6.0,0.3,1.7,4.2,973
+Brown Rice,أرز بني,Generic,Carb,123,2.7,26.0,0.9,1.6,0.2,972
+Tuna,تونة,Generic,Protein,132,29.0,0.0,1.3,0.0,0.0,971
+Bacon,بيكون,Generic,Protein,541,37.0,1.4,42.0,0.0,0.0,970
+Beef Steak,ستيك لحم بقري,Generic,Protein,271,26.0,0.0,18.0,0.0,0.0,969
+Cheddar Cheese,جبنة شيدر,Generic,Dairy,402,25.0,1.3,33.0,0.0,0.5,968
+Pasta (Dry),معكرونة جافة,Generic,Carb,371,13.0,75.0,1.5,2.7,2.7,967
+Whole Wheat Bread,خبز القمح الكامل,Generic,Carb,247,13.0,41.0,3.4,7.0,5.6,966
+Ground Beef,لحم مفروم,Generic,Protein,250,26.0,0.0,15.0,0.0,0.0,965
+Turkey Breast,صدر ديك رومي,Generic,Protein,135,30.0,0.0,1.0,0.0,0.0,964
+Strawberries,فراولة,Generic,Fruit,32,0.7,8.0,0.3,2.0,4.9,963
+Blueberries,توت أزرق,Generic,Fruit,57,0.7,14.0,0.3,2.4,10.0,962
+Lentils,عدس,Generic,Protein,116,9.0,20.0,0.4,7.9,1.8,961
+Chickpeas,حمص,Generic,Protein,164,9.0,27.0,2.6,7.6,4.8,960
+Feta Cheese,جبنة فيتا,Generic,Dairy,264,14.0,4.1,21.0,0.0,4.1,959
+Mozzarella,جبنة موزاريلا,Generic,Dairy,300,22.0,2.2,22.0,0.0,2.2,958
+Yogurt (Plain),زبادي عادي,Generic,Dairy,61,3.5,4.7,3.3,0.0,4.7,957
+Kale,كالي,Generic,Vegetable,49,4.3,9.0,0.9,3.6,2.3,956
+Black Beans,فاصوليا سوداء,Generic,Protein,132,9.0,24.0,0.5,8.7,0.3,955
+Cottage Cheese,جبنة كوتاج,Generic,Dairy,98,11.0,3.4,4.3,0.0,2.7,954
+Walnuts,جوز,Generic,Nut,654,15.0,14.0,65.0,6.7,2.6,953
+Chia Seeds,بذور الشيا,Generic,Seed,486,17.0,42.0,31.0,34.0,0.0,952
+Quinoa,كينوا,Generic,Carb,368,14.0,64.0,6.0,7.0,2.7,951
+Almond Milk,حليب اللوز,Generic,Dairy Alt,15,0.6,0.5,1.2,0.3,0.0,950
+Cashews,كاجو,Generic,Nut,553,18.0,30.0,44.0,3.3,5.9,949
+Shrimp,روبيان,Generic,Protein,71,17.0,0.2,0.3,0.0,0.0,948
+Pork Chop,شريحة لحم خنزير,Generic,Protein,231,27.0,0.0,13.0,0.0,0.0,947
+Soy Milk,حليب الصويا,Generic,Dairy Alt,33,3.3,2.0,1.8,0.4,1.0,946
+Pistachios,فستق,Generic,Nut,560,20.0,28.0,45.0,10.0,7.7,945
+Cauliflower,قرنبيط,Generic,Vegetable,25,1.9,5.0,0.3,2.0,2.4,944
+Green Beans,فاصوليا خضراء,Generic,Vegetable,31,1.8,7.0,0.2,2.7,3.3,943
+Corn,ذرة,Generic,Vegetable,86,3.3,19.0,1.4,2.0,3.2,942
+Raspberries,توت أحمر,Generic,Fruit,52,1.2,12.0,0.7,6.5,4.4,941
+Pear,كمثرى,Generic,Fruit,57,0.4,15.0,0.1,3.1,9.8,940
+Mango,مانجو,Generic,Fruit,60,0.8,15.0,0.4,1.6,13.7,939
+Sunflower Seeds,بذور عباد الشمس,Generic,Seed,584,21.0,20.0,51.0,8.6,2.6,938
+Kidney Beans,فاصوليا حمراء,Generic,Protein,127,9.0,23.0,0.5,6.4,0.3,937
+Sardines,سردين,Generic,Protein,208,25.0,0.0,11.0,0.0,0.0,936
+Pineapple,أناناس,Generic,Fruit,50,0.5,13.0,0.1,1.4,9.9,935
+Zucchini,كوسا,Generic,Vegetable,17,1.2,3.1,0.3,1.0,2.5,934
+Grapes,عنب,Generic,Fruit,69,0.7,18.0,0.2,0.9,15.5,933
+Mushrooms,فطر,Generic,Vegetable,22,3.1,3.3,0.3,1.0,2.0,932
+Asparagus,هليون,Generic,Vegetable,20,2.2,4.0,0.2,2.0,1.9,931
+Kiwi,كيوي,Generic,Fruit,61,1.1,15.0,0.5,3.0,9.0,930
+Watermelon,بطيخ,Generic,Fruit,30,0.6,8.0,0.2,0.4,6.2,929
+Celery,كرفس,Generic,Vegetable,16,0.7,3.0,0.2,1.6,1.3,928
+Skim Milk,حليب خالي الدسم,Generic,Dairy,34,3.4,5.0,0.1,0.0,5.1,927
+Peach,خوخ,Generic,Fruit,39,0.9,10.0,0.3,1.5,8.4,926
+Eggplant,باذنجان,Generic,Vegetable,25,1.0,6.0,0.2,3.0,3.5,925
+Parmesan Cheese,جبنة بارميزان,Generic,Dairy,431,38.0,4.0,29.0,0.0,0.9,924
+Edamame,إدامامي,Generic,Protein,121,12.0,9.0,5.0,5.2,2.2,923
+Beets,شمندر,Generic,Vegetable,43,1.6,10.0,0.2,2.8,6.8,922
+Cabbage,ملفوف,Generic,Vegetable,25,1.3,6.0,0.1,2.5,3.2,921
+Ricotta Cheese,جبنة ريكوتا,Generic,Dairy,150,11.0,3.1,11.0,0.0,0.3,920
+Flaxseeds,بذور الكتان,Generic,Seed,534,18.0,29.0,42.0,27.0,1.6,919
+Cherries,كرز,Generic,Fruit,63,1.1,16.0,0.2,2.1,12.8,918
+Pomegranate,رمان,Generic,Fruit,83,1.7,19.0,1.2,4.0,13.7,917
+Hazelnuts,فستق الحلب,Generic,Nut,628,15.0,17.0,61.0,9.7,4.3,916
+Brussels Sprouts,كرنبيط بروكسل,Generic,Vegetable,43,3.4,9.0,0.3,3.8,2.2,915
+Heavy Cream,كريمة ثقيلة,Generic,Dairy,340,2.1,2.8,37.0,0.0,2.8,914
+Butternut Squash,قرع بطيخي,Generic,Vegetable,45,1.0,12.0,0.1,2.2,2.2,913
+Halibut,سمك الهالبوت,Generic,Protein,110,23.0,0.0,1.3,0.0,0.0,912
+Cod Fish,سمك القد,Generic,Protein,82,18.0,0.0,0.7,0.0,0.0,911
+Cream Cheese,جبنة كريمية,Generic,Dairy,342,6.0,4.1,34.0,0.0,3.2,910
+Pumpkin Seeds,بذور اليقطين,Generic,Seed,446,19.0,54.0,19.0,18.0,1.4,909
+Romaine Lettuce,خس روماني,Generic,Vegetable,17,1.2,3.3,0.3,2.1,1.2,908
+Swiss Cheese,جبنة سويسري,Generic,Dairy,393,27.0,1.5,31.0,0.0,1.5,907
+Gouda Cheese,جبنة جودا,Generic,Dairy,356,25.0,2.2,27.0,0.0,2.2,906
+Mackerel,ماكريل,Generic,Protein,205,19.0,0.0,14.0,0.0,0.0,905
+Apricot,مشمش,Generic,Fruit,48,1.4,11.0,0.4,2.0,9.2,904
+Artichoke,خرشوف,Generic,Vegetable,47,2.9,11.0,0.3,5.4,0.0,903
+Hemp Seeds,بذور القنب,Generic,Seed,553,32.0,9.0,49.0,4.0,1.5,902
+Tilapia,تلابيا,Generic,Protein,128,26.0,0.0,2.7,0.0,0.0,901
+Whole Wheat Pasta,معكرونة قمح كامل,Generic,Carb,352,13.4,67.0,2.5,8.1,2.3,900
+Peas,بازلاء,Generic,Vegetable,81,5.4,14.0,0.4,5.5,5.7,899
+Scallops,محار أبيض,Generic,Protein,137,25.0,4.0,1.0,0.0,0.0,898
+Lime,ليمون أخضر,Generic,Fruit,30,0.7,10.6,0.2,2.8,1.7,897
+Sour Cream,كريمة حامضة,Generic,Dairy,193,2.1,4.6,19.0,0.0,3.5,896
+Grapefruit,جريب فروت,Generic,Fruit,42,0.8,11.0,0.1,1.6,7.0,895
+Cantaloupe,شمام,Generic,Fruit,34,0.8,8.0,0.2,0.9,7.9,894
+Lamb Chop,شريحة لحم ضأن,Generic,Protein,314,25.0,0.0,23.0,0.0,0.0,893
+Tofu (Firm),توفو صلب,Generic,Protein,144,17.0,3.0,9.0,2.0,1.0,892
+Goat Cheese,جبنة الماعز,Generic,Dairy,364,21.0,0.1,30.0,0.0,0.1,891
+Venison,لحم الغزال,Generic,Protein,157,30.0,0.0,3.2,0.0,0.0,890
+Tangerine,يوسفي,Generic,Fruit,53,0.8,13.0,0.3,1.8,10.6,889
+Crab,سلطعون,Generic,Protein,83,18.0,0.0,1.0,0.0,0.0,888
+Guava,جوافة,Generic,Fruit,68,2.6,14.0,1.0,5.4,8.9,887
+Okra,بامية,Generic,Vegetable,33,1.9,7.0,0.2,3.2,1.5,886
+Nectarine,نكتارين,Generic,Fruit,44,1.1,11.0,0.3,1.7,7.9,885
+Sesame Seeds,سمسم,Generic,Seed,573,18.0,23.0,50.0,12.0,2.1,884
+Brazil Nuts,جوز البرازيل,Generic,Nut,659,14.0,12.0,67.0,7.5,2.3,883
+Tempeh,تيمبيه,Generic,Protein,193,19.0,9.0,11.0,0.0,0.0,882
+Duck Breast,صدر البط,Generic,Protein,201,23.0,0.0,12.0,0.0,0.0,881
+Papaya,بابايا,Generic,Fruit,43,0.5,11.0,0.3,1.7,8.0,880
+Swiss Chard,سبانخ سويسري,Generic,Vegetable,19,1.8,4.0,0.2,1.6,1.1,879
+Plum,برقوق,Generic,Fruit,46,0.7,11.0,0.3,1.4,9.9,878
+Macadamia Nuts,ماكاديميا,Generic,Nut,718,8.0,14.0,76.0,8.6,4.6,877
+Leeks,كراث,Generic,Vegetable,61,1.5,14.0,0.3,1.8,3.9,876
+Mussels,بلح البحر,Generic,Protein,172,24.0,7.0,4.5,0.0,0.0,875
+Lobster,لوبستر,Generic,Protein,77,17.0,0.0,0.6,0.0,0.0,874
+Fennel,شمر,Generic,Vegetable,31,1.2,7.0,0.2,3.1,3.9,873
+Pork Tenderloin,لحم خنزير طري,Generic,Protein,143,26.0,0.0,3.5,0.0,0.0,872
+Blue Cheese,جبنة زرقاء,Generic,Dairy,353,21.0,2.3,29.0,0.0,2.3,871
+Pecans,بيكان,Generic,Nut,691,9.0,14.0,72.0,9.6,4.0,870
+Trout,سمكة تروت,Generic,Protein,141,24.0,0.0,4.1,0.0,0.0,869
+Quark,كوارك,Generic,Dairy,111,12.0,4.0,5.0,0.0,4.0,868
+Oysters,محار,Generic,Protein,68,7.0,4.0,2.5,0.0,0.0,867
+Pork Belly,بطن الخنزير,Generic,Protein,518,9.3,0.0,53.0,0.0,0.0,866
+Pine Nuts,صنوبر,Generic,Nut,673,14.0,13.0,68.0,3.7,3.6,865
+Dandelion Greens,أوراق الهندباء,Generic,Vegetable,45,2.7,9.0,0.7,3.5,0.7,864
+Watercress,جرجير مائي,Generic,Vegetable,11,2.3,1.3,0.1,0.5,0.3,863
+Paneer,بانير,Generic,Dairy,265,18.0,1.2,20.0,0.0,1.2,862
+Halloumi Cheese,جبنة هالومي,Generic,Dairy,321,21.0,2.0,25.0,0.0,2.0,861
+Acorn Squash,قرع بلوطي,Generic,Vegetable,40,0.8,11.0,0.1,1.5,0.0,860
+Collard Greens,كرنب ورقي,Generic,Vegetable,33,3.0,6.0,0.4,4.0,0.5,859
+Arugula,روكا,Generic,Vegetable,25,2.6,3.7,0.7,1.6,2.1,858
+Bok Choy,بوك تشوي,Generic,Vegetable,13,1.5,2.2,0.2,1.0,1.2,857
+Kohlrabi,كوهل رابي,Generic,Vegetable,27,1.7,6.0,0.1,3.6,2.6,856
+Brie Cheese,جبنة بري,Generic,Dairy,334,21.0,0.5,27.0,0.0,0.5,855
+Octopus,أخطبوط,Generic,Protein,82,15.0,2.0,1.0,0.0,0.0,854
+Squid,حبار,Generic,Protein,92,16.0,3.0,1.4,0.0,0.0,853
+Figs,تين,Generic,Fruit,74,0.8,19.0,0.3,2.9,16.0,852
+Rutabaga,لفت أصفر,Generic,Vegetable,37,1.1,9.0,0.2,2.5,4.5,851
+Passion Fruit,فاكهة الآلام,Generic,Fruit,97,2.2,23.0,0.7,10.4,11.2,850
+Camembert Cheese,جبنة كامبرت,Generic,Dairy,300,20.0,0.5,24.0,0.0,0.5,849
+Parsnip,جزر السهول,Generic,Vegetable,75,1.6,18.0,0.3,4.9,4.8,848
+Mangosteen,مانجستين,Generic,Fruit,73,0.4,18.0,0.6,1.8,16.0,847
+Herring,رنجة,Generic,Protein,158,18.0,0.0,9.0,0.0,0.0,846
+Anchovies,أنشوفة,Generic,Protein,131,20.0,0.0,5.0,0.0,0.0,845
+Provolone Cheese,جبنة بروفولون,Generic,Dairy,351,26.0,2.1,27.0,0.0,2.1,844
+Soursop,قشطة,Generic,Fruit,66,1.0,17.0,0.3,3.3,13.0,843
+Chicken Thigh,فخذ الدجاج,Generic,Protein,209,26.0,0.0,11.0,0.0,0.0,842
+Pork Ribs,ضلوع الخنزير,Generic,Protein,397,29.0,0.0,30.0,0.0,0.0,841
+Ham,لحم مدخن,Generic,Protein,145,21.0,1.5,5.5,0.0,1.5,840
+Sausage,نقانق,Generic,Protein,301,14.0,1.0,27.0,0.0,0.0,839
+Hot Dog,هوت دوج,Generic,Protein,290,11.0,2.0,26.0,0.0,1.0,838
+Pepperoni,بيبروني,Generic,Protein,494,21.0,1.6,45.0,0.0,0.0,837
+Salami,سلامي,Generic,Protein,336,18.0,1.6,29.0,0.0,0.0,836
+Chicken Wings,أجنحة الدجاج,Generic,Protein,266,27.0,0.0,17.0,0.0,0.0,835
+Ground Turkey,ديك رومي مفروم,Generic,Protein,218,28.0,0.0,12.0,0.0,0.0,834
+Ground Chicken,دجاج مفروم,Generic,Protein,189,27.0,0.0,9.0,0.0,0.0,833
+Bison,لحم البيسون,Generic,Protein,143,28.0,0.0,2.4,0.0,0.0,832
+Veal,لحم العجل,Generic,Protein,172,26.0,0.0,7.0,0.0,0.0,831
+Rabbit,لحم الأرنب,Generic,Protein,197,29.0,0.0,8.0,0.0,0.0,830
+Lamb Leg,فخذ الضأن,Generic,Protein,258,26.0,0.0,17.0,0.0,0.0,829
+Beef Ribs,ضلوع اللحم البقري,Generic,Protein,338,28.0,0.0,24.0,0.0,0.0,828
+Beef Brisket,صدر اللحم البقري,Generic,Protein,271,18.0,0.0,22.0,0.0,0.0,827
+Pork Belly (Cooked),كرش الخنزير مطبوخ,Generic,Protein,518,9.3,0.0,53.0,0.0,0.0,826
+Prosciutto,بروشوتو,Generic,Protein,246,25.0,0.1,16.0,0.0,0.0,825
+Beef Liver,كبد البقر,Generic,Protein,175,27.0,4.0,5.0,0.0,0.0,824
+Chicken Liver,كبد الدجاج,Generic,Protein,172,25.0,1.1,7.5,0.0,0.0,823
+Mahi-Mahi,سمكة ماهي-ماهي,Generic,Protein,109,24.0,0.0,1.0,0.0,0.0,822
+Sea Bass,سمكة باس البحر,Generic,Protein,97,21.0,0.0,2.0,0.0,0.0,821
+Swordfish,سمكة السيف,Generic,Protein,172,23.0,0.0,8.0,0.0,0.0,820
+Flounder,سمكة الفلاندر,Generic,Protein,86,19.0,0.0,2.4,0.0,0.0,819
+Snapper,سمكة الروفاس,Generic,Protein,100,22.0,0.0,0.6,0.0,0.0,818
+Catfish,سمكة السلور,Generic,Protein,95,18.0,0.0,2.3,0.0,0.0,817
+Haddock,سمكة الهادوك,Generic,Protein,74,17.0,0.0,0.5,0.0,0.0,816
+Pollock,سمكة البولاك,Generic,Protein,92,19.0,0.0,1.0,0.0,0.0,815
+Perch,سمكة البيرش,Generic,Protein,96,19.0,0.0,2.1,0.0,0.0,814
+Hake,سمكة الهيك,Generic,Protein,90,19.0,0.0,1.2,0.0,0.0,813
+Grouper,سمكة الغروبر,Generic,Protein,92,19.0,0.0,1.3,0.0,0.0,812
+Rockfish,سمكة الروكفيش,Generic,Protein,109,23.0,0.0,1.6,0.0,0.0,811
+Clams,بطلينوس,Generic,Protein,148,26.0,5.0,2.0,0.0,0.0,810
+Crayfish,جراد النهر,Generic,Protein,77,16.0,0.0,1.0,0.0,0.0,809
+Turnip,لفت,Generic,Vegetable,28,0.9,6.0,0.1,1.8,3.8,808
+Radish,فجل,Generic,Vegetable,16,0.7,3.4,0.1,1.6,2.2,807
+Iceberg Lettuce,خس جبلي,Generic,Vegetable,14,0.9,3.0,0.1,0.5,1.2,806
+Chicory,شيكوريا,Generic,Vegetable,23,1.7,4.7,0.3,4.0,0.7,805
+Mustard Greens,خردل أخضر,Generic,Vegetable,27,2.6,4.7,0.3,3.2,1.3,804
+Endive,أنديف,Generic,Vegetable,17,1.3,4.0,0.2,3.1,0.3,803
+Dragon Fruit,فاكهة التنين,Generic,Fruit,60,1.2,13.0,0.4,1.8,8.0,802
+Lychee,ليتشي,Generic,Fruit,66,0.8,17.0,0.4,1.3,15.2,801
+Sourdough Bread,خبز العجين المخمر,Generic,Carb,274,8.8,51.0,3.4,2.4,2.4,800
+Rye Bread,خبز الجاودار,Generic,Carb,258,8.5,48.0,3.3,5.8,3.7,799
+Bagel,بيغل,Generic,Carb,270,10.5,53.0,1.7,2.3,5.3,798
+Pita Bread,خبز البيتا,Generic,Carb,275,9.0,55.0,1.2,2.2,0.5,797
+Naan,خبز النان,Generic,Carb,310,9.5,55.0,6.1,1.9,3.2,796
+Tortilla (Flour),تورتيلا دقيق,Generic,Carb,308,8.3,53.0,7.3,2.4,2.0,795
+Corn Tortilla,تورتيلا ذرة,Generic,Carb,218,5.7,46.0,2.5,6.3,0.5,794
+Baguette,باغيت,Generic,Carb,274,9.1,54.0,1.5,2.4,2.3,793
+Croissant,كرواسون,Generic,Carb,406,8.2,46.0,21.0,1.8,11.7,792
+English Muffin,مافن إنجليزي,Generic,Carb,227,8.1,44.0,2.0,2.0,5.0,791
+Pancake,بان كيك,Generic,Carb,227,6.0,28.0,11.0,0.5,6.0,790
+Waffle,وافل,Generic,Carb,291,7.9,37.0,13.0,0.7,6.5,789
+Donut,دونات,Generic,Carb,452,4.9,51.0,25.0,1.0,23.4,788
+Cornbread,خبز الذرة,Generic,Carb,370,6.4,58.0,12.5,2.2,16.0,787
+Biscuit (Bread),بسكويت خبز,Generic,Carb,358,6.3,46.0,17.0,1.0,4.2,786
+Dinner Roll,خبز العشاء,Generic,Carb,270,8.0,51.0,3.6,1.8,4.9,785
+Focaccia,فوكاتشيا,Generic,Carb,282,6.8,38.0,12.0,1.6,0.7,784
+Ciabatta,شياباتا,Generic,Carb,271,9.2,52.0,2.9,2.6,1.2,783
+Pumpernickel,بومبرنيكل,Generic,Carb,259,8.5,48.0,3.3,7.5,0.4,782
+Multigrain Bread,خبز متعدد الحبوب,Generic,Carb,265,9.0,46.0,4.2,4.6,5.3,781
+Bulgur,برغل,Generic,Carb,342,12.0,76.0,1.3,18.3,0.4,780
+Couscous,كسكس,Generic,Carb,376,13.0,77.0,0.6,5.0,0.0,779
+Barley,شعير,Generic,Carb,354,12.5,73.0,2.3,17.3,0.4,778
+Farro,فارو,Generic,Carb,340,13.7,67.0,2.5,5.0,0.5,777
+Millet,دخن,Generic,Carb,378,11.0,73.0,4.2,8.5,0.0,776
+Buckwheat,حنطة سوداء,Generic,Carb,343,13.3,71.5,3.4,10.0,0.0,775
+Polenta,بولينتا,Generic,Carb,362,8.1,77.7,3.6,7.3,0.6,774
+Grits,عصيدة الذرة,Generic,Carb,370,8.8,79.0,1.6,4.4,0.4,773
+Wild Rice,أرز بري,Generic,Carb,101,4.0,21.0,0.3,1.8,0.7,772
+Sorghum,ذرة رفيعة,Generic,Carb,329,10.6,72.0,3.5,6.7,1.8,771
+Teff,تيف,Generic,Carb,367,13.3,73.0,2.4,8.0,1.8,770
+Cornflakes,رقائق الذرة,Generic,Carb,357,7.5,84.0,0.4,1.2,8.0,769
+Granola,جرانولا,Generic,Carb,471,10.3,64.5,20.3,5.3,18.0,768
+Muesli,موسلي,Generic,Carb,378,10.0,66.0,7.0,7.0,22.0,767
+Cream of Wheat,عصيدة القمح,Generic,Carb,364,10.5,75.3,1.8,2.5,0.0,766
+All-Bran Cereal,نخالة القمح,Generic,Carb,210,8.1,80.0,3.3,28.9,18.3,765
+Pinto Beans,فاصوليا بينتو,Generic,Protein,347,21.4,63.0,1.2,15.4,2.1,764
+Navy Beans,فاصوليا بحرية,Generic,Protein,337,22.3,60.7,1.5,25.6,2.5,763
+Black-Eyed Peas,لوبيا,Generic,Protein,336,23.5,60.0,1.3,10.9,11.7,762
+Soybeans,فول الصويا,Generic,Protein,446,36.5,30.2,19.9,9.3,7.3,761
+Mung Beans,ماش,Generic,Protein,347,23.9,62.6,1.2,16.3,6.6,760
+Split Peas,بازلاء مقسمة,Generic,Protein,341,24.6,60.0,1.1,16.3,8.0,759
+Fava Beans,فول,Generic,Protein,88,7.6,14.0,0.5,5.4,1.5,758
+Lima Beans,فاصوليا ليما,Generic,Protein,115,7.8,20.9,0.4,7.0,2.9,757
+Adzuki Beans,فاصوليا أدزوكي,Generic,Protein,128,7.5,25.0,0.1,7.3,0.0,756
+Red Lentils,عدس أحمر,Generic,Protein,116,9.0,20.0,0.5,5.5,2.0,755
+Green Lentils,عدس أخضر,Generic,Protein,116,9.0,20.0,0.4,7.9,1.8,754
+Seitan,سيتان,Generic,Protein,370,75.0,14.0,1.9,0.6,0.0,753
+Hummus,حمص بالطحينة,Generic,Condiment,177,7.9,20.2,9.6,3.9,3.4,752
+Baked Potato,بطاطا مشوية,Generic,Carb,163,4.3,37.0,0.2,3.8,1.9,751
+French Fries,بطاطا مقلية,Generic,Carb,312,3.4,41.0,15.0,3.2,0.3,750
+Potato Chips,شيبس,Generic,Snack,536,7.0,53.0,35.0,4.4,0.4,749
+Popcorn,فشار,Generic,Snack,375,12.7,74.0,4.5,14.5,0.9,748
+Corn Chips,شيبس ذرة,Generic,Snack,528,7.1,58.0,30.0,4.2,0.3,747
+Rice Cakes,كعك الأرز,Generic,Snack,387,8.2,82.0,2.8,3.3,0.3,746
+Crackers,كراكر,Generic,Snack,400,8.0,68.0,11.0,3.0,4.0,745
+Graham Crackers,كراكر الغراهام,Generic,Snack,429,6.7,76.0,10.1,2.7,29.0,744
+Pretzels,بريتزل,Generic,Snack,381,9.3,80.0,2.9,2.9,2.5,743
+Trail Mix,خليط المكسرات,Generic,Snack,462,12.1,44.6,28.9,4.8,24.0,742
+Granola Bar,بار الجرانولا,Generic,Snack,471,8.1,64.0,19.6,4.0,18.2,741
+Protein Bar,بار البروتين,Generic,Snack,374,27.5,36.6,11.3,3.5,14.5,740
+Dark Chocolate,شوكولاتة داكنة,Generic,Snack,598,7.8,46.0,43.0,11.0,24.0,739
+Milk Chocolate,شوكولاتة بالحليب,Generic,Snack,535,7.6,59.0,30.0,3.4,51.5,738
+Candy Bar,حلوى,Generic,Snack,475,7.6,54.5,25.0,2.2,45.0,737
+Gummy Bears,دببة جيلاتينية,Generic,Snack,325,4.0,77.0,0.5,0.0,52.0,736
+Marshmallow,مارشميلو,Generic,Snack,318,1.8,81.0,0.0,0.0,57.5,735
+Dates,تمر,Generic,Fruit,282,2.5,75.0,0.4,8.0,63.4,734
+Raisins,زبيب,Generic,Fruit,299,3.1,79.2,0.5,3.7,59.2,733
+Dried Mango,مانجو مجفف,Generic,Fruit,319,2.5,78.4,1.2,2.4,65.5,732
+Dried Cranberries,كرانبيري مجفف,Generic,Fruit,308,0.1,82.5,1.1,5.3,72.6,731
+Dried Apricot,مشمش مجفف,Generic,Fruit,241,3.4,62.6,0.5,7.3,53.4,730
+Prunes,برقوق مجفف,Generic,Fruit,240,2.2,63.9,0.4,7.1,38.1,729
+Coconut (Fresh),جوز الهند طازج,Generic,Fruit,354,3.3,15.2,33.5,9.0,6.2,728
+Coconut Milk,حليب جوز الهند,Generic,Fat,230,2.3,5.5,24.0,2.2,3.4,727
+Coconut Oil,زيت جوز الهند,Generic,Fat,892,0.0,0.0,99.1,0.0,0.0,726
+Avocado Oil,زيت الأفوكادو,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,725
+Canola Oil,زيت الكانولا,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,724
+Vegetable Oil,زيت نباتي,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,723
+Sesame Oil,زيت السمسم,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,722
+Ketchup,كاتشب,Generic,Condiment,112,1.3,26.2,0.1,0.3,21.9,721
+Mustard,خردل,Generic,Condiment,66,4.4,6.0,3.5,3.3,0.9,720
+Mayonnaise,مايونيز,Generic,Condiment,680,1.0,0.6,75.0,0.0,0.4,719
+Ranch Dressing,صلصة رانش,Generic,Condiment,475,1.6,4.9,49.9,0.3,4.1,718
+Caesar Dressing,صلصة قيصر,Generic,Condiment,475,2.0,3.0,51.0,0.2,1.0,717
+Soy Sauce,صلصة الصويا,Generic,Condiment,61,9.3,5.6,0.1,0.8,1.7,716
+Hot Sauce,صلصة حارة,Generic,Condiment,18,0.5,3.5,0.4,0.8,1.0,715
+BBQ Sauce,صلصة الشواء,Generic,Condiment,172,1.5,40.0,1.0,1.1,35.2,714
+Salsa,صلصة الطماطم,Generic,Condiment,36,1.5,7.9,0.4,1.5,4.5,713
+Pesto,بيستو,Generic,Condiment,409,8.0,4.0,42.0,1.0,1.0,712
+Tomato Sauce,صلصة الطماطم,Generic,Condiment,74,2.0,14.6,0.5,2.5,9.1,711
+Honey,عسل,Generic,Condiment,304,0.3,82.4,0.0,0.2,82.1,710
+Maple Syrup,شراب القيقب,Generic,Condiment,260,0.0,67.0,0.1,0.0,59.5,709
+Jam,مربى,Generic,Condiment,278,0.4,68.9,0.1,1.1,51.4,708
+Tahini,طحينة,Generic,Condiment,595,17.0,21.2,53.8,9.3,0.5,707
+Tzatziki,تتزيكي,Generic,Condiment,76,3.0,4.0,5.5,0.2,2.3,706
+Vinegar,خل,Generic,Condiment,21,0.0,0.9,0.0,0.0,0.4,705
+Balsamic Vinegar,خل بلسمي,Generic,Condiment,88,0.5,17.0,0.0,0.0,14.5,704
+Worcestershire Sauce,صلصة وورسيشر,Generic,Condiment,78,0.0,19.4,0.1,0.0,19.0,703
+Teriyaki Sauce,صلصة التيرياكي,Generic,Condiment,105,5.0,19.0,1.0,0.3,16.5,702
+Sriracha,سريراشا,Generic,Condiment,93,3.3,18.2,1.5,0.0,8.5,701
+Orange Juice,عصير البرتقال,Generic,Beverage,45,0.7,10.4,0.2,0.2,8.4,700
+Apple Juice,عصير التفاح,Generic,Beverage,46,0.1,11.4,0.1,0.2,9.6,699
+Coffee (Black),قهوة سوداء,Generic,Beverage,2,0.3,0.0,0.0,0.0,0.0,698
+Black Tea,شاي أسود,Generic,Beverage,2,0.0,0.4,0.0,0.0,0.0,697
+Green Tea,شاي أخضر,Generic,Beverage,2,0.0,0.0,0.0,0.0,0.0,696
+Whole Milk Latte,لاتيه,Generic,Beverage,68,3.5,6.8,2.7,0.0,6.8,695
+Cola Soft Drink,كولا,Generic,Beverage,42,0.0,10.6,0.0,0.0,10.6,694
+Diet Cola,كولا دايت,Generic,Beverage,1,0.1,0.1,0.0,0.0,0.0,693
+Sports Drink,مشروب رياضي,Generic,Beverage,25,0.0,6.3,0.0,0.0,5.9,692
+Energy Drink,مشروب الطاقة,Generic,Beverage,45,0.5,11.0,0.0,0.0,10.2,691
+Coconut Water,ماء جوز الهند,Generic,Beverage,19,0.7,3.7,0.2,1.1,2.6,690
+Beer,بيرة,Generic,Beverage,43,0.5,3.6,0.0,0.0,0.0,689
+Red Wine,نبيذ أحمر,Generic,Beverage,85,0.1,2.7,0.0,0.0,0.9,688
+White Wine,نبيذ أبيض,Generic,Beverage,82,0.1,2.6,0.0,0.0,1.4,687
+Vegetable Juice,عصير الخضروات,Generic,Beverage,17,0.9,3.7,0.0,0.6,3.0,686
+Whey Protein,بروتين مصل اللبن,Generic,Supplement,375,75.0,14.0,7.5,1.0,5.0,685
+Casein Protein,بروتين الكازين,Generic,Supplement,380,76.0,10.0,7.0,2.0,6.0,684
+Ice Cream,آيس كريم,Generic,Dairy,207,3.5,24.0,11.0,0.7,21.2,683
+Frozen Yogurt,زبادي مجمد,Generic,Dairy,127,3.0,24.0,2.5,0.0,19.5,682
+Chocolate Pudding,بودينج الشوكولاتة,Generic,Dairy,116,2.5,18.6,3.5,0.7,15.5,681
+Buttermilk,لبن الزبدة,Generic,Dairy,40,3.3,4.8,0.9,0.0,4.8,680
+Kefir,كفير,Generic,Dairy,41,3.8,4.2,1.2,0.0,4.2,679
+Condensed Milk,حليب مكثف,Generic,Dairy,321,7.9,54.4,8.7,0.0,54.4,678
+Evaporated Milk,حليب مبخر,Generic,Dairy,135,6.8,10.0,7.6,0.0,10.0,677
+Powdered Milk,حليب مجفف,Generic,Dairy,496,26.0,38.4,26.7,0.0,38.4,676
+Half and Half,نصف ونصف,Generic,Dairy,130,3.2,4.3,11.5,0.0,4.3,675
+Crème Fraîche,كريم فريش,Generic,Dairy,292,2.1,3.9,30.0,0.0,3.9,674
+Hamburger (Plain),برجر,Generic,Fast Food,295,17.0,24.0,14.0,1.0,5.0,673
+Cheeseburger,شيز برجر,Generic,Fast Food,303,15.0,24.0,13.0,1.0,6.0,672
+Pizza Slice (Cheese),شريحة بيتزا جبن,Generic,Fast Food,285,12.0,35.8,10.4,2.3,3.6,671
+Hot Dog (In Bun),هوت دوج بالخبز,Generic,Fast Food,290,10.7,22.9,16.3,0.8,5.0,670
+Fried Chicken,دجاج مقلي,Generic,Fast Food,431,37.0,10.5,25.0,0.0,0.0,669
+Chicken Nuggets,كتل الدجاج,Generic,Fast Food,296,14.7,19.0,19.2,0.9,0.3,668
+Taco,تاكو,Generic,Fast Food,226,12.0,20.0,10.0,2.0,2.0,667
+Burrito,بوريتو,Generic,Fast Food,345,14.0,45.0,13.0,3.0,2.0,666
+Sub Sandwich,ساندويش,Generic,Fast Food,310,20.0,40.0,7.0,3.0,4.0,665
+Caesar Salad,سلطة قيصر,Generic,Salad,158,8.5,8.0,11.5,1.5,1.2,664
+Greek Salad,سلطة يونانية,Generic,Salad,120,4.0,7.0,9.0,2.0,5.0,663
+Coleslaw,كول سلو,Generic,Salad,150,1.5,12.0,11.0,2.0,8.0,662
+Potato Salad,سلطة البطاطا,Generic,Salad,179,2.5,14.0,10.4,1.8,2.0,661
+Egg Salad,سلطة البيض,Generic,Salad,153,8.0,0.6,13.4,0.0,0.5,660
+Tuna Salad,سلطة التونة,Generic,Salad,155,17.0,5.0,7.0,0.5,1.5,659
+Chicken Salad,سلطة الدجاج,Generic,Salad,179,21.0,3.0,9.5,0.5,1.5,658
+Tomato Soup,شوربة طماطم,Generic,Soup,59,1.5,11.0,1.5,0.6,7.5,657
+Chicken Soup,شوربة دجاج,Generic,Soup,72,6.5,5.0,3.2,0.5,1.5,656
+Vegetable Soup,شوربة خضار,Generic,Soup,65,3.0,10.5,1.5,2.5,4.0,655
+Lentil Soup,شوربة عدس,Generic,Soup,115,8.0,19.0,1.5,6.5,2.5,654
+Minestrone Soup,شوربة مينيسترون,Generic,Soup,82,4.0,15.0,1.5,3.0,4.0,653
+Ginger,زنجبيل,Generic,Spice/Herb,80,1.8,18.0,0.8,2.0,1.7,652
+Turmeric,كركم,Generic,Spice/Herb,354,7.8,65.0,9.9,21.2,3.2,651
+Cinnamon,قرفة,Generic,Spice/Herb,247,4.0,80.6,1.2,53.1,2.2,650
+Cumin,كمون,Generic,Spice/Herb,375,17.8,44.2,22.3,10.5,2.3,649
+Paprika,بابريكا,Generic,Spice/Herb,282,14.1,53.9,12.9,34.9,10.3,648
+Chili Powder,مسحوق الفلفل الحار,Generic,Spice/Herb,282,13.7,49.7,14.3,34.8,7.2,647
+Black Pepper,فلفل أسود,Generic,Spice/Herb,255,10.4,64.8,3.3,25.3,0.6,646
+Oregano,أوريغانو,Generic,Spice/Herb,265,9.0,68.9,4.3,42.5,4.1,645
+Basil (Dried),ريحان مجفف,Generic,Spice/Herb,233,22.7,47.8,4.1,37.7,1.7,644
+Rosemary,إكليل الجبل,Generic,Spice/Herb,131,3.3,20.7,5.9,14.1,0.0,643
+Thyme,زعتر,Generic,Spice/Herb,101,5.6,24.4,1.7,14.0,0.0,642
+Cayenne Pepper,فلفل كايين,Generic,Spice/Herb,318,12.0,56.6,17.3,27.2,10.3,641
+Salt,ملح,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,640
+Sugar,سكر,Generic,Condiment,387,0.0,100.0,0.0,0.0,100.0,639
+Brown Sugar,سكر بني,Generic,Condiment,380,0.0,98.1,0.0,0.0,97.0,638
+Powdered Sugar,سكر ناعم,Generic,Condiment,389,0.0,99.9,0.0,0.0,97.3,637
+Cornstarch,نشا,Generic,Carb,381,0.3,91.3,0.1,0.9,0.0,636
+All-Purpose Flour,دقيق أبيض,Generic,Carb,364,10.3,76.3,1.0,2.7,0.3,635
+Whole Wheat Flour,دقيق القمح الكامل,Generic,Carb,340,13.2,72.0,2.5,10.7,0.4,634
+Almond Flour,دقيق اللوز,Generic,Carb,576,21.4,21.4,50.0,10.7,4.3,633
+Coconut Flour,دقيق جوز الهند,Generic,Carb,400,16.3,60.0,13.3,40.0,10.0,632
+Baking Powder,بيكنج باودر,Generic,Condiment,53,0.0,27.7,0.0,0.0,0.0,631
+Baking Soda,صودا الخبز,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,630
+Vanilla Extract,خلاصة الفانيلا,Generic,Condiment,288,0.1,12.7,0.1,0.0,12.6,629
+Cocoa Powder,مسحوق الكاكاو,Generic,Condiment,228,19.6,57.9,13.7,37.0,1.8,628
+Nutritional Yeast,الخميرة الغذائية,Generic,Supplement,325,50.0,37.5,7.5,17.5,2.5,627
+Tofu (Silken),توفو ناعم,Generic,Protein,55,5.0,2.0,2.7,0.0,1.3,626
+Edamame (Shelled),فول الصويا منزوع القشرة,Generic,Protein,121,12.0,9.0,5.0,5.2,2.2,625
+Tempeh (Cooked),تيمبيه مطبوخ,Generic,Protein,193,19.0,9.0,11.0,0.0,0.0,624
+Miso Paste,عجينة ميسو,Generic,Condiment,199,12.0,26.5,6.0,5.4,6.2,623
+Tahini (Sesame Paste),طحينة السمسم,Generic,Condiment,595,17.0,21.2,53.8,9.3,0.5,622
+Jackfruit,جاكفروت,Generic,Fruit,95,1.7,23.0,0.6,1.5,19.0,621
+Plantain (Raw),موز الطبخ,Generic,Fruit,122,1.3,32.0,0.4,2.3,14.8,620
+Breadfruit,فاكهة الخبز,Generic,Fruit,103,1.1,27.1,0.2,4.9,11.0,619
+Tamarind,تمر هندي,Generic,Fruit,239,2.8,62.5,0.6,5.1,38.0,618
+Quince,سفرجل,Generic,Fruit,57,0.4,15.3,0.1,1.9,8.9,617
+Mulberry,توت,Generic,Fruit,43,1.4,10.0,0.4,1.7,8.1,616
+Elderberry,توت البزو,Generic,Fruit,73,0.7,18.0,0.5,7.0,0.0,615
+Boysenberry,توت بويزن,Generic,Fruit,50,1.0,12.0,0.5,5.4,6.5,614
+Loganberry,توت لوغان,Generic,Fruit,55,1.4,12.0,0.6,5.3,6.5,613
+Cranberry (Fresh),كرانبيري طازج,Generic,Fruit,46,0.4,12.2,0.1,4.6,4.3,612
+Blackberry,توت العليق,Generic,Fruit,43,1.4,9.6,0.5,5.3,4.9,611
+Açaí (Frozen Pulp),أساي,Generic,Fruit,70,1.5,4.0,5.0,2.0,2.0,610
+Blood Orange,برتقال أحمر,Generic,Fruit,50,1.0,12.0,0.2,2.2,9.0,609
+Clementine,يوسفي صغير,Generic,Fruit,47,0.9,12.0,0.2,1.7,9.3,608
+Mandarin,ماندرين,Generic,Fruit,53,0.8,13.3,0.3,1.8,10.6,607
+Pomelo,بوملي,Generic,Fruit,38,0.8,9.6,0.0,1.0,8.5,606
+Star Fruit,نجم الفاكهة,Generic,Fruit,31,1.0,7.0,0.3,2.8,3.6,605
+Persimmon,كاكي,Generic,Fruit,70,0.8,18.0,0.3,3.6,13.7,604
+Starfruit (Carambola),كرامبولا,Generic,Fruit,31,1.0,7.0,0.3,2.8,3.6,603
+Longan,لونجان,Generic,Fruit,60,0.8,15.0,0.1,1.1,13.0,602
+Rambutan,رامبوتان,Generic,Fruit,82,0.7,21.0,0.2,1.4,15.0,601
+Jabuticaba,جابوتيكابا,Generic,Fruit,45,0.5,11.0,0.2,2.1,9.0,600
+Feijoa,فيجوا,Generic,Fruit,55,0.7,15.0,0.6,6.4,8.2,599
+Acerola Cherry,كرز أسيرولا,Generic,Fruit,32,0.4,8.0,0.3,1.1,2.4,598
+Salak (Snake Fruit),ثعبان الفاكهة,Generic,Fruit,82,0.4,22.0,0.2,2.2,14.0,597
+Camu Camu,كامو كامو,Generic,Fruit,56,1.2,13.0,0.3,2.5,10.0,596
+Noni,نوني,Generic,Fruit,47,1.1,9.6,1.0,2.4,8.0,595
+Sapodilla,سابوديلا,Generic,Fruit,83,0.4,20.0,1.1,5.3,14.7,594
+Custard Apple,قشطة,Generic,Fruit,101,1.7,25.0,0.6,2.4,17.0,593
+Durian,دوريان,Generic,Fruit,147,1.5,27.0,5.0,3.8,0.0,592
+Horned Melon,بطيخ قرني,Generic,Fruit,61,1.8,12.0,1.1,2.6,8.1,591
+Mangosteen,مانجوستين,Generic,Fruit,73,0.4,18.0,0.6,1.8,16.0,590
+Jackfruit Seeds,بذور الجاكفروت,Generic,Carb,182,3.3,38.0,1.1,4.9,0.0,589
+Sun-Dried Tomatoes,طماطم مجففة,Generic,Vegetable,258,14.0,55.0,3.0,12.0,35.0,588
+Cherry Tomato,طماطم كرزية,Generic,Vegetable,18,0.9,3.9,0.2,1.2,2.6,587
+Green Onion (Scallion),بصل أخضر,Generic,Vegetable,32,1.8,7.3,0.2,2.6,2.3,586
+Shallot,كراث أحمر,Generic,Vegetable,72,2.5,16.8,0.1,3.2,7.9,585
+Jalapeño,فلفل هالابينيو,Generic,Vegetable,27,0.9,5.9,0.4,2.8,3.4,584
+Poblano Pepper,فلفل بوبلانو,Generic,Vegetable,34,1.5,7.7,0.5,3.7,3.7,583
+Habanero Pepper,فلفل هابانيرو,Generic,Vegetable,40,1.0,8.8,0.5,1.4,5.3,582
+Chili Pepper (Red),فلفل أحمر حار,Generic,Vegetable,40,2.0,9.0,0.4,1.5,5.3,581
+Napa Cabbage,كرنب ناباسي,Generic,Vegetable,16,1.2,3.2,0.2,1.2,1.7,580
+Red Cabbage,كرنب أحمر,Generic,Vegetable,31,1.4,7.4,0.2,2.1,3.8,579
+Savoy Cabbage,كرنب سافوي,Generic,Vegetable,27,2.0,5.9,0.1,3.1,2.3,578
+Radicchio,راديكيو,Generic,Vegetable,23,1.4,4.5,0.3,0.9,0.6,577
+Jerusalem Artichoke,خرشوف القدس,Generic,Vegetable,73,2.0,17.4,0.0,1.6,9.6,576
+Water Chestnut,قسطل الماء,Generic,Vegetable,97,1.4,23.9,0.1,3.0,4.8,575
+Bamboo Shoots,براعم الخيزران,Generic,Vegetable,27,2.6,5.2,0.3,2.2,3.0,574
+Lotus Root,جذر اللوتس,Generic,Vegetable,74,2.6,17.2,0.1,4.9,0.5,573
+Daikon Radish,فجل صيني,Generic,Vegetable,18,0.6,4.1,0.1,1.6,2.5,572
+Jicama,خصام,Generic,Vegetable,38,0.7,9.0,0.1,4.9,1.8,571
+Eel,حنقليس,Generic,Protein,184,18.0,0.0,12.0,0.0,0.0,570
+Salmon Roe,بيض السلمون,Generic,Protein,250,25.0,1.0,17.0,0.0,0.0,569
+Sea Urchin,قنفذ البحر,Generic,Protein,119,13.0,3.6,6.0,0.0,0.0,568
+Abalone,أبالون,Generic,Protein,105,17.0,6.0,0.8,0.0,0.0,567
+Bluefin Tuna,تونة زعنفة زرقاء,Generic,Protein,144,23.3,0.0,4.9,0.0,0.0,566
+Yellowfin Tuna,تونة صفراء الزعنفة,Generic,Protein,130,28.0,0.0,1.5,0.0,0.0,565
+Dungeness Crab,كراب دنجنس,Generic,Protein,110,22.3,0.9,1.3,0.0,0.0,564
+Pompano,سمكة بومبانو,Generic,Protein,164,20.0,0.0,9.0,0.0,0.0,563
+Amberjack,سمكة أمبرجاك,Generic,Protein,146,23.0,0.0,6.0,0.0,0.0,562
+Barramundi,بارامندي,Generic,Protein,113,24.0,0.0,2.5,0.0,0.0,561
+Wahoo,واهو,Generic,Protein,100,21.0,0.0,1.0,0.0,0.0,560
+Pumpkin (Flesh),يقطين,Generic,Vegetable,26,1.0,6.5,0.1,0.5,2.8,559
+Acorn Squash (Baked),قرع بلوطي مشوي,Generic,Vegetable,56,1.1,14.6,0.1,2.1,3.6,558
+Spaghetti Squash,قرع السباغيتي,Generic,Vegetable,42,1.0,10.0,0.4,2.2,3.9,557
+Delicata Squash,قرع دليكاتا,Generic,Vegetable,40,1.0,9.0,0.2,1.0,4.0,556
+Spirulina,سبيرولينا,Generic,Supplement,290,57.5,23.9,7.7,3.6,3.1,555
+Chlorella,كلوريلا,Generic,Supplement,411,58.0,23.2,9.1,0.0,0.0,554
+Wheatgrass,عشب القمح,Generic,Supplement,25,1.7,3.0,0.2,1.3,0.0,553
+Bee Pollen,حبوب لقاح النحل,Generic,Supplement,323,24.0,40.0,5.0,5.5,28.0,552
+Collagen Peptides,ببتيدات الكولاجين,Generic,Supplement,360,90.0,0.0,0.0,0.0,0.0,551
+Pea Protein,بروتين البازلاء,Generic,Supplement,385,80.0,5.0,6.0,4.0,1.0,550
+Soy Protein,بروتين الصويا,Generic,Supplement,375,90.0,5.0,3.0,3.0,0.0,549
+Egg White,بياض البيض,Generic,Protein,52,11.0,0.7,0.2,0.0,0.7,548
+Egg Yolk,صفار البيض,Generic,Protein,322,16.0,3.6,27.0,0.0,0.6,547
+Goose Egg,بيض الإوزة,Generic,Protein,185,14.0,1.4,13.3,0.0,1.4,546
+Duck Egg,بيض البط,Generic,Protein,185,13.0,1.5,14.0,0.0,1.5,545
+Quail Egg,بيض السمان,Generic,Protein,158,13.1,0.4,11.1,0.0,0.4,544
+Oat Milk,حليب الشوفان,Generic,Dairy Alt,47,1.3,9.0,1.5,1.0,7.0,543
+Rice Milk,حليب الأرز,Generic,Dairy Alt,47,0.3,9.3,1.0,0.3,5.3,542
+Cashew Milk,حليب الكاجو,Generic,Dairy Alt,25,0.5,1.0,2.0,0.3,0.0,541
+Hazelnut Milk,حليب البندق,Generic,Dairy Alt,30,0.3,1.0,3.0,0.3,0.0,540
+Macadamia Milk,حليب الماكاديميا,Generic,Dairy Alt,50,0.5,1.0,5.0,1.0,0.0,539
+Hemp Milk,حليب بذور القنب,Generic,Dairy Alt,60,3.0,1.0,5.0,0.0,0.0,538
+Pea Milk,حليب البازلاء,Generic,Dairy Alt,70,8.0,0.0,4.5,0.0,0.0,537
+Walnut Milk,حليب الجوز,Generic,Dairy Alt,120,3.0,5.0,11.0,1.0,3.0,536
+Potato Milk,حليب البطاطا,Generic,Dairy Alt,39,0.5,6.0,1.5,0.5,3.0,535
+Mackerel (Canned),ماكريل معلب,Generic,Protein,190,22.0,0.0,11.0,0.0,0.0,534
+Sardines (Canned),سردين معلب,Generic,Protein,191,22.7,0.0,11.5,0.0,0.0,533
+Anchovies (Canned),أنشوفة معلبة,Generic,Protein,210,29.0,0.0,10.0,0.0,0.0,532
+Clam Chowder,شوربة بطلينوس,Generic,Soup,152,5.6,11.5,9.5,0.5,2.5,531
+French Onion Soup,شوربة البصل الفرنسية,Generic,Soup,110,7.0,12.0,3.5,1.5,5.0,530
+Miso Soup,شوربة ميسو,Generic,Soup,40,3.0,3.5,2.0,0.5,1.0,529
+Beef Stew,يخنة اللحم,Generic,Soup,160,15.0,12.0,6.0,2.0,4.0,528
+Chili (Beef),صلصة الفلفل الحار باللحم,Generic,Soup,170,14.0,14.5,6.0,4.0,4.0,527
+Gazpacho,غازباتشو,Generic,Soup,50,1.5,9.0,1.5,1.5,5.0,526
+Pho (Broth),فو,Generic,Soup,35,3.0,3.5,1.0,0.0,1.5,525
+Ramen (Broth),رامن,Generic,Soup,50,4.0,4.0,2.0,0.0,1.0,524
+Pad Thai,باد تاي,Generic,Dish,400,18.0,52.0,13.0,2.0,6.0,523
+Fried Rice,أرز مقلي,Generic,Dish,257,7.8,37.0,9.3,1.2,1.5,522
+Risotto,ريزوتو,Generic,Dish,166,4.2,26.0,4.5,0.7,1.2,521
+Paella,باييلا,Generic,Dish,254,21.0,27.0,7.5,1.0,2.5,520
+Biryani,برياني,Generic,Dish,290,18.0,40.0,5.0,1.5,3.0,519
+Sushi (Salmon Roll),سوشي بالسلمون,Generic,Dish,230,10.0,35.0,5.5,1.5,3.0,518
+Sashimi (Salmon),سشيمي السلمون,Generic,Dish,208,20.0,0.0,13.0,0.0,0.0,517
+Gyoza (Pork),غيوزا باللحم,Generic,Dish,210,8.5,19.5,11.0,1.0,2.0,516
+Spring Roll,سبرينج رول,Generic,Dish,208,3.9,18.5,13.5,1.3,1.5,515
+Falafel,فلافل,Generic,Dish,333,13.3,31.8,17.8,4.9,3.7,514
+Shawarma (Chicken),شاورما دجاج,Generic,Dish,250,22.0,20.0,8.5,1.5,3.0,513
+Kebab (Lamb),كباب ضأن,Generic,Dish,267,20.0,5.0,18.5,0.5,1.5,512
+Moussaka,مسقعة,Generic,Dish,245,12.5,16.5,14.0,2.5,6.5,511
+Lasagna,لازانيا,Generic,Dish,135,7.5,12.5,5.5,1.0,3.0,510
+Mac and Cheese,معكرونة بالجبن,Generic,Dish,164,7.0,16.5,7.5,0.7,2.5,509
+Stir-Fry Vegetables,خضار مقلية,Generic,Dish,80,3.5,10.0,3.0,3.0,4.5,508
+Omelette,أوملت,Generic,Dish,154,11.0,1.0,11.5,0.0,1.0,507
+Scrambled Eggs,بيض مخفوق,Generic,Dish,149,10.0,1.5,11.5,0.0,1.5,506
+Fried Egg,بيضة مقلية,Generic,Dish,196,13.6,1.6,15.0,0.0,1.5,505
+Boiled Egg,بيض مسلوق,Generic,Protein,155,13.0,1.1,11.0,0.0,0.9,504
+Poached Egg,بيض مهرب,Generic,Protein,147,12.5,0.7,10.6,0.0,0.7,503
+French Toast,توست فرنسي,Generic,Dish,229,8.3,26.3,11.3,0.8,8.5,502
+Breakfast Burrito,بوريتو الإفطار,Generic,Dish,307,16.0,29.0,13.0,2.5,3.0,501
+Protein Shake,مشروب البروتين,Generic,Supplement,150,25.0,8.0,3.0,1.0,4.0,500
+Green Smoothie,سموثي أخضر,Generic,Beverage,120,4.0,22.0,2.0,3.5,14.0,499
+Fruit Smoothie,سموثي الفاكهة,Generic,Beverage,90,1.5,20.0,0.5,2.0,15.0,498
+Almond Butter,زبدة اللوز,Generic,Fat,614,21.1,21.2,55.5,12.5,4.4,497
+Cashew Butter,زبدة الكاجو,Generic,Fat,587,18.0,28.0,49.4,3.0,5.5,496
+Sunflower Seed Butter,زبدة بذور عباد الشمس,Generic,Fat,583,20.0,21.0,51.0,9.0,3.4,495
+Walnut Butter,زبدة الجوز,Generic,Fat,654,15.0,14.0,65.0,6.7,2.6,494
+Hazelnut Spread (Nutella),زبدة البندق,Generic,Condiment,546,5.5,57.5,30.9,3.4,57.5,493
+Tzatziki,تتزيكي,Generic,Condiment,76,3.0,4.0,5.5,0.2,2.3,492
+Guacamole,غواكامولي,Generic,Condiment,150,2.0,8.0,13.0,5.5,0.9,491
+Baba Ganoush,بابا غنوج,Generic,Condiment,72,2.4,8.6,3.8,4.2,4.0,490
+Tapenade,تابيناد,Generic,Condiment,295,2.5,6.5,30.0,3.0,0.5,489
+Muhammara,محمرة,Generic,Condiment,210,4.0,16.0,15.0,3.5,7.0,488
+Aioli,أيولي,Generic,Condiment,640,1.0,2.0,70.0,0.0,0.5,487
+Harissa,هريسة,Generic,Condiment,185,3.5,17.0,12.5,5.0,6.5,486
+Gochujang,غوتشوجانغ,Generic,Condiment,186,5.0,38.5,1.5,1.5,20.0,485
+Chimichurri,تشيميتشوري,Generic,Condiment,188,1.0,5.5,19.5,1.5,1.0,484
+Romesco Sauce,صلصة روميسكو,Generic,Condiment,220,4.0,11.0,18.5,3.0,5.0,483
+Hollandaise Sauce,صلصة هولانديز,Generic,Condiment,457,3.7,1.3,49.0,0.0,0.4,482
+Béarnaise Sauce,صلصة بيرنيز,Generic,Condiment,453,3.5,1.5,48.5,0.0,0.5,481
+Gravy,صلصة اللحم,Generic,Condiment,90,2.0,6.0,6.5,0.2,0.5,480
+Fish Sauce,صلصة السمك,Generic,Condiment,35,5.0,1.8,0.0,0.0,1.2,479
+Oyster Sauce,صلصة المحار,Generic,Condiment,89,3.6,18.5,0.3,0.3,9.5,478
+Hoisin Sauce,صلصة هويسن,Generic,Condiment,220,4.8,43.0,3.5,0.9,26.7,477
+Ponzu Sauce,صلصة بونزو,Generic,Condiment,52,2.5,9.0,0.0,0.0,5.5,476
+Sambal Oelek,صلصة سمبل أوليك,Generic,Condiment,25,0.7,5.0,0.3,0.3,1.6,475
+Mango Chutney,صلصة المانجو,Generic,Condiment,213,0.6,55.0,0.2,1.5,48.0,474
+Tamarind Paste,عجينة التمر الهندي,Generic,Condiment,274,3.1,71.6,0.6,5.1,46.5,473
+Pomegranate Molasses,دبس الرمان,Generic,Condiment,322,1.1,80.0,0.3,0.0,72.0,472
+Date Syrup,شراب التمر,Generic,Condiment,309,1.8,76.0,0.4,5.2,66.0,471
+Agave Nectar,رحيق الصبار,Generic,Condiment,310,0.1,76.4,0.0,0.0,76.4,470
+Stevia,ستيفيا,Generic,Supplement,0,0.0,0.0,0.0,0.0,0.0,469
+Erythritol,إريثريتول,Generic,Supplement,20,0.0,5.0,0.0,0.0,0.0,468
+Xylitol,زيليتول,Generic,Supplement,240,0.0,60.0,0.0,0.0,58.0,467
+Monk Fruit Sweetener,محلي فاكهة الراهب,Generic,Supplement,0,0.0,0.0,0.0,0.0,0.0,466
+Lard,شحم الخنزير,Generic,Fat,902,0.0,0.0,100.0,0.0,0.0,465
+Duck Fat,دهن البط,Generic,Fat,882,0.0,0.0,99.8,0.0,0.0,464
+Ghee,سمن,Generic,Fat,900,0.0,0.0,100.0,0.0,0.0,463
+Tallow (Beef),شحم البقر,Generic,Fat,902,0.0,0.0,100.0,0.0,0.0,462
+Shortening,شورتنينغ,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,461
+Margarine,مارغرين,Generic,Fat,717,0.1,0.7,80.4,0.0,0.7,460
+Cream of Tartar,كريمة الطرطرة,Generic,Condiment,184,0.0,48.0,0.0,0.0,0.0,459
+Active Dry Yeast,خميرة جافة,Generic,Supplement,325,40.0,41.2,7.6,26.9,0.0,458
+Gelatin,جيلاتين,Generic,Supplement,335,86.0,0.0,0.1,0.0,0.0,457
+Agar-Agar,آغار-آغار,Generic,Supplement,26,0.5,6.8,0.0,0.5,0.0,456
+Apple Cider Vinegar,خل التفاح,Generic,Condiment,22,0.0,0.9,0.0,0.0,0.9,455
+Malt Vinegar,خل الشعير,Generic,Condiment,15,0.0,0.9,0.0,0.0,0.0,454
+Rice Vinegar,خل الأرز,Generic,Condiment,18,0.0,0.5,0.0,0.0,0.3,453
+Liquid Smoke,دخان سائل,Generic,Condiment,15,0.0,3.5,0.0,0.0,3.5,452
+Dijon Mustard,خردل ديجون,Generic,Condiment,185,9.9,19.0,10.9,7.4,3.8,451
+Prepared Horseradish,خردل الفجل,Generic,Condiment,48,1.2,11.3,0.0,3.3,7.1,450
+Capers,كبر,Generic,Condiment,23,2.4,4.9,0.9,3.2,0.4,449
+Anchovies in Olive Oil,أنشوفة بزيت الزيتون,Generic,Condiment,213,29.0,0.0,10.0,0.0,0.0,448
+Marmite,مارمايت,Generic,Condiment,263,36.0,19.0,0.7,3.8,0.0,447
+Vegemite,فيجيمايت,Generic,Condiment,273,27.3,25.0,0.5,0.0,0.0,446
+MSG,غلوتامات أحادي الصوديوم,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,445
+Liquid Aminos,أمينو سائل,Generic,Condiment,40,5.0,4.0,0.0,0.0,0.0,444
+Coconut Aminos,أمينو جوز الهند,Generic,Condiment,55,0.8,13.0,0.0,0.0,12.0,443
+Pink Himalayan Salt,ملح هيمالايا الوردي,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,442
+Sea Salt,ملح البحر,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,441
+Smoked Paprika,بابريكا مدخنة,Generic,Spice/Herb,282,14.1,53.9,12.9,34.9,10.3,440
+Allspice,فلفل مشمش,Generic,Spice/Herb,263,6.1,72.1,8.7,21.6,0.0,439
+Cardamom,هال,Generic,Spice/Herb,311,10.8,68.5,6.7,28.0,0.0,438
+Cloves,قرنفل,Generic,Spice/Herb,274,6.0,65.5,13.0,33.9,2.4,437
+Coriander (Dried),كزبرة مجففة,Generic,Spice/Herb,298,12.4,54.9,17.8,41.9,0.0,436
+Fennel Seeds,بذور الشمر,Generic,Spice/Herb,345,15.8,52.3,14.9,39.8,0.0,435
+Fenugreek,حلبة,Generic,Spice/Herb,323,23.0,58.4,6.4,24.6,0.0,434
+Mustard Seeds,بذور الخردل,Generic,Spice/Herb,508,26.1,36.1,36.2,12.2,6.9,433
+Nigella Seeds,حبة البركة,Generic,Spice/Herb,375,17.8,44.2,22.3,10.5,2.3,432
+Sumac,سماق,Generic,Spice/Herb,313,4.9,63.6,5.7,14.5,1.8,431
+Zaatar,زعتر,Generic,Spice/Herb,271,9.1,43.0,13.1,14.8,2.3,430
+Saffron,زعفران,Generic,Spice/Herb,310,11.4,65.4,5.9,3.9,0.0,429
+Bay Leaves,ورق الغار,Generic,Spice/Herb,313,7.6,74.9,8.4,26.3,0.0,428
+Sage (Dried),مريمية مجففة,Generic,Spice/Herb,315,10.6,60.7,12.7,40.3,1.7,427
+Dill (Dried),شبت مجفف,Generic,Spice/Herb,253,19.9,55.8,4.4,13.6,0.0,426
+Tarragon (Dried),طرخون مجفف,Generic,Spice/Herb,295,22.8,50.2,7.2,7.4,0.0,425
+Marjoram (Dried),مردقوش مجفف,Generic,Spice/Herb,271,12.7,60.6,7.0,40.3,4.1,424
+Star Anise,نجمة اليانسون,Generic,Spice/Herb,337,17.6,50.0,15.9,14.6,0.0,423
+Juniper Berries,توت العرعر,Generic,Spice/Herb,116,3.0,27.9,0.6,3.0,0.0,422
+Vanilla Bean,حبة الفانيلا,Generic,Spice/Herb,288,0.1,12.7,0.1,0.0,12.6,421
+Truffle (Black),كمأة سوداء,Generic,Vegetable,92,6.0,13.4,1.0,16.2,0.0,420
+Truffle (White),كمأة بيضاء,Generic,Vegetable,51,3.0,8.7,1.0,0.0,0.0,419
+Morel Mushroom,فطر الموريل,Generic,Vegetable,31,3.1,5.1,0.6,2.8,0.0,418
+Shiitake Mushroom,فطر الشيتاكي,Generic,Vegetable,34,2.2,6.8,0.5,2.5,2.4,417
+Portobello Mushroom,فطر البورتوبيلو,Generic,Vegetable,22,2.1,4.0,0.4,1.4,2.5,416
+Oyster Mushroom,فطر المحار,Generic,Vegetable,33,3.3,6.1,0.4,2.3,1.1,415
+Enoki Mushroom,فطر إينوكي,Generic,Vegetable,37,2.7,7.0,0.3,2.7,2.1,414
+King Oyster Mushroom,فطر الملك,Generic,Vegetable,35,2.5,6.5,0.5,2.3,1.5,413
+Cremini Mushroom,فطر كريميني,Generic,Vegetable,22,2.0,4.3,0.3,0.6,1.5,412
+Lion's Mane Mushroom,فطر عرف الأسد,Generic,Vegetable,35,2.5,6.0,0.5,2.0,1.5,411
+Chestnut,كستناء,Generic,Nut,245,3.2,53.0,2.2,5.1,10.6,410
+Acorn,بلوط,Generic,Nut,387,6.2,41.0,23.9,0.0,0.0,409
+Coconut Flakes,رقائق جوز الهند,Generic,Nut,660,6.9,23.7,64.5,16.3,6.9,408
+Tiger Nuts,الحبة السودانية,Generic,Nut,424,5.0,52.0,22.0,10.0,15.0,407
+Chestnuts (Roasted),كستناء محمصة,Generic,Nut,245,3.2,53.0,2.2,5.1,10.6,406
+Water Buffalo Milk,حليب جاموس,Generic,Dairy,97,3.7,5.2,6.9,0.0,5.2,405
+Sheep Milk,حليب الغنم,Generic,Dairy,108,5.4,5.4,7.0,0.0,5.4,404
+Camel Milk,حليب الإبل,Generic,Dairy,71,3.3,5.3,3.9,0.0,5.3,403
+Donkey Milk,حليب الحمار,Generic,Dairy,44,1.8,6.0,1.0,0.0,6.0,402
+Goat Milk,حليب الماعز,Generic,Dairy,69,3.6,4.5,4.1,0.0,4.5,401
+Kefir (Water),كفير مائي,Generic,Beverage,25,0.5,5.5,0.1,0.0,5.0,400
+Kombucha,كومبوتشا,Generic,Beverage,25,0.0,6.0,0.0,0.0,4.0,399
+Kvass,كفاس,Generic,Beverage,27,0.6,5.0,0.0,0.0,4.0,398
+Tepache,تيباتشي,Generic,Beverage,30,0.0,7.5,0.0,0.0,6.0,397
+Bone Broth,مرق العظام,Generic,Soup,40,7.5,2.5,1.0,0.0,0.5,396
+Dashi,داشي,Generic,Soup,15,1.5,1.5,0.5,0.0,0.5,395
+Vegetable Stock,مرق الخضار,Generic,Soup,12,0.5,2.5,0.2,0.0,1.5,394
+Chicken Stock,مرق الدجاج,Generic,Soup,15,1.5,1.5,0.5,0.0,0.5,393
+Beef Stock,مرق اللحم,Generic,Soup,22,2.5,2.0,0.8,0.0,0.5,392
+Sea Vegetable (Nori),نوري,Generic,Vegetable,35,5.8,4.9,0.3,0.3,0.5,391
+Kombu,كومبو,Generic,Vegetable,43,1.7,9.6,0.6,1.3,0.5,390
+Wakame,واكامي,Generic,Vegetable,45,3.0,9.1,0.6,0.5,0.5,389
+Dulse,دالس,Generic,Vegetable,95,11.7,20.1,0.3,3.0,0.5,388
+Kelp,عشب البحر,Generic,Vegetable,43,1.7,9.6,0.6,1.3,0.5,387
+Spirulina Powder,مسحوق السبيرولينا,Generic,Supplement,290,57.5,23.9,7.7,3.6,3.1,386
+Maca Powder,مسحوق ماكا,Generic,Supplement,325,13.6,71.4,2.2,7.1,35.0,385
+Ashwagandha,أشواغاندا,Generic,Supplement,245,3.9,49.9,0.3,32.3,0.0,384
+Turmeric Powder,مسحوق الكركم,Generic,Supplement,354,7.8,65.0,9.9,21.2,3.2,383
+Moringa Powder,مسحوق المورينغا,Generic,Supplement,329,25.3,48.0,5.9,16.3,0.0,382
+Baobab Powder,مسحوق البابوباب,Generic,Supplement,228,3.3,71.2,0.2,44.5,22.1,381
+Lucuma Powder,مسحوق لوكوما,Generic,Supplement,360,4.0,88.0,4.0,8.0,72.0,380
+Reishi Mushroom,فطر ريشي,Generic,Supplement,103,7.4,75.8,1.8,0.0,0.0,379
+Chaga Mushroom,فطر تشاغا,Generic,Supplement,81,1.0,63.0,0.0,0.0,0.0,378
+Cordyceps Mushroom,فطر كورديسبس,Generic,Supplement,378,29.1,28.1,14.0,0.0,0.0,377
+Turkey Tail Mushroom,فطر ذيل الديك,Generic,Supplement,90,15.0,45.0,1.5,0.0,0.0,376
+Lion's Mane Powder,مسحوق عرف الأسد,Generic,Supplement,35,2.5,6.0,0.5,2.0,1.5,375
+Colostrum,اللبأ,Generic,Supplement,150,5.0,8.5,7.5,0.0,8.5,374
+Royal Jelly,غذاء ملكات النحل,Generic,Supplement,149,4.4,12.5,7.5,0.0,12.5,373
+Propolis,البروبوليس,Generic,Supplement,319,1.0,29.0,5.0,0.0,25.0,372
+Black Seed Oil,زيت الحبة السوداء,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,371
+MCT Oil,زيت MCT,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,370
+Red Palm Oil,زيت النخيل الأحمر,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,369
+Walnut Oil,زيت الجوز,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,368
+Grapeseed Oil,زيت بذور العنب,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,367
+Flaxseed Oil,زيت بذور الكتان,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,366
+Hemp Seed Oil,زيت بذور القنب,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,365
+Hazelnut Oil,زيت البندق,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,364
+Pumpkin Seed Oil,زيت بذور اليقطين,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,363
+Truffle Oil,زيت الكمأة,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,362
+Algae Oil,زيت الطحالب,Generic,Fat,900,0.0,0.0,100.0,0.0,0.0,361
+Pork Crackling,قشر الخنزير,Generic,Snack,544,33.0,0.0,44.0,0.0,0.0,360
+Beef Jerky,لحم بقر مجفف,Generic,Snack,327,32.0,12.0,9.0,0.5,11.0,359
+Turkey Jerky,ديك رومي مجفف,Generic,Snack,313,37.0,7.5,12.0,0.5,6.0,358
+Salmon Jerky,سلمون مجفف,Generic,Snack,273,36.0,6.0,11.0,0.5,3.0,357
+Seaweed Snack,وجبة خفيفة من الأعشاب البحرية,Generic,Snack,40,2.0,3.0,2.0,1.0,0.0,356
+Edamame Chips,شيبس الإدامامي,Generic,Snack,424,14.0,41.0,20.0,7.0,2.0,355
+Kale Chips,شيبس الكالي,Generic,Snack,490,16.0,41.0,29.0,5.0,3.0,354
+Chickpea Chips,شيبس الحمص,Generic,Snack,450,17.0,44.0,21.0,8.0,4.0,353
+Pork Rinds,قشرة الخنزير,Generic,Snack,544,33.0,0.0,44.0,0.0,0.0,352
+Rice Crackers,كراكر الأرز,Generic,Snack,380,7.0,82.0,2.5,2.0,6.0,351
+Rye Crispbread,خبز الجاودار المقرمش,Generic,Snack,330,9.2,73.0,2.5,15.0,2.0,350
+Wasa Crispbread,خبز واسا المقرمش,Generic,Snack,335,10.0,73.0,2.0,17.0,2.0,349
+Plantain Chips,شيبس الموز,Generic,Snack,527,2.0,59.0,31.0,3.0,8.0,348
+Sweet Potato Chips,شيبس البطاطا الحلوة,Generic,Snack,471,5.0,64.0,22.0,5.5,16.0,347
+Beet Chips,شيبس الشمندر,Generic,Snack,409,5.0,59.0,18.0,6.0,25.0,346
+Carrot Chips,شيبس الجزر,Generic,Snack,394,4.0,68.0,12.0,8.0,24.0,345
+Zucchini Chips,شيبس الكوسا,Generic,Snack,410,6.0,45.0,23.0,4.0,10.0,344
+Pea Crisps,مقرمشات البازلاء,Generic,Snack,420,11.0,54.0,18.0,6.0,4.0,343
+Lentil Crackers,كراكر العدس,Generic,Snack,395,17.0,64.0,10.0,12.0,3.0,342
+Black Bean Crisps,مقرمشات الفاصوليا السوداء,Generic,Snack,400,15.0,60.0,12.0,10.0,3.0,341
+Oat Crackers,كراكر الشوفان,Generic,Snack,440,8.0,68.0,16.0,5.0,5.0,340
+Almond Crackers,كراكر اللوز,Generic,Snack,525,12.0,42.0,36.0,6.0,3.0,339
+Flaxseed Crackers,كراكر بذور الكتان,Generic,Snack,490,15.0,41.0,30.0,25.0,1.5,338
+Cassava Chips,شيبس الكاسافا,Generic,Snack,510,2.5,68.0,24.5,3.0,2.0,337
+Taro Chips,شيبس القلقاس,Generic,Snack,480,4.0,63.0,23.5,4.0,2.5,336
+Lotus Root Chips,شيبس جذر اللوتس,Generic,Snack,450,5.0,70.0,16.0,10.0,5.0,335
+Puffed Rice,أرز منتفخ,Generic,Snack,380,6.3,86.0,0.8,1.0,0.1,334
+Puffed Quinoa,كينوا منتفخة,Generic,Snack,368,12.0,66.0,5.5,4.5,2.0,333
+Puffed Millet,دخن منتفخ,Generic,Snack,370,10.5,73.5,3.5,4.0,0.5,332
+Puffed Amaranth,أمارانث منتفخ,Generic,Snack,374,14.0,66.0,7.0,6.7,1.7,331
+Puffed Sorghum,ذرة رفيعة منتفخة,Generic,Snack,340,8.0,75.0,3.0,6.0,1.0,330
+Cassava Flour,دقيق الكاسافا,Generic,Carb,350,1.4,83.0,0.3,1.8,1.7,329
+Tapioca Pearls,لؤلؤ التابيوكا,Generic,Carb,358,0.2,88.7,0.0,0.9,3.4,328
+Potato Starch,نشا البطاطا,Generic,Carb,357,0.1,83.1,0.1,3.0,0.2,327
+Arrowroot Starch,نشا الأروروت,Generic,Carb,357,0.3,88.2,0.1,3.4,0.0,326
+Kuzu Starch,نشا كوزو,Generic,Carb,355,0.1,87.3,0.1,0.0,0.0,325
+Taro Root,قلقاس,Generic,Carb,112,1.5,26.5,0.2,4.1,0.4,324
+Yuca (Cassava) Root,كاسافا,Generic,Carb,160,1.4,38.1,0.3,1.8,1.7,323
+Yam,يام,Generic,Carb,118,1.5,27.9,0.2,4.1,0.5,322
+Plantain (Cooked),موز الطبخ مطبوخ,Generic,Carb,116,0.8,31.2,0.1,2.3,14.5,321
+Sago,ساغو,Generic,Carb,332,0.2,84.7,0.2,0.2,0.0,320
+Poi,بوي,Generic,Carb,61,1.7,13.5,0.2,0.9,1.5,319
+Natto,ناتو,Generic,Protein,212,17.7,14.4,11.0,5.4,4.9,318
+Kimchi,كيمتشي,Generic,Vegetable,15,1.1,2.4,0.5,1.6,1.5,317
+Sauerkraut,ملفوف مخلل,Generic,Vegetable,19,0.9,4.3,0.1,2.9,1.8,316
+Miso,ميسو,Generic,Condiment,199,12.0,26.5,6.0,5.4,6.2,315
+Tempeh Bacon,بيكون تيمبيه,Generic,Protein,193,19.0,9.0,11.0,0.0,0.0,314
+Jackfruit (Canned),جاكفروت معلب,Generic,Fruit,95,1.7,23.0,0.6,1.5,19.0,313
+Bamboo Shoots (Canned),براعم الخيزران معلبة,Generic,Vegetable,27,2.6,5.2,0.3,2.2,3.0,312
+Water Chestnuts (Canned),قسطل الماء معلب,Generic,Vegetable,97,1.4,23.9,0.1,3.0,4.8,311
+Artichoke Hearts (Canned),قلوب الخرشوف معلبة,Generic,Vegetable,47,2.9,11.0,0.3,5.4,0.0,310
+Palm Hearts,قلوب النخيل,Generic,Vegetable,28,2.7,4.6,0.4,3.5,2.2,309
+Roasted Red Peppers,فلفل أحمر محمص,Generic,Vegetable,31,1.0,6.0,0.3,1.7,4.2,308
+Sun-Dried Tomatoes in Oil,طماطم مجففة بالزيت,Generic,Vegetable,213,5.1,23.5,14.1,5.4,16.1,307
+Olives (Green),زيتون أخضر,Generic,Vegetable,145,1.0,3.8,15.3,3.3,0.0,306
+Olives (Black),زيتون أسود,Generic,Vegetable,115,0.8,6.3,10.9,1.6,0.0,305
+Caponata,كابوناتا,Generic,Vegetable,90,1.5,10.5,5.0,3.0,6.5,304
+Preserved Lemons,ليمون مملح,Generic,Condiment,29,1.1,9.3,0.3,2.8,2.5,303
+Tahdig (Crispy Rice),طاهديج,Generic,Carb,175,3.5,38.0,2.0,0.5,0.0,302
+Injera,إنجيرا,Generic,Carb,170,6.2,36.0,0.8,2.3,1.5,301
+Ugali,أوغالي,Generic,Carb,112,2.6,25.0,0.4,0.9,0.1,300
+Fufu,فوفو,Generic,Carb,106,1.0,25.5,0.1,1.5,0.5,299
+Chapati,شاباتي,Generic,Carb,328,8.4,55.7,9.0,4.0,1.8,298
+Roti,روتي,Generic,Carb,264,7.8,50.6,4.1,4.9,0.7,297
+Paratha,باراتا,Generic,Carb,327,7.6,47.0,13.0,4.0,1.5,296
+Dosa,دوسا,Generic,Carb,168,4.3,30.5,4.0,1.5,1.0,295
+Idli,إيدلي,Generic,Carb,58,2.0,12.0,0.1,0.5,0.0,294
+Appam,أبام,Generic,Carb,120,3.0,25.0,1.5,1.0,2.5,293
+Tsampa,تسامبا,Generic,Carb,371,12.0,78.0,2.8,8.0,1.5,292
+Bannock,بانوك,Generic,Carb,343,7.0,60.5,8.5,2.5,4.5,291
+Damper,دامبر,Generic,Carb,290,7.5,55.0,4.5,2.0,3.0,290
+Tortang Talong,تورتانغ تالونغ,Generic,Dish,140,9.0,4.5,9.5,1.5,2.5,289
+Adobo (Chicken),أدوبو دجاج,Generic,Dish,210,22.0,4.5,11.0,0.5,2.0,288
+Sinigang,سينيغانغ,Generic,Soup,85,12.0,5.0,2.5,1.5,1.5,287
+Pho (Full Bowl),فو كامل,Generic,Dish,215,16.0,30.0,4.0,1.5,3.0,286
+Laksa,لاكسا,Generic,Dish,335,17.5,35.5,14.5,3.0,4.5,285
+Nasi Goreng,ناسي غورنغ,Generic,Dish,260,8.5,38.0,8.5,1.5,3.0,284
+Rendang (Beef),ريندانغ اللحم,Generic,Dish,340,25.0,11.0,22.5,3.0,6.0,283
+Satay (Chicken),ساتاي دجاج,Generic,Dish,210,20.0,9.5,10.5,1.0,4.5,282
+Tom Yum Soup,شوربة توم يم,Generic,Soup,95,9.5,7.5,3.0,1.5,3.5,281
+Green Curry,كاري أخضر,Generic,Dish,185,11.5,8.0,12.5,2.5,4.0,280
+Massaman Curry,كاري ماسامان,Generic,Dish,245,14.5,15.5,14.5,3.0,6.5,279
+Butter Chicken,دجاج بالزبدة,Generic,Dish,285,22.0,10.5,17.0,2.0,5.5,278
+Dal (Lentil Curry),دال,Generic,Dish,150,9.5,22.0,3.0,7.0,3.5,277
+Chana Masala,ماسالا الحمص,Generic,Dish,185,9.0,27.5,5.5,7.5,5.0,276
+Palak Paneer,بالاك بانير,Generic,Dish,220,12.5,8.5,14.5,3.5,3.0,275
+Raita,رايتا,Generic,Condiment,55,2.5,5.5,2.5,0.5,4.5,274
+Dahi Vada,داهي فاضا,Generic,Dish,185,8.5,24.0,6.0,4.0,8.5,273
+Shakshuka,شكشوكة,Generic,Dish,165,9.5,10.0,9.5,2.5,6.0,272
+Ful Medames,فول مدمس,Generic,Dish,158,8.0,24.0,3.5,7.5,3.5,271
+Koshari,كشري,Generic,Dish,285,9.5,51.0,5.5,5.0,3.5,270
+Mujadera,مجدرة,Generic,Dish,215,9.5,35.5,3.5,7.5,2.5,269
+Mansaf,منسف,Generic,Dish,350,27.5,30.5,13.0,2.5,4.5,268
+Maqluba,مقلوبة,Generic,Dish,310,18.5,38.5,9.0,3.5,4.0,267
+Kabsa,كبسة,Generic,Dish,355,25.5,42.5,9.5,3.0,5.5,266
+Harees,هريس,Generic,Dish,220,14.5,28.0,5.5,2.0,1.5,265
+Borscht,بورشت,Generic,Soup,78,3.5,11.0,2.5,2.5,6.5,264
+Goulash,غولاش,Generic,Dish,220,18.0,14.5,10.0,2.5,5.5,263
+Pierogi,بيروغي,Generic,Dish,275,8.5,38.5,10.0,2.0,2.5,262
+Kielbasa,كيلباسا,Generic,Protein,340,15.0,2.0,30.0,0.0,1.5,261
+Bratwurst,براتفورست,Generic,Protein,330,14.0,1.5,29.5,0.0,1.0,260
+Schnitzel (Pork),شنيتزل لحم خنزير,Generic,Dish,380,29.0,19.0,20.5,1.0,1.5,259
+Sauerbraten,ساورباتن,Generic,Dish,265,26.0,13.0,11.5,1.0,6.0,258
+Rösti,روستي,Generic,Dish,215,4.5,35.5,7.0,3.0,2.5,257
+Fondue (Cheese),فوندو الجبن,Generic,Dish,350,20.5,12.5,24.5,0.5,2.5,256
+Raclette,راكليت,Generic,Dish,330,21.0,0.5,26.5,0.0,0.5,255
+Quiche,كيش,Generic,Dish,285,11.5,20.5,17.5,1.0,3.0,254
+Crêpe,كريب,Generic,Carb,185,5.5,24.5,7.0,0.5,5.5,253
+Croissant (Almond),كرواسون باللوز,Generic,Carb,470,10.5,45.5,28.0,2.5,16.5,252
+Pain au Chocolat,خبز بالشوكولاتة,Generic,Carb,415,8.5,44.0,23.5,2.0,19.5,251
+Éclair,إيكلير,Generic,Carb,300,6.0,32.5,16.5,0.5,19.0,250
+Macaron,ماكارون,Generic,Snack,415,5.0,65.5,16.0,1.5,56.5,249
+Cannoli,كانولي,Generic,Snack,395,8.5,39.0,23.5,1.0,25.0,248
+Tiramisu,تيراميسو,Generic,Snack,283,6.5,23.5,18.5,0.5,18.5,247
+Baklava,بقلاوة,Generic,Snack,490,6.0,59.5,27.5,2.5,35.5,246
+Kunafa,كنافة,Generic,Snack,430,9.5,57.5,19.0,1.5,29.5,245
+Basbousa,بسبوسة,Generic,Snack,375,6.5,60.5,13.0,1.5,38.5,244
+Konafa with Cream,قشطة الكنافة,Generic,Snack,455,10.5,53.5,23.5,1.0,30.5,243
+Umm Ali,أم علي,Generic,Snack,380,9.5,42.5,19.5,1.5,22.0,242
+Muhallabia,مهلبية,Generic,Snack,155,4.5,26.5,3.5,0.5,22.0,241
+Qatayef,قطايف,Generic,Snack,345,8.0,52.5,12.5,2.0,22.5,240
+Luqaimat,لقيمات,Generic,Snack,415,5.0,60.5,18.0,1.5,22.0,239
+Msemmen,مسمن,Generic,Carb,355,8.5,57.5,11.0,2.5,2.5,238
+Mille-Feuille,ألف ورقة,Generic,Snack,380,5.5,41.5,21.5,0.5,25.0,237
+Croquembouche,كروكامبوش,Generic,Snack,345,6.0,42.5,17.5,0.5,26.0,236
+Opera Cake,كيك أوبيرا,Generic,Snack,390,6.5,45.5,21.5,1.0,31.0,235
+Profiterole,بروفيترول,Generic,Snack,260,5.5,28.5,14.5,0.5,17.5,234
+Madeleine,مادلين,Generic,Snack,385,5.5,52.5,18.0,1.5,26.5,233
+Financier,فينانسيير,Generic,Snack,430,9.5,50.5,22.5,1.5,30.5,232
+Canelé,كانيليه,Generic,Snack,360,7.5,59.5,11.0,0.5,35.5,231
+Clafoutis,كلافوتي,Generic,Snack,205,6.5,28.5,7.5,0.5,19.0,230
+Galette,غاليت,Generic,Carb,285,8.0,38.5,11.5,2.5,2.5,229
+Kouign-Amann,كوين-أمان,Generic,Carb,395,5.5,52.0,19.5,1.5,26.5,228
+Religieuse,ريليجيوز,Generic,Snack,295,6.0,33.5,16.0,0.5,21.0,227
+Paris-Brest,باريس-برست,Generic,Snack,390,8.5,37.5,24.0,1.5,22.5,226
+St. Honoré,سانت أونوريه,Generic,Snack,335,5.5,38.5,18.5,0.5,24.0,225
+Mochi,موشي,Generic,Snack,215,3.0,50.0,0.5,0.5,19.0,224
+Daifuku,دايفوكو,Generic,Snack,210,2.5,48.5,0.5,1.0,25.0,223
+Dango,دانغو,Generic,Snack,200,2.0,46.5,0.5,0.5,20.0,222
+Dorayaki,دوراياكي,Generic,Snack,295,6.5,55.0,5.5,1.5,31.0,221
+Taiyaki,تاياكي,Generic,Snack,295,6.5,52.0,7.5,1.5,23.0,220
+Imagawayaki,إيماغاوايكي,Generic,Snack,295,6.5,52.5,7.0,1.5,23.0,219
+Anmitsu,أنميتسو,Generic,Snack,165,2.5,37.5,1.5,1.5,29.0,218
+Kakigori,كاكيغوري,Generic,Snack,80,0.0,20.0,0.0,0.0,19.0,217
+Zenzai,زينزاي,Generic,Snack,175,4.5,38.5,1.0,3.5,27.5,216
+Namagashi,ناماغاشي,Generic,Snack,190,2.5,43.5,0.5,1.5,31.5,215
+Wagashi,واغاشي,Generic,Snack,195,2.5,45.5,0.5,1.0,33.0,214
+Yōkan,يوكان,Generic,Snack,215,3.5,50.5,0.5,3.5,40.0,213
+Monaka,موناكا,Generic,Snack,205,3.5,46.5,1.0,1.5,32.5,212
+Ohagi,أوهاغي,Generic,Snack,205,3.0,45.5,1.0,2.0,29.0,211
+Sakuramochi,ساكورامو تشي,Generic,Snack,200,3.5,44.5,1.0,2.0,27.5,210
+Kashiwa Mochi,كاشيوا موشي,Generic,Snack,195,3.0,44.0,0.5,2.0,27.0,209
+Hanabira Mochi,هانابيرا موشي,Generic,Snack,195,2.5,44.0,0.5,1.5,28.0,208
+Hanabiramochi,هانابيرامو تشي,Generic,Snack,195,2.5,44.0,0.5,1.5,28.0,207
+Kusa Mochi,كوسا موشي,Generic,Snack,200,3.0,45.0,0.5,2.0,27.5,206
+Warabimochi,وارابيموشي,Generic,Snack,170,1.5,42.0,0.5,0.5,25.5,205
+Kuzu Mochi,كوزو موشي,Generic,Snack,160,1.0,40.0,0.5,0.5,22.0,204
+Shiratama Dango,شيراتاما دانغو,Generic,Snack,185,1.5,43.0,0.5,0.5,18.5,203
+Mitarashi Dango,ميتاراشي دانغو,Generic,Snack,205,2.0,46.5,1.0,0.5,20.0,202
+Hanami Dango,هاناما دانغو,Generic,Snack,210,2.5,48.5,0.5,1.0,23.0,201
+Pandan Cake,كيك باندان,Generic,Snack,330,6.0,50.5,12.0,1.0,31.0,200
+Ondeh-Ondeh,أونديه-أونديه,Generic,Snack,205,2.5,40.5,4.0,1.5,21.0,199
+Pulut Hitam,بولوت هيتام,Generic,Dish,295,6.5,60.5,4.5,3.5,34.0,198
+Pisang Goreng,بيسانغ غورنغ,Generic,Snack,265,2.5,40.5,11.0,2.5,17.5,197
+Klepon,كليبون,Generic,Snack,200,2.5,38.5,4.5,1.5,18.5,196
+Cendol,سيندول,Generic,Beverage,185,2.5,37.5,4.0,2.0,27.5,195
+Es Teler,إيس تيلر,Generic,Beverage,175,2.5,35.5,4.5,2.0,28.5,194
+Gulaman,غولامان,Generic,Snack,100,2.0,24.0,0.0,0.5,18.0,193
+Halo-Halo,هالو-هالو,Generic,Snack,280,4.5,53.5,7.0,2.0,36.5,192
+Taho,تاهو,Generic,Snack,140,5.5,22.5,3.0,0.5,17.0,191
+Puto,بوتو,Generic,Snack,210,4.5,42.0,2.5,0.5,18.0,190
+Bibingka,بيبينغكا,Generic,Snack,265,5.5,41.5,9.0,1.5,19.5,189
+Kutsinta,كوتسينتا,Generic,Snack,180,2.5,42.0,0.5,0.5,18.5,188
+Palitaw,باليتاو,Generic,Snack,210,3.0,43.5,3.0,1.0,16.0,187
+Suman,سومان,Generic,Snack,250,3.5,55.0,1.5,0.5,15.0,186
+Kakanin,كاكانين,Generic,Snack,225,3.5,46.5,4.0,1.0,18.5,185
+Nian Gao,نيان غاو,Generic,Snack,280,4.0,62.5,3.0,0.5,34.0,184
+Tang Yuan,تانغ يوان,Generic,Snack,205,3.0,43.0,3.5,1.0,20.5,183
+Fa Gao,فا غاو,Generic,Snack,255,4.5,54.5,3.0,0.5,28.5,182
+Wife Cake,كعكة الزوجة,Generic,Snack,420,6.0,73.5,13.0,1.5,35.5,181
+Egg Tart,تارت البيض,Generic,Snack,265,6.0,32.5,13.0,0.5,16.5,180
+Pineapple Cake,كعكة الأناناس,Generic,Snack,355,4.5,59.5,12.0,1.5,33.0,179
+Sachertorte,ساشيرتورتي,Generic,Snack,390,5.5,55.0,18.0,3.5,39.0,178
+Black Forest Cake,كيك الغابة السوداء,Generic,Snack,385,5.0,49.0,20.0,2.0,36.5,177
+Dobos Torte,دوبوس تورتي,Generic,Snack,410,6.0,56.0,19.5,1.5,42.0,176
+Esterhazy Torte,إسترهازي تورتي,Generic,Snack,445,8.5,55.5,22.5,2.5,36.5,175
+Linzer Torte,لينزر تورتي,Generic,Snack,445,8.0,53.5,24.0,4.0,28.5,174
+Punschkrapfen,بونش كرابفن,Generic,Snack,375,5.0,61.5,13.5,1.5,45.5,173
+Palatschinken,بالاتشينكن,Generic,Carb,215,7.5,27.5,8.5,1.0,8.5,172
+Buchteln,بوختيلن,Generic,Carb,305,7.5,52.5,8.0,2.0,17.5,171
+Germknödel,غيرمكنودل,Generic,Dish,385,9.5,69.5,9.0,3.0,27.5,170
+Kaiserschmarrn,كيزرشمارن,Generic,Dish,390,11.5,58.5,13.5,1.5,30.5,169
+Apfelstrudel,أبفلشترودل,Generic,Snack,260,4.5,39.5,10.0,2.5,21.5,168
+Zwetschkenkuchen,زفيتشكينكوخن,Generic,Snack,310,5.5,53.0,9.5,2.5,29.5,167
+Powidltascherl,بوفيدلتاشيرل,Generic,Dish,295,7.0,52.5,7.5,3.0,20.5,166
+Grillparzernockerl,غريلبارتسيرنوكيرل,Generic,Dish,340,11.0,57.5,9.5,2.5,6.0,165
+Marillenknödel,مارينكنودل,Generic,Dish,295,7.5,52.5,7.0,3.0,20.0,164
+Topfenstrudel,توبفنشترودل,Generic,Snack,280,9.0,36.5,11.5,1.5,17.5,163
+Milchrahmstrudel,ميلخرامشترودل,Generic,Snack,285,8.5,35.5,13.0,1.0,18.5,162
+Nussstrudel,نوسشترودل,Generic,Snack,390,8.5,49.0,20.0,3.0,26.5,161
+Mohnstrudel,مونشترودل,Generic,Snack,380,8.5,51.0,17.5,4.5,23.5,160
+Vanillekipferl,فانيليكيبفيرل,Generic,Snack,430,9.5,53.0,22.5,3.5,18.0,159
+Lebkuchen,ليبكوخن,Generic,Snack,350,5.5,72.5,6.0,3.5,47.5,158
+Zimtsterne,تزيمتشتيرني,Generic,Snack,400,10.5,57.5,16.5,4.5,50.0,157
+Bethmännchen,بيتمانشن,Generic,Snack,420,10.5,53.5,21.0,4.5,36.5,156
+Printen,برينتن,Generic,Snack,340,4.5,72.5,4.5,4.0,43.5,155
+Springerle,شبرينغيرلي,Generic,Snack,380,7.5,79.5,3.5,1.5,54.5,154
+Pfeffernüsse,بفيفيرنوسي,Generic,Snack,385,5.5,77.5,7.5,3.0,49.5,153
+Stollen,شتولن,Generic,Carb,385,8.0,55.0,17.5,3.5,32.5,152
+Panettone,بانيتوني,Generic,Carb,345,8.5,58.5,10.5,2.5,26.5,151
+Pandoro,باندورو,Generic,Carb,355,9.0,58.5,12.0,2.0,23.5,150
+Colomba Pasquale,كولومبا باسكوالي,Generic,Carb,355,9.0,57.5,12.5,2.0,26.0,149
+Focaccia di Recco,فوكاتشيا دي ريكو,Generic,Carb,340,13.5,35.0,16.5,1.5,1.5,148
+Sfincione,سفينتشوني,Generic,Carb,285,9.0,43.5,9.0,2.5,5.0,147
+Panzanella,بانزانيلا,Generic,Salad,160,4.5,23.5,6.5,2.5,6.0,146
+Ribollita,ريبوليتا,Generic,Soup,130,6.5,20.5,3.5,5.5,4.5,145
+Acquacotta,أكواكوتا,Generic,Soup,95,4.5,12.5,3.0,2.5,3.0,144
+Zuppa Toscana,زوبا توسكانا,Generic,Soup,165,8.5,12.5,10.0,1.5,3.5,143
+Cacciucco,كاتشوكو,Generic,Soup,175,19.5,8.5,7.5,1.5,4.0,142
+Bouillabaisse,بويلابيس,Generic,Soup,180,18.5,10.5,7.5,1.5,4.5,141
+Vichyssoise,فيشيسواز,Generic,Soup,145,3.5,17.5,7.0,1.5,4.5,140
+Soupe à l'Oignon,شوربة البصل,Generic,Soup,110,7.0,12.0,3.5,1.5,5.0,139
+Pot-au-Feu,بوتو-فو,Generic,Soup,175,19.5,12.5,5.5,2.5,5.0,138
+Blanquette de Veau,بلانكيت دو فو,Generic,Dish,285,24.5,11.5,15.5,1.0,4.5,137
+Coq au Vin,كوك أو فان,Generic,Dish,310,29.0,9.5,17.5,1.5,4.5,136
+Boeuf Bourguignon,بوف بورغينيون,Generic,Dish,325,27.5,14.5,17.5,2.0,6.0,135
+Cassoulet,كاسولي,Generic,Dish,325,21.5,27.5,13.5,7.5,4.0,134
+Confit de Canard,كونفي دو كاناد,Generic,Dish,440,35.5,0.0,33.5,0.0,0.0,133
+Ratatouille,راتاتوي,Generic,Dish,85,2.5,12.5,3.5,3.5,7.0,132
+Niçoise Salad,سلطة نيكواز,Generic,Salad,180,13.5,10.5,9.5,3.5,4.0,131
+Croque Monsieur,كروك مسيو,Generic,Dish,395,21.0,30.0,22.0,1.5,4.5,130
+Croque Madame,كروك مادام,Generic,Dish,435,25.5,29.5,24.5,1.5,4.5,129
+Galette Complète,غاليت كامل,Generic,Dish,350,21.0,30.0,16.0,3.5,3.0,128
+Socca,سوكا,Generic,Carb,265,10.5,30.5,11.0,6.0,4.5,127
+Pissaladière,بيسالاديير,Generic,Carb,285,8.5,37.0,12.0,2.5,9.5,126
+Tarte Flambée,تارت فلامبيه,Generic,Dish,310,11.5,38.5,13.0,1.5,5.5,125
+Choucroute Garnie,شوكروت غارني,Generic,Dish,345,22.5,16.5,20.5,5.5,6.0,124
+Baeckeoffe,بيكيوف,Generic,Dish,295,22.0,22.0,12.5,3.0,5.0,123
+Flammkuchen,فلامكوخن,Generic,Dish,295,11.5,38.0,11.5,1.5,5.5,122
+Guédille,غيديل,Generic,Dish,295,17.5,28.5,12.5,2.5,5.5,121
+Poutine,بوتين,Generic,Dish,530,15.5,53.5,27.5,3.5,4.5,120
+Tourtière,تورتيير,Generic,Dish,355,18.5,28.5,18.0,2.5,3.5,119
+Cipaille,سيباي,Generic,Dish,340,21.5,29.5,14.0,3.0,4.0,118
+Beaver Tail,ذيل القندس,Generic,Snack,310,6.5,57.5,8.0,2.0,18.5,117
+Nanaimo Bar,بار نانايمو,Generic,Snack,450,5.5,52.5,25.5,2.0,40.0,116
+Butter Tart,تارت الزبدة,Generic,Snack,380,3.5,57.5,16.5,0.5,40.5,115
+Lemon Tart,تارت الليمون,Generic,Snack,295,4.5,38.5,14.0,0.5,26.0,114
+Key Lime Pie,فطيرة الليم,Generic,Snack,330,5.5,44.5,15.0,0.5,33.0,113
+Pecan Pie,فطيرة البيكان,Generic,Snack,510,6.0,68.5,26.0,2.5,45.5,112
+Pumpkin Pie,فطيرة اليقطين,Generic,Snack,315,5.5,42.5,14.5,2.5,26.5,111
+Apple Pie,فطيرة التفاح,Generic,Snack,300,2.5,43.0,13.5,2.0,21.5,110
+Cherry Pie,فطيرة الكرز,Generic,Snack,295,3.0,43.0,13.5,1.5,24.5,109
+Blueberry Pie,فطيرة التوت الأزرق,Generic,Snack,295,3.0,43.5,12.5,2.5,22.5,108
+Strawberry Shortcake,كيك الفراولة,Generic,Snack,315,4.5,46.5,13.0,2.0,28.5,107
+Red Velvet Cake,كيك المخمل الأحمر,Generic,Snack,380,4.5,54.5,17.5,1.0,40.0,106
+Carrot Cake,كيك الجزر,Generic,Snack,395,4.5,52.5,20.0,2.0,37.5,105
+Lemon Drizzle Cake,كيك الليمون,Generic,Snack,380,4.0,61.5,14.5,0.5,45.5,104
+Scone,سكون,Generic,Carb,380,7.5,54.5,16.0,2.0,16.0,103
+Crumpet,كرامبيت,Generic,Carb,195,7.0,38.5,1.5,2.0,3.5,102
+Shortbread,شورتبريد,Generic,Snack,500,6.5,62.0,27.5,1.5,22.5,101
+Flapjack (UK),فلاب جاك,Generic,Snack,470,6.0,60.5,23.0,4.0,33.5,100
+Bakewell Tart,تارت بيكويل,Generic,Snack,385,6.5,52.5,18.0,2.5,32.5,99
+Eccles Cake,كيك إيكلز,Generic,Snack,445,5.5,64.5,20.5,3.0,38.5,98
+Mince Pie,فطيرة اللحم المفروم,Generic,Snack,370,4.5,56.0,15.5,3.0,32.5,97
+Treacle Tart,تارت دبس السكر,Generic,Snack,395,4.0,72.5,11.5,1.5,53.5,96
+Sussex Pond Pudding,بودينغ سوسيكس,Generic,Snack,465,5.0,59.5,24.5,1.5,39.5,95
+Spotted Dick,سبوتيد ديك,Generic,Snack,350,6.5,55.5,12.0,3.0,24.5,94
+Bread and Butter Pudding,بودينغ الخبز والزبدة,Generic,Snack,285,8.5,39.5,10.5,1.0,19.0,93
+Sticky Toffee Pudding,بودينغ التوفي اللزج,Generic,Snack,395,4.5,66.5,14.5,2.0,52.5,92
+Roly-Poly Pudding,بودينغ رولي-بولي,Generic,Snack,355,6.0,59.5,12.0,2.5,32.5,91
+Christmas Pudding,بودينغ الكريسماس,Generic,Snack,330,4.5,58.5,9.5,4.0,44.5,90
+Figgy Pudding,بودينغ التين,Generic,Snack,340,4.5,62.5,9.5,4.5,46.5,89
+Trifle,ترايفل,Generic,Snack,235,5.5,34.5,9.5,1.0,28.5,88
+Eton Mess,إيتون ميس,Generic,Snack,225,3.0,35.0,9.5,0.5,33.5,87
+Pavlova,بافلوفا,Generic,Snack,285,4.0,63.5,4.5,0.0,62.5,86
+Lamington,لامينغتون,Generic,Snack,380,5.5,61.5,13.0,3.0,46.0,85
+Tim Tam,تيم تام,Generic,Snack,485,6.5,61.5,25.0,2.5,41.5,84
+Anzac Biscuit,بسكويت أنزاك,Generic,Snack,455,6.5,64.5,21.5,4.0,35.5,83
+Hedgehog Slice,شريحة القنفذ,Generic,Snack,470,7.0,59.0,24.0,3.5,39.5,82
+Caramel Slice,شريحة الكراميل,Generic,Snack,455,5.0,63.0,22.5,2.0,48.5,81
+Chocolate Crackle,طقطقة الشوكولاتة,Generic,Snack,480,4.5,62.5,25.5,2.5,42.5,80
+Jelly Slice,شريحة الجيلي,Generic,Snack,200,4.5,37.5,4.0,0.5,34.5,79
+Pumpkin Scone,سكون اليقطين,Generic,Carb,320,6.5,53.5,10.0,3.0,18.5,78
+Passionfruit Slice,شريحة فاكهة الآلام,Generic,Snack,340,4.5,53.0,13.5,1.5,37.5,77
+Neenish Tart,تارت نينيش,Generic,Snack,350,4.0,47.5,17.5,1.0,32.5,76
+Vanilla Slice,شريحة الفانيلا,Generic,Snack,335,5.5,47.5,14.5,0.5,28.5,75
+Custard Square,مربع الكاسترد,Generic,Snack,335,5.5,47.5,14.5,0.5,28.5,74
+Afghans (Biscuit),بسكويت أفغاني,Generic,Snack,390,4.5,53.5,19.0,3.0,31.5,73
+Chocolate Fish,سمكة الشوكولاتة,Generic,Snack,320,2.5,56.0,10.5,0.5,48.5,72
+Lolly Cake,كيك الحلوى,Generic,Snack,420,5.5,68.5,15.5,1.5,49.5,71
+Hokey Pokey Icecream,آيس كريم هوكي بوكي,Generic,Dairy,230,3.5,28.0,12.0,0.0,24.5,70
+Milo Cake,كيك ميلو,Generic,Snack,360,6.5,55.5,13.5,2.0,37.5,69
+Pani Popo,باني بوبو,Generic,Carb,340,6.5,56.5,11.5,1.5,24.5,68
+Oka (Samoan Dish),أوكا,Generic,Dish,160,18.5,4.5,7.5,1.5,3.5,67
+Palusami,بالوسامي,Generic,Dish,290,6.5,12.5,24.5,3.5,4.5,66
+Umu Feast,وليمة أومو,Generic,Dish,320,22.5,25.5,14.5,3.5,5.5,65
+Fijian Kokoda,كوكودا فيجي,Generic,Dish,155,19.0,4.5,7.0,1.0,3.5,64
+Lovo Feast,وليمة لوفو,Generic,Dish,315,22.0,25.5,14.0,3.5,5.5,63
+Taro Pudding,بودينغ القلقاس,Generic,Snack,235,3.5,51.5,2.5,3.5,16.5,62
+Haupia,هاوبيا,Generic,Snack,190,1.5,27.5,9.5,1.0,16.5,61
+Poi (Hawaiian),بوي هاواي,Generic,Dish,61,1.7,13.5,0.2,0.9,1.5,60
+Lomi Salmon,لومي السلمون,Generic,Dish,95,10.5,5.5,3.5,1.5,3.5,59
+Kalua Pig,خنزير كالوا,Generic,Protein,260,28.5,0.0,16.5,0.0,0.0,58
+Chicken Long Rice,أرز طويل الدجاج,Generic,Dish,145,11.5,15.5,3.5,1.0,2.0,57
+Shave Ice,ثلج مبشور,Generic,Snack,115,0.0,29.0,0.0,0.0,27.5,56
+Malasada,مالاسادا,Generic,Snack,345,7.0,51.5,13.5,1.5,20.0,55
+Loco Moco,لوكو موكو,Generic,Dish,545,30.5,52.5,23.5,2.5,7.5,54
+Spam Musubi,سبام موسوبي,Generic,Dish,200,7.5,30.5,6.5,0.5,4.5,53
+Plate Lunch,غداء الصحن,Generic,Dish,625,28.5,73.5,23.5,3.5,7.0,52
+Poke Bowl,وعاء بوكي,Generic,Dish,300,22.0,32.0,8.5,3.5,5.5,51
+Chirashizushi,شيراشي زوشي,Generic,Dish,325,17.5,47.5,6.5,2.5,5.5,50
+Oshizushi,أوشي زوشي,Generic,Dish,210,8.5,38.5,3.5,1.5,4.5,49
+Temaki,تيماكي,Generic,Dish,250,12.5,38.0,5.5,2.0,4.5,48
+Gunkan Maki,غونكان ماكي,Generic,Dish,195,8.5,32.5,4.5,1.5,4.5,47
+Futomaki,فوتوماكي,Generic,Dish,195,5.5,38.5,2.5,1.5,4.0,46
+Hosomaki,هوسوماكي,Generic,Dish,180,5.5,35.5,2.0,1.5,3.5,45
+Uramaki,أورماكي,Generic,Dish,210,8.0,35.0,4.5,2.0,4.5,44
+Inari Sushi,سوشي إيناري,Generic,Dish,210,5.5,40.5,3.5,2.0,9.5,43
+Oshi Sushi (Pressed),سوشي مضغوط,Generic,Dish,210,8.5,38.5,3.5,1.5,4.5,42
+Bara Chirashi,بارا شيراشي,Generic,Dish,320,17.0,47.0,6.0,2.5,5.0,41
+Kakinoha Sushi,سوشي كاكينوها,Generic,Dish,200,8.5,36.0,3.5,2.0,4.5,40
+Sabazushi,سابازوشي,Generic,Dish,220,13.5,26.5,6.0,1.5,4.5,39
+Masuzushi,ماسوزوشي,Generic,Dish,215,14.0,25.0,6.0,1.5,4.0,38
+Karasumi,كاراسومي,Generic,Protein,215,25.5,0.0,13.0,0.0,0.0,37
+Shirako,شيراكو,Generic,Protein,95,12.5,2.5,4.5,0.0,0.0,36
+Ikura,إيكورا,Generic,Protein,250,25.0,1.0,17.0,0.0,0.0,35
+Uni (Sea Urchin Roe),بيض قنفذ البحر,Generic,Protein,119,13.0,3.6,6.0,0.0,0.0,34
+Fugu (Pufferfish),سمكة الفغو,Generic,Protein,71,15.5,0.0,0.5,0.0,0.0,33
+Manta Ray (Cooked),شعاع المانتا مطبوخ,Generic,Protein,95,18.5,0.0,2.5,0.0,0.0,32
+Whale Meat,لحم الحوت,Generic,Protein,160,22.5,0.0,8.0,0.0,0.0,31
+Crocodile Meat,لحم التمساح,Generic,Protein,130,26.5,0.0,2.5,0.0,0.0,30
+Kangaroo Meat,لحم الكنغر,Generic,Protein,120,22.5,0.0,2.5,0.0,0.0,29
+Ostrich Meat,لحم النعامة,Generic,Protein,114,22.5,0.0,2.0,0.0,0.0,28
+Emu Meat,لحم الإيمو,Generic,Protein,122,22.0,0.0,3.0,0.0,0.0,27
+Alligator Meat,لحم التمساح الأمريكي,Generic,Protein,143,29.0,0.0,2.5,0.0,0.0,26
+Bison Heart,قلب البيسون,Generic,Protein,137,21.5,0.0,5.0,0.0,0.0,25
+Beef Heart,قلب البقر,Generic,Protein,112,17.5,0.1,4.0,0.0,0.0,24
+Beef Kidney,كلى البقر,Generic,Protein,99,17.0,0.3,3.0,0.0,0.0,23
+Beef Tongue,لسان البقر,Generic,Protein,272,18.5,0.0,22.0,0.0,0.0,22
+Beef Tripe,كرش البقر,Generic,Protein,85,12.5,0.0,3.5,0.0,0.0,21
+Beef Sweetbreads,غدة اللحم البقري,Generic,Protein,305,16.5,0.0,26.5,0.0,0.0,20
+Beef Bone Marrow,نخاع عظم البقر,Generic,Fat,786,6.7,0.0,84.4,0.0,0.0,19
+Chicken Feet,أقدام الدجاج,Generic,Protein,215,18.5,0.2,14.5,0.0,0.0,18
+Duck Tongue,لسان البط,Generic,Protein,175,16.5,0.0,12.0,0.0,0.0,17
+Pork Ear,أذن الخنزير,Generic,Protein,185,14.5,0.0,14.0,0.0,0.0,16
+Pork Snout,خرطوم الخنزير,Generic,Protein,160,14.5,0.0,11.0,0.0,0.0,15
+Pork Blood Sausage,نقانق الدم,Generic,Protein,379,14.5,15.5,30.5,0.0,2.5,14
+Haggis,هاغيس,Generic,Dish,310,15.5,20.5,19.5,2.5,3.0,13
+Black Pudding,بودينغ الدم,Generic,Protein,379,14.5,15.5,30.5,0.0,2.5,12
+Headcheese,جبنة الرأس,Generic,Protein,255,16.5,0.0,21.0,0.0,0.0,11
+Tripe (Cooked),كرش مطبوخ,Generic,Protein,85,12.5,0.0,3.5,0.0,0.0,10
+Chicken Gizzard,قانصة الدجاج,Generic,Protein,154,26.2,0.0,3.7,0.0,0.0,9
+Duck Gizzard,قانصة البط,Generic,Protein,163,26.0,0.0,5.5,0.0,0.0,8
+Beef Spleen,طحال البقر,Generic,Protein,103,17.5,0.0,3.0,0.0,0.0,7
+Beef Lung,رئة البقر,Generic,Protein,85,14.5,0.0,2.5,0.0,0.0,6
+Beef Brain,دماغ البقر,Generic,Protein,151,10.9,1.1,12.3,0.0,0.0,5
+Balut (Duck Egg),بالوت,Generic,Protein,188,13.7,0.0,14.2,0.0,0.0,4
+Century Egg,بيضة القرن,Generic,Protein,136,10.5,2.5,9.5,0.0,1.0,3
+Salted Duck Egg,بيضة البط المملحة,Generic,Protein,192,13.5,2.5,14.0,0.0,1.5,2
+Stink Bug (Edible),حشرة النتن المؤكولة,Generic,Protein,370,36.0,31.5,17.5,0.0,0.0,1
+Food Name (English),Food Name (Arabic),Brand Name,Category,Calories (kcal),Protein (g),Carbs (g),Fat (g),Fiber (g),Sugar (g),Common Score,Region
+Baladi Bread,خبز بلدي,Generic,Carb,265,9.2,52.0,1.5,3.5,1.0,1200,Egypt/Middle East
+Ful Medames (Egyptian),فول مدمس مصري,Generic,Dish,158,8.0,24.0,3.5,7.5,3.5,1199,Egypt/Middle East
+Ta'meya (Egyptian Falafel),طعمية,Generic,Dish,330,13.0,31.5,17.5,5.0,3.5,1198,Egypt/Middle East
+Koshari,كشري,Generic,Dish,285,9.5,51.0,5.5,5.0,3.5,1197,Egypt/Middle East
+Molokhia (Jute Leaf Stew),ملوخية,Generic,Dish,65,3.5,8.5,2.5,3.0,1.5,1196,Egypt/Middle East
+Hummus,حمص بالطحينة,Generic,Condiment,177,7.9,20.2,9.6,3.9,3.4,1195,Egypt/Middle East
+Tahini,طحينة,Generic,Condiment,595,17.0,21.2,53.8,9.3,0.5,1194,Egypt/Middle East
+Shakshuka,شكشوكة,Generic,Dish,165,9.5,10.0,9.5,2.5,6.0,1193,Egypt/Middle East
+Baba Ganoush,بابا غنوج,Generic,Condiment,72,2.4,8.6,3.8,4.2,4.0,1192,Egypt/Middle East
+Shawarma (Chicken),شاورما دجاج,Generic,Dish,250,22.0,20.0,8.5,1.5,3.0,1191,Egypt/Middle East
+Shawarma (Meat),شاورما لحم,Generic,Dish,290,23.5,19.5,12.0,1.5,3.0,1190,Egypt/Middle East
+Kofta (Grilled),كفتة مشوية,Generic,Dish,280,22.0,5.5,19.5,1.0,2.0,1189,Egypt/Middle East
+Macarona Béchamel,مكرونة بشاميل,Generic,Dish,320,15.5,32.0,14.5,2.0,5.0,1188,Egypt/Middle East
+Rice with Vermicelli,أرز بالشعيرية,Generic,Carb,155,3.5,30.5,3.0,1.0,0.5,1187,Egypt/Middle East
+Shorbet Ads (Lentil Soup),شوربة عدس,Generic,Soup,115,8.0,19.0,1.5,6.5,2.5,1186,Egypt/Middle East
+Feteer Meshaltet,فطير مشلتت,Generic,Carb,395,8.0,43.5,21.5,1.5,2.5,1185,Egypt/Middle East
+Basbousa,بسبوسة,Generic,Snack,375,6.5,60.5,13.0,1.5,38.5,1184,Egypt/Middle East
+Om Ali,أم علي,Generic,Snack,380,9.5,42.5,19.5,1.5,22.0,1183,Egypt/Middle East
+Kunafa,كنافة,Generic,Snack,430,9.5,57.5,19.0,1.5,29.5,1182,Egypt/Middle East
+Muhallabia,مهلبية,Generic,Snack,155,4.5,26.5,3.5,0.5,22.0,1181,Egypt/Middle East
+Mahshi (Stuffed Vegetables),محشي,Generic,Dish,175,6.5,26.5,5.5,3.5,4.5,1180,Egypt/Middle East
+Warak Dawali (Stuffed Grape Leaves),ورق عنب,Generic,Dish,155,5.5,20.5,6.0,2.5,3.5,1179,Egypt/Middle East
+Hawawshi,هواوشي,Generic,Dish,385,22.5,30.5,20.5,2.5,4.0,1178,Egypt/Middle East
+Fattah,فتة,Generic,Dish,395,22.0,45.5,13.5,3.0,5.5,1177,Egypt/Middle East
+Labneh,لبنة,Generic,Dairy,70,6.0,4.0,3.5,0.0,4.0,1176,Egypt/Middle East
+Tabbouleh,تبولة,Generic,Salad,100,2.5,12.5,5.5,3.5,3.0,1175,Egypt/Middle East
+Fattoush,فتوش,Generic,Salad,115,2.5,15.5,5.5,3.0,5.5,1174,Egypt/Middle East
+Kibbeh (Fried),كبة مقلية,Generic,Dish,275,15.5,20.5,15.0,2.5,2.5,1173,Egypt/Middle East
+Kibbeh (Baked),كبة بالصينية,Generic,Dish,255,16.0,19.5,12.5,3.0,2.5,1172,Egypt/Middle East
+Manakish (Za'atar),مناقيش زعتر,Generic,Carb,295,8.5,38.5,12.5,3.5,2.0,1171,Egypt/Middle East
+Manakish (Cheese),مناقيش جبنة,Generic,Carb,340,14.5,36.5,15.5,2.0,3.0,1170,Egypt/Middle East
+Sambousek (Meat),سمبوسك باللحم,Generic,Snack,255,12.5,22.5,13.0,2.0,2.5,1169,Egypt/Middle East
+Sambousek (Cheese),سمبوسك بالجبنة,Generic,Snack,240,9.5,22.5,13.0,1.5,2.5,1168,Egypt/Middle East
+Fatayer (Spinach),فطائر سبانخ,Generic,Snack,220,6.5,28.5,9.0,3.0,2.0,1167,Egypt/Middle East
+Fatayer (Meat),فطائر لحم,Generic,Snack,245,11.5,27.5,10.0,2.0,2.5,1166,Egypt/Middle East
+Mujaddara,مجدرة,Generic,Dish,215,9.5,35.5,3.5,7.5,2.5,1165,Egypt/Middle East
+Mansaf,منسف,Generic,Dish,350,27.5,30.5,13.0,2.5,4.5,1164,Egypt/Middle East
+Maqluba,مقلوبة,Generic,Dish,310,18.5,38.5,9.0,3.5,4.0,1163,Egypt/Middle East
+Kabsa,كبسة,Generic,Dish,355,25.5,42.5,9.5,3.0,5.5,1162,Egypt/Middle East
+Harees,هريس,Generic,Dish,220,14.5,28.0,5.5,2.0,1.5,1161,Egypt/Middle East
+Mandi (Lamb),مندي ضأن,Generic,Dish,380,28.5,40.0,11.0,2.5,4.0,1160,Egypt/Middle East
+Mandi (Chicken),مندي دجاج,Generic,Dish,320,26.5,40.0,7.5,2.5,4.0,1159,Egypt/Middle East
+Machboos (Spiced Rice),مجبوس,Generic,Dish,355,24.5,43.5,9.0,3.0,5.0,1158,Egypt/Middle East
+Saleeg (White Rice),سليق,Generic,Dish,290,18.5,38.5,7.5,1.5,3.5,1157,Egypt/Middle East
+Jareesh (Crushed Wheat),جريش,Generic,Dish,235,12.0,39.5,4.5,5.0,3.0,1156,Egypt/Middle East
+Saltah (Yemeni),سلتة يمنية,Generic,Dish,295,18.5,22.5,13.5,3.5,4.0,1155,Egypt/Middle East
+Maraq (Yemeni Broth),مرق يمني,Generic,Soup,90,8.5,5.5,3.5,1.0,2.5,1154,Egypt/Middle East
+Balaleet (Vermicelli),بلاليط,Generic,Dish,340,10.5,53.5,10.5,2.5,18.5,1153,Egypt/Middle East
+Chebab (Emirati Pancakes),چباب,Generic,Carb,260,7.5,41.5,7.5,2.0,12.5,1152,Egypt/Middle East
+Regag (Thin Bread),رقاق,Generic,Carb,275,8.0,53.5,4.0,2.5,2.0,1151,Egypt/Middle East
+Thareed (Lamb & Bread),ثريد,Generic,Dish,315,21.5,33.5,10.5,3.5,5.5,1150,Egypt/Middle East
+Margoog (Meat & Veg Stew),مرقوق,Generic,Dish,295,19.5,31.5,10.0,4.0,5.0,1149,Egypt/Middle East
+Muhammar (Sweet Rice),محمر,Generic,Dish,320,5.5,64.5,5.5,1.5,18.5,1148,Egypt/Middle East
+Madrouba (Porridge),مدروبة,Generic,Dish,255,14.5,29.5,8.0,2.0,4.0,1147,Egypt/Middle East
+Rishta (Pasta Stew),رشتة,Generic,Dish,215,9.5,33.5,5.0,4.5,5.0,1146,Egypt/Middle East
+Harira (Moroccan Soup),حريرة,Generic,Soup,130,8.0,20.5,2.5,5.5,5.0,1145,Egypt/Middle East
+Bissara (Fava Bean Dip),بيصارة,Generic,Dish,145,8.5,20.5,3.5,7.5,3.0,1144,Egypt/Middle East
+Zaalouk (Moroccan Eggplant),زعلوك,Generic,Condiment,95,2.5,12.5,4.5,4.5,6.0,1143,Egypt/Middle East
+Taktouka (Pepper Salad),تكتوكة,Generic,Salad,80,2.5,10.5,4.0,3.0,6.0,1142,Egypt/Middle East
+Couscous (Moroccan),كسكس مغربي,Generic,Dish,390,16.5,62.5,8.5,6.5,6.5,1141,Egypt/Middle East
+Pastilla (Moroccan Pie),بستيلة,Generic,Dish,420,21.5,41.5,19.5,3.0,8.5,1140,Egypt/Middle East
+Tagine (Lamb),طاجن ضأن,Generic,Dish,325,24.5,22.5,15.5,4.5,9.5,1139,Egypt/Middle East
+Tagine (Chicken),طاجن دجاج,Generic,Dish,285,22.5,22.0,11.5,4.0,9.0,1138,Egypt/Middle East
+Chermoula (Marinade),شرمولة,Generic,Condiment,145,2.5,8.5,12.0,2.5,3.0,1137,Egypt/Middle East
+Merguez (Spiced Sausage),مرقاز,Generic,Protein,370,18.5,3.5,32.5,0.0,2.5,1136,Egypt/Middle East
+Briouats (Fried Pastry),بريوات,Generic,Snack,295,10.5,25.5,17.5,1.5,3.5,1135,Egypt/Middle East
+Msemen (Square Flatbread),مسمن,Generic,Carb,355,8.5,57.5,11.0,2.5,2.5,1134,Egypt/Middle East
+Baghrir (Semolina Crepe),بغرير,Generic,Carb,195,6.5,37.5,2.5,2.0,5.5,1133,Egypt/Middle East
+Rghaif (Filled Flatbread),رغايف,Generic,Carb,330,9.5,49.5,11.5,2.5,3.5,1132,Egypt/Middle East
+Sfenj (Moroccan Doughnut),سفنج,Generic,Snack,340,7.5,53.5,12.0,2.0,12.5,1131,Egypt/Middle East
+Chebakia (Sesame Cookie),شباكية,Generic,Snack,490,8.5,61.5,24.5,4.5,38.5,1130,Egypt/Middle East
+Sellou (Nut Flour Blend),سلو,Generic,Snack,535,12.5,58.5,28.5,7.5,22.5,1129,Egypt/Middle East
+Maakouda (Potato Fritter),معكودة,Generic,Snack,215,5.5,28.5,9.5,2.5,2.0,1128,Egypt/Middle East
+Zlabia (Fried Sweet),زلابية,Generic,Snack,375,4.5,62.5,13.0,1.0,38.5,1127,Egypt/Middle East
+Luqaimat (Gulf Dumplings),لقيمات,Generic,Snack,415,5.0,60.5,18.0,1.5,22.0,1126,Egypt/Middle East
+Asida (Porridge),عصيدة,Generic,Dish,225,5.5,46.5,3.5,3.0,3.0,1125,Egypt/Middle East
+Shorbet Freek (Freekeh Soup),شوربة فريكة,Generic,Soup,155,10.5,22.5,3.0,5.5,3.0,1124,Egypt/Middle East
+Freekeh Pilaf,فريكة,Generic,Carb,345,13.5,65.5,3.5,10.5,2.0,1123,Egypt/Middle East
+Sfiha (Meat Flatbread),صفيحة,Generic,Dish,285,14.5,31.5,11.5,2.5,4.0,1122,Egypt/Middle East
+Lahm bil Ajeen (Meat Pizza),لحم بعجين,Generic,Dish,295,15.5,31.0,12.0,2.5,4.5,1121,Egypt/Middle East
+Arayes (Stuffed Pitas),عرايس,Generic,Dish,345,21.5,32.5,13.5,2.5,4.0,1120,Egypt/Middle East
+Batata Harra (Spicy Potatoes),بطاطا حارة,Generic,Dish,185,3.5,28.5,7.0,3.5,3.5,1119,Egypt/Middle East
+Moutabal (Eggplant Dip),متبل,Generic,Condiment,85,3.0,9.0,4.5,3.5,5.0,1118,Egypt/Middle East
+Muhammara (Red Pepper Dip),محمرة,Generic,Condiment,210,4.0,16.0,15.0,3.5,7.0,1117,Egypt/Middle East
+Shanklish (Aged Cheese),شنكليش,Generic,Dairy,330,22.5,3.5,25.5,0.0,3.0,1116,Egypt/Middle East
+Nabulsi Cheese,جبنة نابلسية,Generic,Dairy,290,18.5,3.0,23.5,0.0,2.5,1115,Egypt/Middle East
+Akkawi Cheese,جبنة عكاوي,Generic,Dairy,270,19.5,2.5,21.5,0.0,2.0,1114,Egypt/Middle East
+Jibneh Arabieh (White Cheese),جبنة عربية,Generic,Dairy,260,17.5,2.5,20.5,0.0,2.0,1113,Egypt/Middle East
+Gibna Rumi (Egyptian Hard Cheese),جبنة رومي,Generic,Dairy,385,28.5,0.5,30.5,0.0,0.5,1112,Egypt/Middle East
+Halawa (Sesame Candy),حلاوة,Generic,Snack,490,11.5,57.5,26.5,5.5,45.5,1111,Egypt/Middle East
+Maamoul (Date Cookie),معمول بالتمر,Generic,Snack,415,6.5,60.5,17.5,4.5,31.5,1110,Egypt/Middle East
+Maamoul (Pistachio),معمول بالفستق,Generic,Snack,435,8.5,58.5,20.5,4.5,29.5,1109,Egypt/Middle East
+Ghraybeh (Shortbread),غريبة,Generic,Snack,480,7.0,63.5,23.5,2.0,25.5,1108,Egypt/Middle East
+Qatayef (Sweet Pancake),قطايف,Generic,Snack,345,8.0,52.5,12.5,2.0,22.5,1107,Egypt/Middle East
+Atayef (Stuffed),عطايف,Generic,Snack,375,9.5,56.5,13.5,3.0,27.5,1106,Egypt/Middle East
+Halawet el Jibn (Cheese Sweet),حلاوة الجبن,Generic,Snack,355,9.5,52.5,13.0,0.5,28.5,1105,Egypt/Middle East
+Mamoul Bil Joz (Walnut Cookie),معمول بالجوز,Generic,Snack,425,8.0,59.0,19.5,4.0,27.5,1104,Egypt/Middle East
+Osmaliyeh,عثمالية,Generic,Snack,410,9.0,56.5,18.0,2.0,26.5,1103,Egypt/Middle East
+Kadayif (Shredded Pastry),كنافة بالقشطة,Generic,Snack,440,9.5,58.5,21.0,2.0,28.5,1102,Egypt/Middle East
+Znoud el Sit (Fried Cream Roll),زنود الست,Generic,Snack,385,7.0,47.5,19.5,1.5,23.5,1101,Egypt/Middle East
+Roz Bel Laban (Rice Pudding),أرز باللبن,Generic,Snack,185,5.5,33.5,4.0,0.5,18.5,1100,Egypt/Middle East
+Mahalabia,محلبية,Generic,Snack,150,4.5,26.5,3.5,0.5,22.0,1099,Egypt/Middle East
+Zalabya (Egyptian Doughnut),زلابية مصرية,Generic,Snack,305,5.5,48.5,11.0,1.5,20.5,1098,Egypt/Middle East
+Ayran (Yogurt Drink),عيران,Generic,Beverage,35,2.5,3.5,1.0,0.0,3.5,1097,Egypt/Middle East
+Qamar el Din (Apricot Drink),قمر الدين,Generic,Beverage,95,1.0,23.5,0.5,1.5,21.5,1096,Egypt/Middle East
+Jallab (Grape-Rose Drink),جلاب,Generic,Beverage,115,0.5,29.0,0.5,0.5,27.5,1095,Egypt/Middle East
+Tamarind Drink,تمر هندي,Generic,Beverage,85,0.5,21.5,0.0,0.5,19.5,1094,Egypt/Middle East
+Karkade (Hibiscus Tea),كركديه,Generic,Beverage,20,0.5,5.0,0.0,0.5,4.5,1093,Egypt/Middle East
+Sahlab (Orchid Drink),سحلب,Generic,Beverage,175,5.5,30.5,4.0,1.0,22.5,1092,Egypt/Middle East
+Qahwa (Arabic Coffee),قهوة عربية,Generic,Beverage,10,0.5,1.5,0.5,0.0,0.5,1091,Egypt/Middle East
+Shay bil Na'na (Mint Tea),شاي بالنعناع,Generic,Beverage,5,0.0,1.5,0.0,0.0,1.0,1090,Egypt/Middle East
+Doogh (Persian Yogurt Drink),دوغ,Generic,Beverage,30,2.5,3.0,0.5,0.0,3.0,1089,Egypt/Middle East
+Doum (Palm Fruit Drink),دوم,Generic,Beverage,45,0.5,11.0,0.0,1.0,9.0,1088,Egypt/Middle East
+Sharab el Ward (Rose Syrup),شراب الورد,Generic,Beverage,105,0.0,26.5,0.0,0.0,26.5,1087,Egypt/Middle East
+Aish Merahrah (Fenugreek Bread),عيش مراحرة,Generic,Carb,270,9.5,52.5,3.0,5.5,2.0,1086,Egypt/Middle East
+Semit / Ka'ak (Ring Bread),سميط,Generic,Carb,350,11.5,63.5,6.5,5.5,5.5,1085,Egypt/Middle East
+Eish Fino (Egyptian French Bread),عيش فينو,Generic,Carb,275,9.0,54.5,2.5,2.5,3.5,1084,Egypt/Middle East
+Bamya Bel Laham (Okra & Meat),بامية باللحم,Generic,Dish,185,14.5,12.5,9.0,4.5,5.5,1083,Egypt/Middle East
+Daoud Basha (Meatballs),داود باشا,Generic,Dish,295,20.5,16.5,16.0,2.5,8.5,1082,Egypt/Middle East
+Hamine Eggs (Slow-cooked),بيض حامض,Generic,Protein,160,13.5,1.5,11.5,0.0,1.0,1081,Egypt/Middle East
+Ful Nabed (Fava Bean Stew),فول نابت,Generic,Dish,145,9.5,21.5,2.5,8.0,3.0,1080,Egypt/Middle East
+Adas Ahmar (Red Lentils),عدس أحمر,Generic,Dish,130,9.5,21.5,1.5,6.5,3.0,1079,Egypt/Middle East
+Shorbet Khdar (Green Soup),شوربة خضار,Generic,Soup,65,3.0,9.5,1.5,3.5,4.0,1078,Egypt/Middle East
+Feseekh (Fermented Fish),فسيخ,Generic,Protein,155,22.5,0.0,7.5,0.0,0.0,1077,Egypt/Middle East
+Fassikh Salad,سلطة فسيخ,Generic,Salad,120,18.5,5.5,3.5,1.5,3.0,1076,Egypt/Middle East
+Renga (Smoked Herring),رنجة,Generic,Protein,195,22.5,0.0,12.0,0.0,0.0,1075,Egypt/Middle East
+Bouri Fish (Gray Mullet),سمك بوري,Generic,Protein,130,22.5,0.0,4.5,0.0,0.0,1074,Egypt/Middle East
+Sayadeya (Fish & Rice),صيادية,Generic,Dish,295,19.5,36.5,7.5,2.5,5.5,1073,Egypt/Middle East
+Sayadieh (Levantine),سيادية شامية,Generic,Dish,310,21.5,37.5,8.0,2.5,5.5,1072,Egypt/Middle East
+Musakhan (Chicken & Sumac),مسخن,Generic,Dish,395,28.5,35.5,14.5,4.5,6.5,1071,Egypt/Middle East
+Dajaj Musahhan,دجاج مسحن,Generic,Dish,380,27.5,32.5,14.5,4.0,6.0,1070,Egypt/Middle East
+Galaya (Meat & Tomato),قلايا,Generic,Dish,245,18.5,9.5,14.5,2.5,6.5,1069,Egypt/Middle East
+Ouzi (Stuffed Lamb),أوزي,Generic,Dish,415,28.5,37.5,16.0,3.0,6.0,1068,Egypt/Middle East
+Tepsi Baytinijan (Eggplant Casserole),طبسي باتنجان,Generic,Dish,225,12.5,16.5,13.0,4.5,8.5,1067,Egypt/Middle East
+Kubbeh Niyeh (Raw Kibbeh),كبة نيئة,Generic,Dish,195,14.5,12.5,9.5,2.0,1.5,1066,Egypt/Middle East
+Shish Barak (Meat Dumplings),شيش برك,Generic,Dish,295,14.5,28.5,13.0,3.0,5.5,1065,Egypt/Middle East
+Sfiha Baalbakiyye,صفيحة بعلبكية,Generic,Dish,300,15.5,30.5,13.0,2.5,4.5,1064,Egypt/Middle East
+Mjaddara Hamra (Red Lentil),مجدرة حمرا,Generic,Dish,220,9.5,35.5,4.5,7.5,3.0,1063,Egypt/Middle East
+Adas bil Hamod (Lentil & Lemon),عدس بالحامض,Generic,Dish,145,9.0,22.5,2.5,7.5,3.5,1062,Egypt/Middle East
+Kishk (Fermented Wheat-Yogurt),كشك,Generic,Carb,295,14.5,54.5,3.5,9.5,5.5,1061,Egypt/Middle East
+Awarma (Preserved Lamb),عوارمة,Generic,Protein,430,22.5,0.0,38.5,0.0,0.0,1060,Egypt/Middle East
+Qawrama (Preserved Meat),قوارمة,Generic,Protein,415,21.5,0.0,37.0,0.0,0.0,1059,Egypt/Middle East
+Shanina (Fermented Buttermilk),شنينة,Generic,Dairy,35,3.0,3.5,0.5,0.0,3.5,1058,Egypt/Middle East
+Jameed (Dried Yogurt),جميد,Generic,Dairy,295,22.5,3.5,22.5,0.0,3.0,1057,Egypt/Middle East
+Areesh Cheese,جبنة عريش,Generic,Dairy,95,12.5,3.5,3.5,0.0,3.5,1056,Egypt/Middle East
+Domyati Cheese,جبنة دمياطي,Generic,Dairy,195,14.5,2.5,15.5,0.0,2.5,1055,Egypt/Middle East
+Ras Cheese (Egyptian),جبنة راس,Generic,Dairy,375,27.5,0.5,30.0,0.0,0.5,1054,Egypt/Middle East
+Samn Baladi (Local Ghee),سمن بلدي,Generic,Fat,895,0.0,0.0,99.5,0.0,0.0,1053,Egypt/Middle East
+Asida Zouriya (Corn Porridge),عصيدة ذرة,Generic,Dish,195,4.5,39.5,3.0,3.0,3.0,1052,Egypt/Middle East
+Beid Bil Basturma (Eggs & Pastirma),بيض بالبسطرمة,Generic,Dish,245,17.5,2.5,18.5,0.0,2.0,1051,Egypt/Middle East
+Basturma (Cured Beef),بسطرمة,Generic,Protein,245,25.5,3.0,14.5,0.0,2.5,1050,Egypt/Middle East
+Sujuk (Spiced Sausage),سجق,Generic,Protein,395,21.5,2.5,34.5,0.0,2.0,1049,Egypt/Middle East
+Mukhallal (Pickled Vegetables),مخلل,Generic,Condiment,25,1.0,5.0,0.3,1.5,3.0,1048,Egypt/Middle East
+Torshi (Persian Pickle),طرشي,Generic,Condiment,30,1.0,6.5,0.3,2.0,3.5,1047,Egypt/Middle East
+Kabis Lefet (Turnip Pickle),كبيس لفت,Generic,Condiment,20,0.5,4.5,0.1,1.5,2.5,1046,Egypt/Middle East
+Kabis Zaytoun (Marinated Olives),كبيس زيتون,Generic,Condiment,140,1.0,4.0,14.5,3.5,0.0,1045,Egypt/Middle East
+Shanklish Salad,سلطة شنكليش,Generic,Salad,225,13.5,6.5,16.5,2.5,5.0,1044,Egypt/Middle East
+Sfeeha (Open Meat Pie),سفيحة,Generic,Dish,295,14.5,30.5,12.5,2.5,4.0,1043,Egypt/Middle East
+Qidreh (Lamb & Chickpea),قدرة,Generic,Dish,355,25.5,35.5,12.0,5.5,5.5,1042,Egypt/Middle East
+Muaqqad (Palestinian Slow Cook),مؤكد,Generic,Dish,310,23.5,28.5,11.0,4.0,5.0,1041,Egypt/Middle East
+Raqaq (Omani Thin Bread),رقاق عُماني,Generic,Carb,270,7.5,52.5,3.5,2.5,2.0,1040,Egypt/Middle East
+Shuwa (Omani Slow-Roasted Lamb),شواء,Generic,Dish,395,29.5,12.5,25.5,2.0,5.0,1039,Egypt/Middle East
+Mashuai (Omani Fish & Rice),مشوي,Generic,Dish,305,21.5,37.5,7.5,2.0,5.5,1038,Egypt/Middle East
+Mishkak (Skewered Meat),مشكاك,Generic,Dish,265,24.5,5.5,16.0,1.0,3.5,1037,Egypt/Middle East
+Halba (Fenugreek Froth),حلبة,Generic,Condiment,55,4.0,7.5,1.5,4.5,1.5,1036,Egypt/Middle East
+Khubz Tannoor (Tandoor Bread),خبز تنور,Generic,Carb,280,9.5,55.5,2.5,3.5,2.0,1035,Egypt/Middle East
+Maraq Lahm (Gulf Meat Soup),مرق لحم,Generic,Soup,130,12.5,8.5,5.5,2.0,4.0,1034,Egypt/Middle East
+Dawud Basha Kuwaiti,داود باشا كويتي,Generic,Dish,305,21.0,17.5,16.0,3.0,8.5,1033,Egypt/Middle East
+Murabyan (Shrimp Rice),مربيان,Generic,Dish,335,22.5,43.5,7.0,2.5,5.0,1032,Egypt/Middle East
+Gabout (Gulf Dumpling Soup),غبوط,Generic,Soup,285,10.5,44.5,7.5,3.5,4.5,1031,Egypt/Middle East
+Bathith (Date & Flour Mix),بثيث,Generic,Snack,495,7.5,66.5,22.5,5.5,43.5,1030,Egypt/Middle East
+Gahwa Dallah (Cardamom Coffee),قهوة دلة,Generic,Beverage,15,0.5,2.5,0.5,0.0,0.5,1029,Egypt/Middle East
+Habb al Hal (Cardamom Seeds),حب الهال,Generic,Spice/Herb,311,10.8,68.5,6.7,28.0,0.0,1028,Egypt/Middle East
+Loomi (Dried Lime),لومي,Generic,Spice/Herb,105,2.5,30.5,0.5,8.5,7.5,1027,Egypt/Middle East
+Baharat Spice Mix,بهارات,Generic,Spice/Herb,275,12.5,49.5,10.5,20.5,5.5,1026,Egypt/Middle East
+Ras el Hanout,رأس الحانوت,Generic,Spice/Herb,285,11.5,50.5,10.0,18.5,5.0,1025,Egypt/Middle East
+Advieh (Persian Spice Mix),ادویه,Generic,Spice/Herb,270,11.0,49.0,10.5,19.0,5.0,1024,Egypt/Middle East
+Hawaij (Yemeni Spice),هوايج,Generic,Spice/Herb,305,12.5,53.5,12.5,22.5,5.5,1023,Egypt/Middle East
+Nile Perch,قاروس النيل,Generic,Protein,118,20.5,0.0,3.5,0.0,0.0,1022,Egypt/Middle East
+Bolti Fish (Tilapia Nile),بلطي,Generic,Protein,128,22.5,0.0,4.0,0.0,0.0,1021,Egypt/Middle East
+Samak Mashwi (Grilled Fish),سمك مشوي,Generic,Dish,195,26.5,2.5,9.0,0.5,2.0,1020,Egypt/Middle East
+Samak Magli (Fried Fish),سمك مقلي,Generic,Dish,285,24.5,12.5,16.5,0.5,2.0,1019,Egypt/Middle East
+Kebdet Eskandarani (Alex Liver),كبدة إسكندراني,Generic,Dish,215,19.5,6.5,12.5,1.5,4.5,1018,Egypt/Middle East
+Tirmis (Lupin Beans),ترمس,Generic,Protein,115,9.5,15.5,2.5,5.5,2.0,1017,Egypt/Middle East
+Bamia (Okra in Tomato),بامية بالطماطم,Generic,Dish,95,3.5,14.5,3.5,5.5,7.5,1016,Egypt/Middle East
+Fatta Hawawshi,فتة هواوشي,Generic,Dish,420,24.5,43.5,15.5,3.5,6.5,1015,Egypt/Middle East
+Sham'adan (Candle Salad),شمعدان,Generic,Salad,85,3.5,12.5,3.0,3.5,6.5,1014,Egypt/Middle East
+Adas Bi Hamod (Lemon Lentils),عدس بحامض,Generic,Dish,145,9.0,22.5,2.5,7.5,3.5,1013,Egypt/Middle East
+Khobeiza (Mallow Leaves),خبيزة,Generic,Vegetable,30,2.5,5.5,0.5,3.5,1.5,1012,Egypt/Middle East
+Fool Akhdar (Fresh Fava),فول أخضر,Generic,Protein,80,6.5,12.5,0.5,5.5,2.5,1011,Egypt/Middle East
+Asab Sukkar (Sugarcane Juice),عصير قصب,Generic,Beverage,55,0.5,14.0,0.0,0.0,13.5,1010,Egypt/Middle East
+Sobia (Coconut Barley Drink),صوبيا,Generic,Beverage,125,2.5,28.5,1.5,1.5,22.5,1009,Egypt/Middle East
+Nabidh (Date Drink),نبيذ التمر,Generic,Beverage,80,0.5,20.5,0.0,0.5,18.5,1008,Egypt/Middle East
+Helbeh (Fenugreek Tea),شاي الحلبة,Generic,Beverage,15,1.0,2.5,0.5,1.5,0.5,1007,Egypt/Middle East
+Sharab el Toot (Mulberry Drink),شراب التوت,Generic,Beverage,90,0.5,22.5,0.0,0.5,20.5,1006,Egypt/Middle East
+Asal Nakhl (Date Molasses),عسل نخل,Generic,Condiment,305,0.5,77.5,0.0,0.5,68.5,1005,Egypt/Middle East
+Dibs Rumman (Pomegranate Molasses),دبس رمان,Generic,Condiment,322,1.1,80.0,0.3,0.0,72.0,1004,Egypt/Middle East
+Mastic Gum,مستكة,Generic,Supplement,90,0.0,18.5,2.5,0.0,0.0,1003,Egypt/Middle East
+Habba Sawda (Black Seed),حبة سوداء,Generic,Supplement,375,18.5,38.5,25.5,10.5,2.5,1002,Egypt/Middle East
+Amla (Indian Gooseberry),أملا,Generic,Supplement,44,0.9,10.2,0.6,4.3,0.0,1001,Egypt/Middle East
+Chicken Breast,صدر الدجاج,Generic,Protein,165,31.0,0.0,3.6,0.0,0.0,1000,Global
+Egg,بيض,Generic,Protein,155,13.0,1.1,11.0,0.0,0.9,999,Global
+White Bread,خبز أبيض,Generic,Carb,265,8.9,51.0,3.2,2.7,5.0,998,Global
+White Rice,أرز أبيض,Generic,Carb,130,2.7,28.0,0.3,0.4,0.1,997,Global
+Potato,بطاطا,Generic,Carb,77,2.0,17.0,0.1,2.2,0.8,996,Global
+Whole Milk,حليب كامل الدسم,Generic,Dairy,61,3.2,4.8,3.3,0.0,5.1,995,Global
+Onion,بصل,Generic,Vegetable,40,1.1,9.0,0.1,1.7,4.2,994,Global
+Tomato,طماطم,Generic,Vegetable,18,0.9,3.9,0.2,1.2,2.6,993,Global
+Banana,موز,Generic,Fruit,89,1.1,23.0,0.3,2.6,12.0,992,Global
+Apple,تفاح,Generic,Fruit,52,0.3,14.0,0.2,2.4,10.0,991,Global
+Butter,زبدة,Generic,Fat,717,0.9,0.1,81.0,0.0,0.1,990,Global
+Garlic,ثوم,Generic,Vegetable,149,6.4,33.0,0.5,2.1,1.0,989,Global
+Carrot,جزر,Generic,Vegetable,41,0.9,10.0,0.2,2.8,4.7,988,Global
+Olive Oil,زيت الزيتون,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,987,Global
+Broccoli,بروكلي,Generic,Vegetable,34,2.8,7.0,0.4,2.6,1.7,986,Global
+Spinach,سبانخ,Generic,Vegetable,23,2.9,3.6,0.4,2.2,0.4,985,Global
+Salmon,سلمون,Generic,Protein,208,20.0,0.0,13.0,0.0,0.0,984,Global
+Oats,شوفان,Generic,Carb,389,17.0,66.0,7.0,10.6,0.0,983,Global
+Avocado,أفوكادو,Generic,Fat/Fruit,160,2.0,9.0,15.0,7.0,0.7,982,Global
+Lettuce,خس,Generic,Vegetable,16,1.4,2.9,0.2,1.3,1.8,981,Global
+Greek Yogurt,زبادي يوناني,Generic,Dairy,59,10.0,3.6,0.4,0.0,3.2,980,Global
+Sweet Potato,بطاطا حلوة,Generic,Carb,86,1.6,20.0,0.1,3.0,4.2,979,Global
+Peanut Butter,زبدة الفول السوداني,Generic,Fat,588,25.0,20.0,50.0,8.0,4.7,978,Global
+Almonds,لوز,Generic,Nut,579,21.0,22.0,50.0,12.5,4.4,977,Global
+Orange,برتقال,Generic,Fruit,47,0.9,12.0,0.1,2.4,9.4,976,Global
+Lemon,ليمون,Generic,Fruit,29,1.1,9.3,0.3,2.8,2.5,975,Global
+Cucumber,خيار,Generic,Vegetable,16,0.7,3.6,0.1,0.5,1.7,974,Global
+Bell Pepper,فلفل حلو,Generic,Vegetable,31,1.0,6.0,0.3,1.7,4.2,973,Global
+Brown Rice,أرز بني,Generic,Carb,123,2.7,26.0,0.9,1.6,0.2,972,Global
+Tuna,تونة,Generic,Protein,132,29.0,0.0,1.3,0.0,0.0,971,Global
+Bacon,بيكون,Generic,Protein,541,37.0,1.4,42.0,0.0,0.0,970,Global
+Beef Steak,ستيك لحم بقري,Generic,Protein,271,26.0,0.0,18.0,0.0,0.0,969,Global
+Cheddar Cheese,جبنة شيدر,Generic,Dairy,402,25.0,1.3,33.0,0.0,0.5,968,Global
+Pasta (Dry),معكرونة جافة,Generic,Carb,371,13.0,75.0,1.5,2.7,2.7,967,Global
+Whole Wheat Bread,خبز القمح الكامل,Generic,Carb,247,13.0,41.0,3.4,7.0,5.6,966,Global
+Ground Beef,لحم مفروم,Generic,Protein,250,26.0,0.0,15.0,0.0,0.0,965,Global
+Turkey Breast,صدر ديك رومي,Generic,Protein,135,30.0,0.0,1.0,0.0,0.0,964,Global
+Strawberries,فراولة,Generic,Fruit,32,0.7,8.0,0.3,2.0,4.9,963,Global
+Blueberries,توت أزرق,Generic,Fruit,57,0.7,14.0,0.3,2.4,10.0,962,Global
+Lentils,عدس,Generic,Protein,116,9.0,20.0,0.4,7.9,1.8,961,Global
+Chickpeas,حمص,Generic,Protein,164,9.0,27.0,2.6,7.6,4.8,960,Global
+Feta Cheese,جبنة فيتا,Generic,Dairy,264,14.0,4.1,21.0,0.0,4.1,959,Global
+Mozzarella,جبنة موزاريلا,Generic,Dairy,300,22.0,2.2,22.0,0.0,2.2,958,Global
+Yogurt (Plain),زبادي عادي,Generic,Dairy,61,3.5,4.7,3.3,0.0,4.7,957,Global
+Kale,كالي,Generic,Vegetable,49,4.3,9.0,0.9,3.6,2.3,956,Global
+Black Beans,فاصوليا سوداء,Generic,Protein,132,9.0,24.0,0.5,8.7,0.3,955,Global
+Cottage Cheese,جبنة كوتاج,Generic,Dairy,98,11.0,3.4,4.3,0.0,2.7,954,Global
+Walnuts,جوز,Generic,Nut,654,15.0,14.0,65.0,6.7,2.6,953,Global
+Chia Seeds,بذور الشيا,Generic,Seed,486,17.0,42.0,31.0,34.0,0.0,952,Global
+Quinoa,كينوا,Generic,Carb,368,14.0,64.0,6.0,7.0,2.7,951,Global
+Almond Milk,حليب اللوز,Generic,Dairy Alt,15,0.6,0.5,1.2,0.3,0.0,950,Global
+Cashews,كاجو,Generic,Nut,553,18.0,30.0,44.0,3.3,5.9,949,Global
+Shrimp,روبيان,Generic,Protein,71,17.0,0.2,0.3,0.0,0.0,948,Global
+Pork Chop,شريحة لحم خنزير,Generic,Protein,231,27.0,0.0,13.0,0.0,0.0,947,Global
+Soy Milk,حليب الصويا,Generic,Dairy Alt,33,3.3,2.0,1.8,0.4,1.0,946,Global
+Pistachios,فستق,Generic,Nut,560,20.0,28.0,45.0,10.0,7.7,945,Global
+Cauliflower,قرنبيط,Generic,Vegetable,25,1.9,5.0,0.3,2.0,2.4,944,Global
+Green Beans,فاصوليا خضراء,Generic,Vegetable,31,1.8,7.0,0.2,2.7,3.3,943,Global
+Corn,ذرة,Generic,Vegetable,86,3.3,19.0,1.4,2.0,3.2,942,Global
+Raspberries,توت أحمر,Generic,Fruit,52,1.2,12.0,0.7,6.5,4.4,941,Global
+Pear,كمثرى,Generic,Fruit,57,0.4,15.0,0.1,3.1,9.8,940,Global
+Mango,مانجو,Generic,Fruit,60,0.8,15.0,0.4,1.6,13.7,939,Global
+Sunflower Seeds,بذور عباد الشمس,Generic,Seed,584,21.0,20.0,51.0,8.6,2.6,938,Global
+Kidney Beans,فاصوليا حمراء,Generic,Protein,127,9.0,23.0,0.5,6.4,0.3,937,Global
+Sardines,سردين,Generic,Protein,208,25.0,0.0,11.0,0.0,0.0,936,Global
+Pineapple,أناناس,Generic,Fruit,50,0.5,13.0,0.1,1.4,9.9,935,Global
+Zucchini,كوسا,Generic,Vegetable,17,1.2,3.1,0.3,1.0,2.5,934,Global
+Grapes,عنب,Generic,Fruit,69,0.7,18.0,0.2,0.9,15.5,933,Global
+Mushrooms,فطر,Generic,Vegetable,22,3.1,3.3,0.3,1.0,2.0,932,Global
+Asparagus,هليون,Generic,Vegetable,20,2.2,4.0,0.2,2.0,1.9,931,Global
+Kiwi,كيوي,Generic,Fruit,61,1.1,15.0,0.5,3.0,9.0,930,Global
+Watermelon,بطيخ,Generic,Fruit,30,0.6,8.0,0.2,0.4,6.2,929,Global
+Celery,كرفس,Generic,Vegetable,16,0.7,3.0,0.2,1.6,1.3,928,Global
+Skim Milk,حليب خالي الدسم,Generic,Dairy,34,3.4,5.0,0.1,0.0,5.1,927,Global
+Peach,خوخ,Generic,Fruit,39,0.9,10.0,0.3,1.5,8.4,926,Global
+Eggplant,باذنجان,Generic,Vegetable,25,1.0,6.0,0.2,3.0,3.5,925,Global
+Parmesan Cheese,جبنة بارميزان,Generic,Dairy,431,38.0,4.0,29.0,0.0,0.9,924,Global
+Edamame,إدامامي,Generic,Protein,121,12.0,9.0,5.0,5.2,2.2,923,Global
+Beets,شمندر,Generic,Vegetable,43,1.6,10.0,0.2,2.8,6.8,922,Global
+Cabbage,ملفوف,Generic,Vegetable,25,1.3,6.0,0.1,2.5,3.2,921,Global
+Ricotta Cheese,جبنة ريكوتا,Generic,Dairy,150,11.0,3.1,11.0,0.0,0.3,920,Global
+Flaxseeds,بذور الكتان,Generic,Seed,534,18.0,29.0,42.0,27.0,1.6,919,Global
+Cherries,كرز,Generic,Fruit,63,1.1,16.0,0.2,2.1,12.8,918,Global
+Pomegranate,رمان,Generic,Fruit,83,1.7,19.0,1.2,4.0,13.7,917,Global
+Hazelnuts,فستق الحلب,Generic,Nut,628,15.0,17.0,61.0,9.7,4.3,916,Global
+Brussels Sprouts,كرنبيط بروكسل,Generic,Vegetable,43,3.4,9.0,0.3,3.8,2.2,915,Global
+Heavy Cream,كريمة ثقيلة,Generic,Dairy,340,2.1,2.8,37.0,0.0,2.8,914,Global
+Butternut Squash,قرع بطيخي,Generic,Vegetable,45,1.0,12.0,0.1,2.2,2.2,913,Global
+Halibut,سمك الهالبوت,Generic,Protein,110,23.0,0.0,1.3,0.0,0.0,912,Global
+Cod Fish,سمك القد,Generic,Protein,82,18.0,0.0,0.7,0.0,0.0,911,Global
+Cream Cheese,جبنة كريمية,Generic,Dairy,342,6.0,4.1,34.0,0.0,3.2,910,Global
+Pumpkin Seeds,بذور اليقطين,Generic,Seed,446,19.0,54.0,19.0,18.0,1.4,909,Global
+Romaine Lettuce,خس روماني,Generic,Vegetable,17,1.2,3.3,0.3,2.1,1.2,908,Global
+Swiss Cheese,جبنة سويسري,Generic,Dairy,393,27.0,1.5,31.0,0.0,1.5,907,Global
+Gouda Cheese,جبنة جودا,Generic,Dairy,356,25.0,2.2,27.0,0.0,2.2,906,Global
+Mackerel,ماكريل,Generic,Protein,205,19.0,0.0,14.0,0.0,0.0,905,Global
+Apricot,مشمش,Generic,Fruit,48,1.4,11.0,0.4,2.0,9.2,904,Global
+Artichoke,خرشوف,Generic,Vegetable,47,2.9,11.0,0.3,5.4,0.0,903,Global
+Hemp Seeds,بذور القنب,Generic,Seed,553,32.0,9.0,49.0,4.0,1.5,902,Global
+Tilapia,تلابيا,Generic,Protein,128,26.0,0.0,2.7,0.0,0.0,901,Global
+Whole Wheat Pasta,معكرونة قمح كامل,Generic,Carb,352,13.4,67.0,2.5,8.1,2.3,900,Global
+Peas,بازلاء,Generic,Vegetable,81,5.4,14.0,0.4,5.5,5.7,899,Global
+Scallops,محار أبيض,Generic,Protein,137,25.0,4.0,1.0,0.0,0.0,898,Global
+Lime,ليمون أخضر,Generic,Fruit,30,0.7,10.6,0.2,2.8,1.7,897,Global
+Sour Cream,كريمة حامضة,Generic,Dairy,193,2.1,4.6,19.0,0.0,3.5,896,Global
+Grapefruit,جريب فروت,Generic,Fruit,42,0.8,11.0,0.1,1.6,7.0,895,Global
+Cantaloupe,شمام,Generic,Fruit,34,0.8,8.0,0.2,0.9,7.9,894,Global
+Lamb Chop,شريحة لحم ضأن,Generic,Protein,314,25.0,0.0,23.0,0.0,0.0,893,Global
+Tofu (Firm),توفو صلب,Generic,Protein,144,17.0,3.0,9.0,2.0,1.0,892,Global
+Goat Cheese,جبنة الماعز,Generic,Dairy,364,21.0,0.1,30.0,0.0,0.1,891,Global
+Venison,لحم الغزال,Generic,Protein,157,30.0,0.0,3.2,0.0,0.0,890,Global
+Tangerine,يوسفي,Generic,Fruit,53,0.8,13.0,0.3,1.8,10.6,889,Global
+Crab,سلطعون,Generic,Protein,83,18.0,0.0,1.0,0.0,0.0,888,Global
+Guava,جوافة,Generic,Fruit,68,2.6,14.0,1.0,5.4,8.9,887,Global
+Okra,بامية,Generic,Vegetable,33,1.9,7.0,0.2,3.2,1.5,886,Global
+Nectarine,نكتارين,Generic,Fruit,44,1.1,11.0,0.3,1.7,7.9,885,Global
+Sesame Seeds,سمسم,Generic,Seed,573,18.0,23.0,50.0,12.0,2.1,884,Global
+Brazil Nuts,جوز البرازيل,Generic,Nut,659,14.0,12.0,67.0,7.5,2.3,883,Global
+Tempeh,تيمبيه,Generic,Protein,193,19.0,9.0,11.0,0.0,0.0,882,Global
+Duck Breast,صدر البط,Generic,Protein,201,23.0,0.0,12.0,0.0,0.0,881,Global
+Papaya,بابايا,Generic,Fruit,43,0.5,11.0,0.3,1.7,8.0,880,Global
+Swiss Chard,سبانخ سويسري,Generic,Vegetable,19,1.8,4.0,0.2,1.6,1.1,879,Global
+Plum,برقوق,Generic,Fruit,46,0.7,11.0,0.3,1.4,9.9,878,Global
+Macadamia Nuts,ماكاديميا,Generic,Nut,718,8.0,14.0,76.0,8.6,4.6,877,Global
+Leeks,كراث,Generic,Vegetable,61,1.5,14.0,0.3,1.8,3.9,876,Global
+Mussels,بلح البحر,Generic,Protein,172,24.0,7.0,4.5,0.0,0.0,875,Global
+Lobster,لوبستر,Generic,Protein,77,17.0,0.0,0.6,0.0,0.0,874,Global
+Fennel,شمر,Generic,Vegetable,31,1.2,7.0,0.2,3.1,3.9,873,Global
+Pork Tenderloin,لحم خنزير طري,Generic,Protein,143,26.0,0.0,3.5,0.0,0.0,872,Global
+Blue Cheese,جبنة زرقاء,Generic,Dairy,353,21.0,2.3,29.0,0.0,2.3,871,Global
+Pecans,بيكان,Generic,Nut,691,9.0,14.0,72.0,9.6,4.0,870,Global
+Trout,سمكة تروت,Generic,Protein,141,24.0,0.0,4.1,0.0,0.0,869,Global
+Quark,كوارك,Generic,Dairy,111,12.0,4.0,5.0,0.0,4.0,868,Global
+Oysters,محار,Generic,Protein,68,7.0,4.0,2.5,0.0,0.0,867,Global
+Pork Belly,بطن الخنزير,Generic,Protein,518,9.3,0.0,53.0,0.0,0.0,866,Global
+Pine Nuts,صنوبر,Generic,Nut,673,14.0,13.0,68.0,3.7,3.6,865,Global
+Dandelion Greens,أوراق الهندباء,Generic,Vegetable,45,2.7,9.0,0.7,3.5,0.7,864,Global
+Watercress,جرجير مائي,Generic,Vegetable,11,2.3,1.3,0.1,0.5,0.3,863,Global
+Paneer,بانير,Generic,Dairy,265,18.0,1.2,20.0,0.0,1.2,862,Global
+Halloumi Cheese,جبنة هالومي,Generic,Dairy,321,21.0,2.0,25.0,0.0,2.0,861,Global
+Acorn Squash,قرع بلوطي,Generic,Vegetable,40,0.8,11.0,0.1,1.5,0.0,860,Global
+Collard Greens,كرنب ورقي,Generic,Vegetable,33,3.0,6.0,0.4,4.0,0.5,859,Global
+Arugula,روكا,Generic,Vegetable,25,2.6,3.7,0.7,1.6,2.1,858,Global
+Bok Choy,بوك تشوي,Generic,Vegetable,13,1.5,2.2,0.2,1.0,1.2,857,Global
+Kohlrabi,كوهل رابي,Generic,Vegetable,27,1.7,6.0,0.1,3.6,2.6,856,Global
+Brie Cheese,جبنة بري,Generic,Dairy,334,21.0,0.5,27.0,0.0,0.5,855,Global
+Octopus,أخطبوط,Generic,Protein,82,15.0,2.0,1.0,0.0,0.0,854,Global
+Squid,حبار,Generic,Protein,92,16.0,3.0,1.4,0.0,0.0,853,Global
+Figs,تين,Generic,Fruit,74,0.8,19.0,0.3,2.9,16.0,852,Global
+Rutabaga,لفت أصفر,Generic,Vegetable,37,1.1,9.0,0.2,2.5,4.5,851,Global
+Passion Fruit,فاكهة الآلام,Generic,Fruit,97,2.2,23.0,0.7,10.4,11.2,850,Global
+Camembert Cheese,جبنة كامبرت,Generic,Dairy,300,20.0,0.5,24.0,0.0,0.5,849,Global
+Parsnip,جزر السهول,Generic,Vegetable,75,1.6,18.0,0.3,4.9,4.8,848,Global
+Mangosteen,مانجستين,Generic,Fruit,73,0.4,18.0,0.6,1.8,16.0,847,Global
+Herring,رنجة,Generic,Protein,158,18.0,0.0,9.0,0.0,0.0,846,Global
+Anchovies,أنشوفة,Generic,Protein,131,20.0,0.0,5.0,0.0,0.0,845,Global
+Provolone Cheese,جبنة بروفولون,Generic,Dairy,351,26.0,2.1,27.0,0.0,2.1,844,Global
+Soursop,قشطة,Generic,Fruit,66,1.0,17.0,0.3,3.3,13.0,843,Global
+Chicken Thigh,فخذ الدجاج,Generic,Protein,209,26.0,0.0,11.0,0.0,0.0,842,Global
+Pork Ribs,ضلوع الخنزير,Generic,Protein,397,29.0,0.0,30.0,0.0,0.0,841,Global
+Ham,لحم مدخن,Generic,Protein,145,21.0,1.5,5.5,0.0,1.5,840,Global
+Sausage,نقانق,Generic,Protein,301,14.0,1.0,27.0,0.0,0.0,839,Global
+Hot Dog,هوت دوج,Generic,Protein,290,11.0,2.0,26.0,0.0,1.0,838,Global
+Pepperoni,بيبروني,Generic,Protein,494,21.0,1.6,45.0,0.0,0.0,837,Global
+Salami,سلامي,Generic,Protein,336,18.0,1.6,29.0,0.0,0.0,836,Global
+Chicken Wings,أجنحة الدجاج,Generic,Protein,266,27.0,0.0,17.0,0.0,0.0,835,Global
+Ground Turkey,ديك رومي مفروم,Generic,Protein,218,28.0,0.0,12.0,0.0,0.0,834,Global
+Ground Chicken,دجاج مفروم,Generic,Protein,189,27.0,0.0,9.0,0.0,0.0,833,Global
+Bison,لحم البيسون,Generic,Protein,143,28.0,0.0,2.4,0.0,0.0,832,Global
+Veal,لحم العجل,Generic,Protein,172,26.0,0.0,7.0,0.0,0.0,831,Global
+Rabbit,لحم الأرنب,Generic,Protein,197,29.0,0.0,8.0,0.0,0.0,830,Global
+Lamb Leg,فخذ الضأن,Generic,Protein,258,26.0,0.0,17.0,0.0,0.0,829,Global
+Beef Ribs,ضلوع اللحم البقري,Generic,Protein,338,28.0,0.0,24.0,0.0,0.0,828,Global
+Beef Brisket,صدر اللحم البقري,Generic,Protein,271,18.0,0.0,22.0,0.0,0.0,827,Global
+Pork Belly (Cooked),كرش الخنزير مطبوخ,Generic,Protein,518,9.3,0.0,53.0,0.0,0.0,826,Global
+Prosciutto,بروشوتو,Generic,Protein,246,25.0,0.1,16.0,0.0,0.0,825,Global
+Beef Liver,كبد البقر,Generic,Protein,175,27.0,4.0,5.0,0.0,0.0,824,Global
+Chicken Liver,كبد الدجاج,Generic,Protein,172,25.0,1.1,7.5,0.0,0.0,823,Global
+Mahi-Mahi,سمكة ماهي-ماهي,Generic,Protein,109,24.0,0.0,1.0,0.0,0.0,822,Global
+Sea Bass,سمكة باس البحر,Generic,Protein,97,21.0,0.0,2.0,0.0,0.0,821,Global
+Swordfish,سمكة السيف,Generic,Protein,172,23.0,0.0,8.0,0.0,0.0,820,Global
+Flounder,سمكة الفلاندر,Generic,Protein,86,19.0,0.0,2.4,0.0,0.0,819,Global
+Snapper,سمكة الروفاس,Generic,Protein,100,22.0,0.0,0.6,0.0,0.0,818,Global
+Catfish,سمكة السلور,Generic,Protein,95,18.0,0.0,2.3,0.0,0.0,817,Global
+Haddock,سمكة الهادوك,Generic,Protein,74,17.0,0.0,0.5,0.0,0.0,816,Global
+Pollock,سمكة البولاك,Generic,Protein,92,19.0,0.0,1.0,0.0,0.0,815,Global
+Perch,سمكة البيرش,Generic,Protein,96,19.0,0.0,2.1,0.0,0.0,814,Global
+Hake,سمكة الهيك,Generic,Protein,90,19.0,0.0,1.2,0.0,0.0,813,Global
+Grouper,سمكة الغروبر,Generic,Protein,92,19.0,0.0,1.3,0.0,0.0,812,Global
+Rockfish,سمكة الروكفيش,Generic,Protein,109,23.0,0.0,1.6,0.0,0.0,811,Global
+Clams,بطلينوس,Generic,Protein,148,26.0,5.0,2.0,0.0,0.0,810,Global
+Crayfish,جراد النهر,Generic,Protein,77,16.0,0.0,1.0,0.0,0.0,809,Global
+Turnip,لفت,Generic,Vegetable,28,0.9,6.0,0.1,1.8,3.8,808,Global
+Radish,فجل,Generic,Vegetable,16,0.7,3.4,0.1,1.6,2.2,807,Global
+Iceberg Lettuce,خس جبلي,Generic,Vegetable,14,0.9,3.0,0.1,0.5,1.2,806,Global
+Chicory,شيكوريا,Generic,Vegetable,23,1.7,4.7,0.3,4.0,0.7,805,Global
+Mustard Greens,خردل أخضر,Generic,Vegetable,27,2.6,4.7,0.3,3.2,1.3,804,Global
+Endive,أنديف,Generic,Vegetable,17,1.3,4.0,0.2,3.1,0.3,803,Global
+Dragon Fruit,فاكهة التنين,Generic,Fruit,60,1.2,13.0,0.4,1.8,8.0,802,Global
+Lychee,ليتشي,Generic,Fruit,66,0.8,17.0,0.4,1.3,15.2,801,Global
+Sourdough Bread,خبز العجين المخمر,Generic,Carb,274,8.8,51.0,3.4,2.4,2.4,800,Global
+Rye Bread,خبز الجاودار,Generic,Carb,258,8.5,48.0,3.3,5.8,3.7,799,Global
+Bagel,بيغل,Generic,Carb,270,10.5,53.0,1.7,2.3,5.3,798,Global
+Pita Bread,خبز البيتا,Generic,Carb,275,9.0,55.0,1.2,2.2,0.5,797,Global
+Naan,خبز النان,Generic,Carb,310,9.5,55.0,6.1,1.9,3.2,796,Global
+Tortilla (Flour),تورتيلا دقيق,Generic,Carb,308,8.3,53.0,7.3,2.4,2.0,795,Global
+Corn Tortilla,تورتيلا ذرة,Generic,Carb,218,5.7,46.0,2.5,6.3,0.5,794,Global
+Baguette,باغيت,Generic,Carb,274,9.1,54.0,1.5,2.4,2.3,793,Global
+Croissant,كرواسون,Generic,Carb,406,8.2,46.0,21.0,1.8,11.7,792,Global
+English Muffin,مافن إنجليزي,Generic,Carb,227,8.1,44.0,2.0,2.0,5.0,791,Global
+Pancake,بان كيك,Generic,Carb,227,6.0,28.0,11.0,0.5,6.0,790,Global
+Waffle,وافل,Generic,Carb,291,7.9,37.0,13.0,0.7,6.5,789,Global
+Donut,دونات,Generic,Carb,452,4.9,51.0,25.0,1.0,23.4,788,Global
+Cornbread,خبز الذرة,Generic,Carb,370,6.4,58.0,12.5,2.2,16.0,787,Global
+Biscuit (Bread),بسكويت خبز,Generic,Carb,358,6.3,46.0,17.0,1.0,4.2,786,Global
+Dinner Roll,خبز العشاء,Generic,Carb,270,8.0,51.0,3.6,1.8,4.9,785,Global
+Focaccia,فوكاتشيا,Generic,Carb,282,6.8,38.0,12.0,1.6,0.7,784,Global
+Ciabatta,شياباتا,Generic,Carb,271,9.2,52.0,2.9,2.6,1.2,783,Global
+Pumpernickel,بومبرنيكل,Generic,Carb,259,8.5,48.0,3.3,7.5,0.4,782,Global
+Multigrain Bread,خبز متعدد الحبوب,Generic,Carb,265,9.0,46.0,4.2,4.6,5.3,781,Global
+Bulgur,برغل,Generic,Carb,342,12.0,76.0,1.3,18.3,0.4,780,Global
+Couscous,كسكس,Generic,Carb,376,13.0,77.0,0.6,5.0,0.0,779,Global
+Barley,شعير,Generic,Carb,354,12.5,73.0,2.3,17.3,0.4,778,Global
+Farro,فارو,Generic,Carb,340,13.7,67.0,2.5,5.0,0.5,777,Global
+Millet,دخن,Generic,Carb,378,11.0,73.0,4.2,8.5,0.0,776,Global
+Buckwheat,حنطة سوداء,Generic,Carb,343,13.3,71.5,3.4,10.0,0.0,775,Global
+Polenta,بولينتا,Generic,Carb,362,8.1,77.7,3.6,7.3,0.6,774,Global
+Grits,عصيدة الذرة,Generic,Carb,370,8.8,79.0,1.6,4.4,0.4,773,Global
+Wild Rice,أرز بري,Generic,Carb,101,4.0,21.0,0.3,1.8,0.7,772,Global
+Sorghum,ذرة رفيعة,Generic,Carb,329,10.6,72.0,3.5,6.7,1.8,771,Global
+Teff,تيف,Generic,Carb,367,13.3,73.0,2.4,8.0,1.8,770,Global
+Cornflakes,رقائق الذرة,Generic,Carb,357,7.5,84.0,0.4,1.2,8.0,769,Global
+Granola,جرانولا,Generic,Carb,471,10.3,64.5,20.3,5.3,18.0,768,Global
+Muesli,موسلي,Generic,Carb,378,10.0,66.0,7.0,7.0,22.0,767,Global
+Cream of Wheat,عصيدة القمح,Generic,Carb,364,10.5,75.3,1.8,2.5,0.0,766,Global
+All-Bran Cereal,نخالة القمح,Generic,Carb,210,8.1,80.0,3.3,28.9,18.3,765,Global
+Pinto Beans,فاصوليا بينتو,Generic,Protein,347,21.4,63.0,1.2,15.4,2.1,764,Global
+Navy Beans,فاصوليا بحرية,Generic,Protein,337,22.3,60.7,1.5,25.6,2.5,763,Global
+Black-Eyed Peas,لوبيا,Generic,Protein,336,23.5,60.0,1.3,10.9,11.7,762,Global
+Soybeans,فول الصويا,Generic,Protein,446,36.5,30.2,19.9,9.3,7.3,761,Global
+Mung Beans,ماش,Generic,Protein,347,23.9,62.6,1.2,16.3,6.6,760,Global
+Split Peas,بازلاء مقسمة,Generic,Protein,341,24.6,60.0,1.1,16.3,8.0,759,Global
+Fava Beans,فول,Generic,Protein,88,7.6,14.0,0.5,5.4,1.5,758,Global
+Lima Beans,فاصوليا ليما,Generic,Protein,115,7.8,20.9,0.4,7.0,2.9,757,Global
+Adzuki Beans,فاصوليا أدزوكي,Generic,Protein,128,7.5,25.0,0.1,7.3,0.0,756,Global
+Red Lentils,عدس أحمر,Generic,Protein,116,9.0,20.0,0.5,5.5,2.0,755,Global
+Green Lentils,عدس أخضر,Generic,Protein,116,9.0,20.0,0.4,7.9,1.8,754,Global
+Seitan,سيتان,Generic,Protein,370,75.0,14.0,1.9,0.6,0.0,753,Global
+Hummus,حمص بالطحينة,Generic,Condiment,177,7.9,20.2,9.6,3.9,3.4,752,Global
+Baked Potato,بطاطا مشوية,Generic,Carb,163,4.3,37.0,0.2,3.8,1.9,751,Global
+French Fries,بطاطا مقلية,Generic,Carb,312,3.4,41.0,15.0,3.2,0.3,750,Global
+Potato Chips,شيبس,Generic,Snack,536,7.0,53.0,35.0,4.4,0.4,749,Global
+Popcorn,فشار,Generic,Snack,375,12.7,74.0,4.5,14.5,0.9,748,Global
+Corn Chips,شيبس ذرة,Generic,Snack,528,7.1,58.0,30.0,4.2,0.3,747,Global
+Rice Cakes,كعك الأرز,Generic,Snack,387,8.2,82.0,2.8,3.3,0.3,746,Global
+Crackers,كراكر,Generic,Snack,400,8.0,68.0,11.0,3.0,4.0,745,Global
+Graham Crackers,كراكر الغراهام,Generic,Snack,429,6.7,76.0,10.1,2.7,29.0,744,Global
+Pretzels,بريتزل,Generic,Snack,381,9.3,80.0,2.9,2.9,2.5,743,Global
+Trail Mix,خليط المكسرات,Generic,Snack,462,12.1,44.6,28.9,4.8,24.0,742,Global
+Granola Bar,بار الجرانولا,Generic,Snack,471,8.1,64.0,19.6,4.0,18.2,741,Global
+Protein Bar,بار البروتين,Generic,Snack,374,27.5,36.6,11.3,3.5,14.5,740,Global
+Dark Chocolate,شوكولاتة داكنة,Generic,Snack,598,7.8,46.0,43.0,11.0,24.0,739,Global
+Milk Chocolate,شوكولاتة بالحليب,Generic,Snack,535,7.6,59.0,30.0,3.4,51.5,738,Global
+Candy Bar,حلوى,Generic,Snack,475,7.6,54.5,25.0,2.2,45.0,737,Global
+Gummy Bears,دببة جيلاتينية,Generic,Snack,325,4.0,77.0,0.5,0.0,52.0,736,Global
+Marshmallow,مارشميلو,Generic,Snack,318,1.8,81.0,0.0,0.0,57.5,735,Global
+Dates,تمر,Generic,Fruit,282,2.5,75.0,0.4,8.0,63.4,734,Global
+Raisins,زبيب,Generic,Fruit,299,3.1,79.2,0.5,3.7,59.2,733,Global
+Dried Mango,مانجو مجفف,Generic,Fruit,319,2.5,78.4,1.2,2.4,65.5,732,Global
+Dried Cranberries,كرانبيري مجفف,Generic,Fruit,308,0.1,82.5,1.1,5.3,72.6,731,Global
+Dried Apricot,مشمش مجفف,Generic,Fruit,241,3.4,62.6,0.5,7.3,53.4,730,Global
+Prunes,برقوق مجفف,Generic,Fruit,240,2.2,63.9,0.4,7.1,38.1,729,Global
+Coconut (Fresh),جوز الهند طازج,Generic,Fruit,354,3.3,15.2,33.5,9.0,6.2,728,Global
+Coconut Milk,حليب جوز الهند,Generic,Fat,230,2.3,5.5,24.0,2.2,3.4,727,Global
+Coconut Oil,زيت جوز الهند,Generic,Fat,892,0.0,0.0,99.1,0.0,0.0,726,Global
+Avocado Oil,زيت الأفوكادو,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,725,Global
+Canola Oil,زيت الكانولا,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,724,Global
+Vegetable Oil,زيت نباتي,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,723,Global
+Sesame Oil,زيت السمسم,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,722,Global
+Ketchup,كاتشب,Generic,Condiment,112,1.3,26.2,0.1,0.3,21.9,721,Global
+Mustard,خردل,Generic,Condiment,66,4.4,6.0,3.5,3.3,0.9,720,Global
+Mayonnaise,مايونيز,Generic,Condiment,680,1.0,0.6,75.0,0.0,0.4,719,Global
+Ranch Dressing,صلصة رانش,Generic,Condiment,475,1.6,4.9,49.9,0.3,4.1,718,Global
+Caesar Dressing,صلصة قيصر,Generic,Condiment,475,2.0,3.0,51.0,0.2,1.0,717,Global
+Soy Sauce,صلصة الصويا,Generic,Condiment,61,9.3,5.6,0.1,0.8,1.7,716,Global
+Hot Sauce,صلصة حارة,Generic,Condiment,18,0.5,3.5,0.4,0.8,1.0,715,Global
+BBQ Sauce,صلصة الشواء,Generic,Condiment,172,1.5,40.0,1.0,1.1,35.2,714,Global
+Salsa,صلصة الطماطم,Generic,Condiment,36,1.5,7.9,0.4,1.5,4.5,713,Global
+Pesto,بيستو,Generic,Condiment,409,8.0,4.0,42.0,1.0,1.0,712,Global
+Tomato Sauce,صلصة الطماطم,Generic,Condiment,74,2.0,14.6,0.5,2.5,9.1,711,Global
+Honey,عسل,Generic,Condiment,304,0.3,82.4,0.0,0.2,82.1,710,Global
+Maple Syrup,شراب القيقب,Generic,Condiment,260,0.0,67.0,0.1,0.0,59.5,709,Global
+Jam,مربى,Generic,Condiment,278,0.4,68.9,0.1,1.1,51.4,708,Global
+Tahini,طحينة,Generic,Condiment,595,17.0,21.2,53.8,9.3,0.5,707,Global
+Tzatziki,تتزيكي,Generic,Condiment,76,3.0,4.0,5.5,0.2,2.3,706,Global
+Vinegar,خل,Generic,Condiment,21,0.0,0.9,0.0,0.0,0.4,705,Global
+Balsamic Vinegar,خل بلسمي,Generic,Condiment,88,0.5,17.0,0.0,0.0,14.5,704,Global
+Worcestershire Sauce,صلصة وورسيشر,Generic,Condiment,78,0.0,19.4,0.1,0.0,19.0,703,Global
+Teriyaki Sauce,صلصة التيرياكي,Generic,Condiment,105,5.0,19.0,1.0,0.3,16.5,702,Global
+Sriracha,سريراشا,Generic,Condiment,93,3.3,18.2,1.5,0.0,8.5,701,Global
+Orange Juice,عصير البرتقال,Generic,Beverage,45,0.7,10.4,0.2,0.2,8.4,700,Global
+Apple Juice,عصير التفاح,Generic,Beverage,46,0.1,11.4,0.1,0.2,9.6,699,Global
+Coffee (Black),قهوة سوداء,Generic,Beverage,2,0.3,0.0,0.0,0.0,0.0,698,Global
+Black Tea,شاي أسود,Generic,Beverage,2,0.0,0.4,0.0,0.0,0.0,697,Global
+Green Tea,شاي أخضر,Generic,Beverage,2,0.0,0.0,0.0,0.0,0.0,696,Global
+Whole Milk Latte,لاتيه,Generic,Beverage,68,3.5,6.8,2.7,0.0,6.8,695,Global
+Cola Soft Drink,كولا,Generic,Beverage,42,0.0,10.6,0.0,0.0,10.6,694,Global
+Diet Cola,كولا دايت,Generic,Beverage,1,0.1,0.1,0.0,0.0,0.0,693,Global
+Sports Drink,مشروب رياضي,Generic,Beverage,25,0.0,6.3,0.0,0.0,5.9,692,Global
+Energy Drink,مشروب الطاقة,Generic,Beverage,45,0.5,11.0,0.0,0.0,10.2,691,Global
+Coconut Water,ماء جوز الهند,Generic,Beverage,19,0.7,3.7,0.2,1.1,2.6,690,Global
+Beer,بيرة,Generic,Beverage,43,0.5,3.6,0.0,0.0,0.0,689,Global
+Red Wine,نبيذ أحمر,Generic,Beverage,85,0.1,2.7,0.0,0.0,0.9,688,Global
+White Wine,نبيذ أبيض,Generic,Beverage,82,0.1,2.6,0.0,0.0,1.4,687,Global
+Vegetable Juice,عصير الخضروات,Generic,Beverage,17,0.9,3.7,0.0,0.6,3.0,686,Global
+Whey Protein,بروتين مصل اللبن,Generic,Supplement,375,75.0,14.0,7.5,1.0,5.0,685,Global
+Casein Protein,بروتين الكازين,Generic,Supplement,380,76.0,10.0,7.0,2.0,6.0,684,Global
+Ice Cream,آيس كريم,Generic,Dairy,207,3.5,24.0,11.0,0.7,21.2,683,Global
+Frozen Yogurt,زبادي مجمد,Generic,Dairy,127,3.0,24.0,2.5,0.0,19.5,682,Global
+Chocolate Pudding,بودينج الشوكولاتة,Generic,Dairy,116,2.5,18.6,3.5,0.7,15.5,681,Global
+Buttermilk,لبن الزبدة,Generic,Dairy,40,3.3,4.8,0.9,0.0,4.8,680,Global
+Kefir,كفير,Generic,Dairy,41,3.8,4.2,1.2,0.0,4.2,679,Global
+Condensed Milk,حليب مكثف,Generic,Dairy,321,7.9,54.4,8.7,0.0,54.4,678,Global
+Evaporated Milk,حليب مبخر,Generic,Dairy,135,6.8,10.0,7.6,0.0,10.0,677,Global
+Powdered Milk,حليب مجفف,Generic,Dairy,496,26.0,38.4,26.7,0.0,38.4,676,Global
+Half and Half,نصف ونصف,Generic,Dairy,130,3.2,4.3,11.5,0.0,4.3,675,Global
+Crème Fraîche,كريم فريش,Generic,Dairy,292,2.1,3.9,30.0,0.0,3.9,674,Global
+Hamburger (Plain),برجر,Generic,Fast Food,295,17.0,24.0,14.0,1.0,5.0,673,Global
+Cheeseburger,شيز برجر,Generic,Fast Food,303,15.0,24.0,13.0,1.0,6.0,672,Global
+Pizza Slice (Cheese),شريحة بيتزا جبن,Generic,Fast Food,285,12.0,35.8,10.4,2.3,3.6,671,Global
+Hot Dog (In Bun),هوت دوج بالخبز,Generic,Fast Food,290,10.7,22.9,16.3,0.8,5.0,670,Global
+Fried Chicken,دجاج مقلي,Generic,Fast Food,431,37.0,10.5,25.0,0.0,0.0,669,Global
+Chicken Nuggets,كتل الدجاج,Generic,Fast Food,296,14.7,19.0,19.2,0.9,0.3,668,Global
+Taco,تاكو,Generic,Fast Food,226,12.0,20.0,10.0,2.0,2.0,667,Global
+Burrito,بوريتو,Generic,Fast Food,345,14.0,45.0,13.0,3.0,2.0,666,Global
+Sub Sandwich,ساندويش,Generic,Fast Food,310,20.0,40.0,7.0,3.0,4.0,665,Global
+Caesar Salad,سلطة قيصر,Generic,Salad,158,8.5,8.0,11.5,1.5,1.2,664,Global
+Greek Salad,سلطة يونانية,Generic,Salad,120,4.0,7.0,9.0,2.0,5.0,663,Global
+Coleslaw,كول سلو,Generic,Salad,150,1.5,12.0,11.0,2.0,8.0,662,Global
+Potato Salad,سلطة البطاطا,Generic,Salad,179,2.5,14.0,10.4,1.8,2.0,661,Global
+Egg Salad,سلطة البيض,Generic,Salad,153,8.0,0.6,13.4,0.0,0.5,660,Global
+Tuna Salad,سلطة التونة,Generic,Salad,155,17.0,5.0,7.0,0.5,1.5,659,Global
+Chicken Salad,سلطة الدجاج,Generic,Salad,179,21.0,3.0,9.5,0.5,1.5,658,Global
+Tomato Soup,شوربة طماطم,Generic,Soup,59,1.5,11.0,1.5,0.6,7.5,657,Global
+Chicken Soup,شوربة دجاج,Generic,Soup,72,6.5,5.0,3.2,0.5,1.5,656,Global
+Vegetable Soup,شوربة خضار,Generic,Soup,65,3.0,10.5,1.5,2.5,4.0,655,Global
+Lentil Soup,شوربة عدس,Generic,Soup,115,8.0,19.0,1.5,6.5,2.5,654,Global
+Minestrone Soup,شوربة مينيسترون,Generic,Soup,82,4.0,15.0,1.5,3.0,4.0,653,Global
+Ginger,زنجبيل,Generic,Spice/Herb,80,1.8,18.0,0.8,2.0,1.7,652,Global
+Turmeric,كركم,Generic,Spice/Herb,354,7.8,65.0,9.9,21.2,3.2,651,Global
+Cinnamon,قرفة,Generic,Spice/Herb,247,4.0,80.6,1.2,53.1,2.2,650,Global
+Cumin,كمون,Generic,Spice/Herb,375,17.8,44.2,22.3,10.5,2.3,649,Global
+Paprika,بابريكا,Generic,Spice/Herb,282,14.1,53.9,12.9,34.9,10.3,648,Global
+Chili Powder,مسحوق الفلفل الحار,Generic,Spice/Herb,282,13.7,49.7,14.3,34.8,7.2,647,Global
+Black Pepper,فلفل أسود,Generic,Spice/Herb,255,10.4,64.8,3.3,25.3,0.6,646,Global
+Oregano,أوريغانو,Generic,Spice/Herb,265,9.0,68.9,4.3,42.5,4.1,645,Global
+Basil (Dried),ريحان مجفف,Generic,Spice/Herb,233,22.7,47.8,4.1,37.7,1.7,644,Global
+Rosemary,إكليل الجبل,Generic,Spice/Herb,131,3.3,20.7,5.9,14.1,0.0,643,Global
+Thyme,زعتر,Generic,Spice/Herb,101,5.6,24.4,1.7,14.0,0.0,642,Global
+Cayenne Pepper,فلفل كايين,Generic,Spice/Herb,318,12.0,56.6,17.3,27.2,10.3,641,Global
+Salt,ملح,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,640,Global
+Sugar,سكر,Generic,Condiment,387,0.0,100.0,0.0,0.0,100.0,639,Global
+Brown Sugar,سكر بني,Generic,Condiment,380,0.0,98.1,0.0,0.0,97.0,638,Global
+Powdered Sugar,سكر ناعم,Generic,Condiment,389,0.0,99.9,0.0,0.0,97.3,637,Global
+Cornstarch,نشا,Generic,Carb,381,0.3,91.3,0.1,0.9,0.0,636,Global
+All-Purpose Flour,دقيق أبيض,Generic,Carb,364,10.3,76.3,1.0,2.7,0.3,635,Global
+Whole Wheat Flour,دقيق القمح الكامل,Generic,Carb,340,13.2,72.0,2.5,10.7,0.4,634,Global
+Almond Flour,دقيق اللوز,Generic,Carb,576,21.4,21.4,50.0,10.7,4.3,633,Global
+Coconut Flour,دقيق جوز الهند,Generic,Carb,400,16.3,60.0,13.3,40.0,10.0,632,Global
+Baking Powder,بيكنج باودر,Generic,Condiment,53,0.0,27.7,0.0,0.0,0.0,631,Global
+Baking Soda,صودا الخبز,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,630,Global
+Vanilla Extract,خلاصة الفانيلا,Generic,Condiment,288,0.1,12.7,0.1,0.0,12.6,629,Global
+Cocoa Powder,مسحوق الكاكاو,Generic,Condiment,228,19.6,57.9,13.7,37.0,1.8,628,Global
+Nutritional Yeast,الخميرة الغذائية,Generic,Supplement,325,50.0,37.5,7.5,17.5,2.5,627,Global
+Tofu (Silken),توفو ناعم,Generic,Protein,55,5.0,2.0,2.7,0.0,1.3,626,Global
+Edamame (Shelled),فول الصويا منزوع القشرة,Generic,Protein,121,12.0,9.0,5.0,5.2,2.2,625,Global
+Tempeh (Cooked),تيمبيه مطبوخ,Generic,Protein,193,19.0,9.0,11.0,0.0,0.0,624,Global
+Miso Paste,عجينة ميسو,Generic,Condiment,199,12.0,26.5,6.0,5.4,6.2,623,Global
+Tahini (Sesame Paste),طحينة السمسم,Generic,Condiment,595,17.0,21.2,53.8,9.3,0.5,622,Global
+Jackfruit,جاكفروت,Generic,Fruit,95,1.7,23.0,0.6,1.5,19.0,621,Global
+Plantain (Raw),موز الطبخ,Generic,Fruit,122,1.3,32.0,0.4,2.3,14.8,620,Global
+Breadfruit,فاكهة الخبز,Generic,Fruit,103,1.1,27.1,0.2,4.9,11.0,619,Global
+Tamarind,تمر هندي,Generic,Fruit,239,2.8,62.5,0.6,5.1,38.0,618,Global
+Quince,سفرجل,Generic,Fruit,57,0.4,15.3,0.1,1.9,8.9,617,Global
+Mulberry,توت,Generic,Fruit,43,1.4,10.0,0.4,1.7,8.1,616,Global
+Elderberry,توت البزو,Generic,Fruit,73,0.7,18.0,0.5,7.0,0.0,615,Global
+Boysenberry,توت بويزن,Generic,Fruit,50,1.0,12.0,0.5,5.4,6.5,614,Global
+Loganberry,توت لوغان,Generic,Fruit,55,1.4,12.0,0.6,5.3,6.5,613,Global
+Cranberry (Fresh),كرانبيري طازج,Generic,Fruit,46,0.4,12.2,0.1,4.6,4.3,612,Global
+Blackberry,توت العليق,Generic,Fruit,43,1.4,9.6,0.5,5.3,4.9,611,Global
+Açaí (Frozen Pulp),أساي,Generic,Fruit,70,1.5,4.0,5.0,2.0,2.0,610,Global
+Blood Orange,برتقال أحمر,Generic,Fruit,50,1.0,12.0,0.2,2.2,9.0,609,Global
+Clementine,يوسفي صغير,Generic,Fruit,47,0.9,12.0,0.2,1.7,9.3,608,Global
+Mandarin,ماندرين,Generic,Fruit,53,0.8,13.3,0.3,1.8,10.6,607,Global
+Pomelo,بوملي,Generic,Fruit,38,0.8,9.6,0.0,1.0,8.5,606,Global
+Star Fruit,نجم الفاكهة,Generic,Fruit,31,1.0,7.0,0.3,2.8,3.6,605,Global
+Persimmon,كاكي,Generic,Fruit,70,0.8,18.0,0.3,3.6,13.7,604,Global
+Starfruit (Carambola),كرامبولا,Generic,Fruit,31,1.0,7.0,0.3,2.8,3.6,603,Global
+Longan,لونجان,Generic,Fruit,60,0.8,15.0,0.1,1.1,13.0,602,Global
+Rambutan,رامبوتان,Generic,Fruit,82,0.7,21.0,0.2,1.4,15.0,601,Global
+Jabuticaba,جابوتيكابا,Generic,Fruit,45,0.5,11.0,0.2,2.1,9.0,600,Global
+Feijoa,فيجوا,Generic,Fruit,55,0.7,15.0,0.6,6.4,8.2,599,Global
+Acerola Cherry,كرز أسيرولا,Generic,Fruit,32,0.4,8.0,0.3,1.1,2.4,598,Global
+Salak (Snake Fruit),ثعبان الفاكهة,Generic,Fruit,82,0.4,22.0,0.2,2.2,14.0,597,Global
+Camu Camu,كامو كامو,Generic,Fruit,56,1.2,13.0,0.3,2.5,10.0,596,Global
+Noni,نوني,Generic,Fruit,47,1.1,9.6,1.0,2.4,8.0,595,Global
+Sapodilla,سابوديلا,Generic,Fruit,83,0.4,20.0,1.1,5.3,14.7,594,Global
+Custard Apple,قشطة,Generic,Fruit,101,1.7,25.0,0.6,2.4,17.0,593,Global
+Durian,دوريان,Generic,Fruit,147,1.5,27.0,5.0,3.8,0.0,592,Global
+Horned Melon,بطيخ قرني,Generic,Fruit,61,1.8,12.0,1.1,2.6,8.1,591,Global
+Mangosteen,مانجوستين,Generic,Fruit,73,0.4,18.0,0.6,1.8,16.0,590,Global
+Jackfruit Seeds,بذور الجاكفروت,Generic,Carb,182,3.3,38.0,1.1,4.9,0.0,589,Global
+Sun-Dried Tomatoes,طماطم مجففة,Generic,Vegetable,258,14.0,55.0,3.0,12.0,35.0,588,Global
+Cherry Tomato,طماطم كرزية,Generic,Vegetable,18,0.9,3.9,0.2,1.2,2.6,587,Global
+Green Onion (Scallion),بصل أخضر,Generic,Vegetable,32,1.8,7.3,0.2,2.6,2.3,586,Global
+Shallot,كراث أحمر,Generic,Vegetable,72,2.5,16.8,0.1,3.2,7.9,585,Global
+Jalapeño,فلفل هالابينيو,Generic,Vegetable,27,0.9,5.9,0.4,2.8,3.4,584,Global
+Poblano Pepper,فلفل بوبلانو,Generic,Vegetable,34,1.5,7.7,0.5,3.7,3.7,583,Global
+Habanero Pepper,فلفل هابانيرو,Generic,Vegetable,40,1.0,8.8,0.5,1.4,5.3,582,Global
+Chili Pepper (Red),فلفل أحمر حار,Generic,Vegetable,40,2.0,9.0,0.4,1.5,5.3,581,Global
+Napa Cabbage,كرنب ناباسي,Generic,Vegetable,16,1.2,3.2,0.2,1.2,1.7,580,Global
+Red Cabbage,كرنب أحمر,Generic,Vegetable,31,1.4,7.4,0.2,2.1,3.8,579,Global
+Savoy Cabbage,كرنب سافوي,Generic,Vegetable,27,2.0,5.9,0.1,3.1,2.3,578,Global
+Radicchio,راديكيو,Generic,Vegetable,23,1.4,4.5,0.3,0.9,0.6,577,Global
+Jerusalem Artichoke,خرشوف القدس,Generic,Vegetable,73,2.0,17.4,0.0,1.6,9.6,576,Global
+Water Chestnut,قسطل الماء,Generic,Vegetable,97,1.4,23.9,0.1,3.0,4.8,575,Global
+Bamboo Shoots,براعم الخيزران,Generic,Vegetable,27,2.6,5.2,0.3,2.2,3.0,574,Global
+Lotus Root,جذر اللوتس,Generic,Vegetable,74,2.6,17.2,0.1,4.9,0.5,573,Global
+Daikon Radish,فجل صيني,Generic,Vegetable,18,0.6,4.1,0.1,1.6,2.5,572,Global
+Jicama,خصام,Generic,Vegetable,38,0.7,9.0,0.1,4.9,1.8,571,Global
+Eel,حنقليس,Generic,Protein,184,18.0,0.0,12.0,0.0,0.0,570,Global
+Salmon Roe,بيض السلمون,Generic,Protein,250,25.0,1.0,17.0,0.0,0.0,569,Global
+Sea Urchin,قنفذ البحر,Generic,Protein,119,13.0,3.6,6.0,0.0,0.0,568,Global
+Abalone,أبالون,Generic,Protein,105,17.0,6.0,0.8,0.0,0.0,567,Global
+Bluefin Tuna,تونة زعنفة زرقاء,Generic,Protein,144,23.3,0.0,4.9,0.0,0.0,566,Global
+Yellowfin Tuna,تونة صفراء الزعنفة,Generic,Protein,130,28.0,0.0,1.5,0.0,0.0,565,Global
+Dungeness Crab,كراب دنجنس,Generic,Protein,110,22.3,0.9,1.3,0.0,0.0,564,Global
+Pompano,سمكة بومبانو,Generic,Protein,164,20.0,0.0,9.0,0.0,0.0,563,Global
+Amberjack,سمكة أمبرجاك,Generic,Protein,146,23.0,0.0,6.0,0.0,0.0,562,Global
+Barramundi,بارامندي,Generic,Protein,113,24.0,0.0,2.5,0.0,0.0,561,Global
+Wahoo,واهو,Generic,Protein,100,21.0,0.0,1.0,0.0,0.0,560,Global
+Pumpkin (Flesh),يقطين,Generic,Vegetable,26,1.0,6.5,0.1,0.5,2.8,559,Global
+Acorn Squash (Baked),قرع بلوطي مشوي,Generic,Vegetable,56,1.1,14.6,0.1,2.1,3.6,558,Global
+Spaghetti Squash,قرع السباغيتي,Generic,Vegetable,42,1.0,10.0,0.4,2.2,3.9,557,Global
+Delicata Squash,قرع دليكاتا,Generic,Vegetable,40,1.0,9.0,0.2,1.0,4.0,556,Global
+Spirulina,سبيرولينا,Generic,Supplement,290,57.5,23.9,7.7,3.6,3.1,555,Global
+Chlorella,كلوريلا,Generic,Supplement,411,58.0,23.2,9.1,0.0,0.0,554,Global
+Wheatgrass,عشب القمح,Generic,Supplement,25,1.7,3.0,0.2,1.3,0.0,553,Global
+Bee Pollen,حبوب لقاح النحل,Generic,Supplement,323,24.0,40.0,5.0,5.5,28.0,552,Global
+Collagen Peptides,ببتيدات الكولاجين,Generic,Supplement,360,90.0,0.0,0.0,0.0,0.0,551,Global
+Pea Protein,بروتين البازلاء,Generic,Supplement,385,80.0,5.0,6.0,4.0,1.0,550,Global
+Soy Protein,بروتين الصويا,Generic,Supplement,375,90.0,5.0,3.0,3.0,0.0,549,Global
+Egg White,بياض البيض,Generic,Protein,52,11.0,0.7,0.2,0.0,0.7,548,Global
+Egg Yolk,صفار البيض,Generic,Protein,322,16.0,3.6,27.0,0.0,0.6,547,Global
+Goose Egg,بيض الإوزة,Generic,Protein,185,14.0,1.4,13.3,0.0,1.4,546,Global
+Duck Egg,بيض البط,Generic,Protein,185,13.0,1.5,14.0,0.0,1.5,545,Global
+Quail Egg,بيض السمان,Generic,Protein,158,13.1,0.4,11.1,0.0,0.4,544,Global
+Oat Milk,حليب الشوفان,Generic,Dairy Alt,47,1.3,9.0,1.5,1.0,7.0,543,Global
+Rice Milk,حليب الأرز,Generic,Dairy Alt,47,0.3,9.3,1.0,0.3,5.3,542,Global
+Cashew Milk,حليب الكاجو,Generic,Dairy Alt,25,0.5,1.0,2.0,0.3,0.0,541,Global
+Hazelnut Milk,حليب البندق,Generic,Dairy Alt,30,0.3,1.0,3.0,0.3,0.0,540,Global
+Macadamia Milk,حليب الماكاديميا,Generic,Dairy Alt,50,0.5,1.0,5.0,1.0,0.0,539,Global
+Hemp Milk,حليب بذور القنب,Generic,Dairy Alt,60,3.0,1.0,5.0,0.0,0.0,538,Global
+Pea Milk,حليب البازلاء,Generic,Dairy Alt,70,8.0,0.0,4.5,0.0,0.0,537,Global
+Walnut Milk,حليب الجوز,Generic,Dairy Alt,120,3.0,5.0,11.0,1.0,3.0,536,Global
+Potato Milk,حليب البطاطا,Generic,Dairy Alt,39,0.5,6.0,1.5,0.5,3.0,535,Global
+Mackerel (Canned),ماكريل معلب,Generic,Protein,190,22.0,0.0,11.0,0.0,0.0,534,Global
+Sardines (Canned),سردين معلب,Generic,Protein,191,22.7,0.0,11.5,0.0,0.0,533,Global
+Anchovies (Canned),أنشوفة معلبة,Generic,Protein,210,29.0,0.0,10.0,0.0,0.0,532,Global
+Clam Chowder,شوربة بطلينوس,Generic,Soup,152,5.6,11.5,9.5,0.5,2.5,531,Global
+French Onion Soup,شوربة البصل الفرنسية,Generic,Soup,110,7.0,12.0,3.5,1.5,5.0,530,Global
+Miso Soup,شوربة ميسو,Generic,Soup,40,3.0,3.5,2.0,0.5,1.0,529,Global
+Beef Stew,يخنة اللحم,Generic,Soup,160,15.0,12.0,6.0,2.0,4.0,528,Global
+Chili (Beef),صلصة الفلفل الحار باللحم,Generic,Soup,170,14.0,14.5,6.0,4.0,4.0,527,Global
+Gazpacho,غازباتشو,Generic,Soup,50,1.5,9.0,1.5,1.5,5.0,526,Global
+Pho (Broth),فو,Generic,Soup,35,3.0,3.5,1.0,0.0,1.5,525,Global
+Ramen (Broth),رامن,Generic,Soup,50,4.0,4.0,2.0,0.0,1.0,524,Global
+Pad Thai,باد تاي,Generic,Dish,400,18.0,52.0,13.0,2.0,6.0,523,Global
+Fried Rice,أرز مقلي,Generic,Dish,257,7.8,37.0,9.3,1.2,1.5,522,Global
+Risotto,ريزوتو,Generic,Dish,166,4.2,26.0,4.5,0.7,1.2,521,Global
+Paella,باييلا,Generic,Dish,254,21.0,27.0,7.5,1.0,2.5,520,Global
+Biryani,برياني,Generic,Dish,290,18.0,40.0,5.0,1.5,3.0,519,Global
+Sushi (Salmon Roll),سوشي بالسلمون,Generic,Dish,230,10.0,35.0,5.5,1.5,3.0,518,Global
+Sashimi (Salmon),سشيمي السلمون,Generic,Dish,208,20.0,0.0,13.0,0.0,0.0,517,Global
+Gyoza (Pork),غيوزا باللحم,Generic,Dish,210,8.5,19.5,11.0,1.0,2.0,516,Global
+Spring Roll,سبرينج رول,Generic,Dish,208,3.9,18.5,13.5,1.3,1.5,515,Global
+Falafel,فلافل,Generic,Dish,333,13.3,31.8,17.8,4.9,3.7,514,Global
+Shawarma (Chicken),شاورما دجاج,Generic,Dish,250,22.0,20.0,8.5,1.5,3.0,513,Global
+Kebab (Lamb),كباب ضأن,Generic,Dish,267,20.0,5.0,18.5,0.5,1.5,512,Global
+Moussaka,مسقعة,Generic,Dish,245,12.5,16.5,14.0,2.5,6.5,511,Global
+Lasagna,لازانيا,Generic,Dish,135,7.5,12.5,5.5,1.0,3.0,510,Global
+Mac and Cheese,معكرونة بالجبن,Generic,Dish,164,7.0,16.5,7.5,0.7,2.5,509,Global
+Stir-Fry Vegetables,خضار مقلية,Generic,Dish,80,3.5,10.0,3.0,3.0,4.5,508,Global
+Omelette,أوملت,Generic,Dish,154,11.0,1.0,11.5,0.0,1.0,507,Global
+Scrambled Eggs,بيض مخفوق,Generic,Dish,149,10.0,1.5,11.5,0.0,1.5,506,Global
+Fried Egg,بيضة مقلية,Generic,Dish,196,13.6,1.6,15.0,0.0,1.5,505,Global
+Boiled Egg,بيض مسلوق,Generic,Protein,155,13.0,1.1,11.0,0.0,0.9,504,Global
+Poached Egg,بيض مهرب,Generic,Protein,147,12.5,0.7,10.6,0.0,0.7,503,Global
+French Toast,توست فرنسي,Generic,Dish,229,8.3,26.3,11.3,0.8,8.5,502,Global
+Breakfast Burrito,بوريتو الإفطار,Generic,Dish,307,16.0,29.0,13.0,2.5,3.0,501,Global
+Protein Shake,مشروب البروتين,Generic,Supplement,150,25.0,8.0,3.0,1.0,4.0,500,Global
+Green Smoothie,سموثي أخضر,Generic,Beverage,120,4.0,22.0,2.0,3.5,14.0,499,Global
+Fruit Smoothie,سموثي الفاكهة,Generic,Beverage,90,1.5,20.0,0.5,2.0,15.0,498,Global
+Almond Butter,زبدة اللوز,Generic,Fat,614,21.1,21.2,55.5,12.5,4.4,497,Global
+Cashew Butter,زبدة الكاجو,Generic,Fat,587,18.0,28.0,49.4,3.0,5.5,496,Global
+Sunflower Seed Butter,زبدة بذور عباد الشمس,Generic,Fat,583,20.0,21.0,51.0,9.0,3.4,495,Global
+Walnut Butter,زبدة الجوز,Generic,Fat,654,15.0,14.0,65.0,6.7,2.6,494,Global
+Hazelnut Spread (Nutella),زبدة البندق,Generic,Condiment,546,5.5,57.5,30.9,3.4,57.5,493,Global
+Tzatziki,تتزيكي,Generic,Condiment,76,3.0,4.0,5.5,0.2,2.3,492,Global
+Guacamole,غواكامولي,Generic,Condiment,150,2.0,8.0,13.0,5.5,0.9,491,Global
+Baba Ganoush,بابا غنوج,Generic,Condiment,72,2.4,8.6,3.8,4.2,4.0,490,Global
+Tapenade,تابيناد,Generic,Condiment,295,2.5,6.5,30.0,3.0,0.5,489,Global
+Muhammara,محمرة,Generic,Condiment,210,4.0,16.0,15.0,3.5,7.0,488,Global
+Aioli,أيولي,Generic,Condiment,640,1.0,2.0,70.0,0.0,0.5,487,Global
+Harissa,هريسة,Generic,Condiment,185,3.5,17.0,12.5,5.0,6.5,486,Global
+Gochujang,غوتشوجانغ,Generic,Condiment,186,5.0,38.5,1.5,1.5,20.0,485,Global
+Chimichurri,تشيميتشوري,Generic,Condiment,188,1.0,5.5,19.5,1.5,1.0,484,Global
+Romesco Sauce,صلصة روميسكو,Generic,Condiment,220,4.0,11.0,18.5,3.0,5.0,483,Global
+Hollandaise Sauce,صلصة هولانديز,Generic,Condiment,457,3.7,1.3,49.0,0.0,0.4,482,Global
+Béarnaise Sauce,صلصة بيرنيز,Generic,Condiment,453,3.5,1.5,48.5,0.0,0.5,481,Global
+Gravy,صلصة اللحم,Generic,Condiment,90,2.0,6.0,6.5,0.2,0.5,480,Global
+Fish Sauce,صلصة السمك,Generic,Condiment,35,5.0,1.8,0.0,0.0,1.2,479,Global
+Oyster Sauce,صلصة المحار,Generic,Condiment,89,3.6,18.5,0.3,0.3,9.5,478,Global
+Hoisin Sauce,صلصة هويسن,Generic,Condiment,220,4.8,43.0,3.5,0.9,26.7,477,Global
+Ponzu Sauce,صلصة بونزو,Generic,Condiment,52,2.5,9.0,0.0,0.0,5.5,476,Global
+Sambal Oelek,صلصة سمبل أوليك,Generic,Condiment,25,0.7,5.0,0.3,0.3,1.6,475,Global
+Mango Chutney,صلصة المانجو,Generic,Condiment,213,0.6,55.0,0.2,1.5,48.0,474,Global
+Tamarind Paste,عجينة التمر الهندي,Generic,Condiment,274,3.1,71.6,0.6,5.1,46.5,473,Global
+Pomegranate Molasses,دبس الرمان,Generic,Condiment,322,1.1,80.0,0.3,0.0,72.0,472,Global
+Date Syrup,شراب التمر,Generic,Condiment,309,1.8,76.0,0.4,5.2,66.0,471,Global
+Agave Nectar,رحيق الصبار,Generic,Condiment,310,0.1,76.4,0.0,0.0,76.4,470,Global
+Stevia,ستيفيا,Generic,Supplement,0,0.0,0.0,0.0,0.0,0.0,469,Global
+Erythritol,إريثريتول,Generic,Supplement,20,0.0,5.0,0.0,0.0,0.0,468,Global
+Xylitol,زيليتول,Generic,Supplement,240,0.0,60.0,0.0,0.0,58.0,467,Global
+Monk Fruit Sweetener,محلي فاكهة الراهب,Generic,Supplement,0,0.0,0.0,0.0,0.0,0.0,466,Global
+Lard,شحم الخنزير,Generic,Fat,902,0.0,0.0,100.0,0.0,0.0,465,Global
+Duck Fat,دهن البط,Generic,Fat,882,0.0,0.0,99.8,0.0,0.0,464,Global
+Ghee,سمن,Generic,Fat,900,0.0,0.0,100.0,0.0,0.0,463,Global
+Tallow (Beef),شحم البقر,Generic,Fat,902,0.0,0.0,100.0,0.0,0.0,462,Global
+Shortening,شورتنينغ,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,461,Global
+Margarine,مارغرين,Generic,Fat,717,0.1,0.7,80.4,0.0,0.7,460,Global
+Cream of Tartar,كريمة الطرطرة,Generic,Condiment,184,0.0,48.0,0.0,0.0,0.0,459,Global
+Active Dry Yeast,خميرة جافة,Generic,Supplement,325,40.0,41.2,7.6,26.9,0.0,458,Global
+Gelatin,جيلاتين,Generic,Supplement,335,86.0,0.0,0.1,0.0,0.0,457,Global
+Agar-Agar,آغار-آغار,Generic,Supplement,26,0.5,6.8,0.0,0.5,0.0,456,Global
+Apple Cider Vinegar,خل التفاح,Generic,Condiment,22,0.0,0.9,0.0,0.0,0.9,455,Global
+Malt Vinegar,خل الشعير,Generic,Condiment,15,0.0,0.9,0.0,0.0,0.0,454,Global
+Rice Vinegar,خل الأرز,Generic,Condiment,18,0.0,0.5,0.0,0.0,0.3,453,Global
+Liquid Smoke,دخان سائل,Generic,Condiment,15,0.0,3.5,0.0,0.0,3.5,452,Global
+Dijon Mustard,خردل ديجون,Generic,Condiment,185,9.9,19.0,10.9,7.4,3.8,451,Global
+Prepared Horseradish,خردل الفجل,Generic,Condiment,48,1.2,11.3,0.0,3.3,7.1,450,Global
+Capers,كبر,Generic,Condiment,23,2.4,4.9,0.9,3.2,0.4,449,Global
+Anchovies in Olive Oil,أنشوفة بزيت الزيتون,Generic,Condiment,213,29.0,0.0,10.0,0.0,0.0,448,Global
+Marmite,مارمايت,Generic,Condiment,263,36.0,19.0,0.7,3.8,0.0,447,Global
+Vegemite,فيجيمايت,Generic,Condiment,273,27.3,25.0,0.5,0.0,0.0,446,Global
+MSG,غلوتامات أحادي الصوديوم,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,445,Global
+Liquid Aminos,أمينو سائل,Generic,Condiment,40,5.0,4.0,0.0,0.0,0.0,444,Global
+Coconut Aminos,أمينو جوز الهند,Generic,Condiment,55,0.8,13.0,0.0,0.0,12.0,443,Global
+Pink Himalayan Salt,ملح هيمالايا الوردي,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,442,Global
+Sea Salt,ملح البحر,Generic,Condiment,0,0.0,0.0,0.0,0.0,0.0,441,Global
+Smoked Paprika,بابريكا مدخنة,Generic,Spice/Herb,282,14.1,53.9,12.9,34.9,10.3,440,Global
+Allspice,فلفل مشمش,Generic,Spice/Herb,263,6.1,72.1,8.7,21.6,0.0,439,Global
+Cardamom,هال,Generic,Spice/Herb,311,10.8,68.5,6.7,28.0,0.0,438,Global
+Cloves,قرنفل,Generic,Spice/Herb,274,6.0,65.5,13.0,33.9,2.4,437,Global
+Coriander (Dried),كزبرة مجففة,Generic,Spice/Herb,298,12.4,54.9,17.8,41.9,0.0,436,Global
+Fennel Seeds,بذور الشمر,Generic,Spice/Herb,345,15.8,52.3,14.9,39.8,0.0,435,Global
+Fenugreek,حلبة,Generic,Spice/Herb,323,23.0,58.4,6.4,24.6,0.0,434,Global
+Mustard Seeds,بذور الخردل,Generic,Spice/Herb,508,26.1,36.1,36.2,12.2,6.9,433,Global
+Nigella Seeds,حبة البركة,Generic,Spice/Herb,375,17.8,44.2,22.3,10.5,2.3,432,Global
+Sumac,سماق,Generic,Spice/Herb,313,4.9,63.6,5.7,14.5,1.8,431,Global
+Zaatar,زعتر,Generic,Spice/Herb,271,9.1,43.0,13.1,14.8,2.3,430,Global
+Saffron,زعفران,Generic,Spice/Herb,310,11.4,65.4,5.9,3.9,0.0,429,Global
+Bay Leaves,ورق الغار,Generic,Spice/Herb,313,7.6,74.9,8.4,26.3,0.0,428,Global
+Sage (Dried),مريمية مجففة,Generic,Spice/Herb,315,10.6,60.7,12.7,40.3,1.7,427,Global
+Dill (Dried),شبت مجفف,Generic,Spice/Herb,253,19.9,55.8,4.4,13.6,0.0,426,Global
+Tarragon (Dried),طرخون مجفف,Generic,Spice/Herb,295,22.8,50.2,7.2,7.4,0.0,425,Global
+Marjoram (Dried),مردقوش مجفف,Generic,Spice/Herb,271,12.7,60.6,7.0,40.3,4.1,424,Global
+Star Anise,نجمة اليانسون,Generic,Spice/Herb,337,17.6,50.0,15.9,14.6,0.0,423,Global
+Juniper Berries,توت العرعر,Generic,Spice/Herb,116,3.0,27.9,0.6,3.0,0.0,422,Global
+Vanilla Bean,حبة الفانيلا,Generic,Spice/Herb,288,0.1,12.7,0.1,0.0,12.6,421,Global
+Truffle (Black),كمأة سوداء,Generic,Vegetable,92,6.0,13.4,1.0,16.2,0.0,420,Global
+Truffle (White),كمأة بيضاء,Generic,Vegetable,51,3.0,8.7,1.0,0.0,0.0,419,Global
+Morel Mushroom,فطر الموريل,Generic,Vegetable,31,3.1,5.1,0.6,2.8,0.0,418,Global
+Shiitake Mushroom,فطر الشيتاكي,Generic,Vegetable,34,2.2,6.8,0.5,2.5,2.4,417,Global
+Portobello Mushroom,فطر البورتوبيلو,Generic,Vegetable,22,2.1,4.0,0.4,1.4,2.5,416,Global
+Oyster Mushroom,فطر المحار,Generic,Vegetable,33,3.3,6.1,0.4,2.3,1.1,415,Global
+Enoki Mushroom,فطر إينوكي,Generic,Vegetable,37,2.7,7.0,0.3,2.7,2.1,414,Global
+King Oyster Mushroom,فطر الملك,Generic,Vegetable,35,2.5,6.5,0.5,2.3,1.5,413,Global
+Cremini Mushroom,فطر كريميني,Generic,Vegetable,22,2.0,4.3,0.3,0.6,1.5,412,Global
+Lion's Mane Mushroom,فطر عرف الأسد,Generic,Vegetable,35,2.5,6.0,0.5,2.0,1.5,411,Global
+Chestnut,كستناء,Generic,Nut,245,3.2,53.0,2.2,5.1,10.6,410,Global
+Acorn,بلوط,Generic,Nut,387,6.2,41.0,23.9,0.0,0.0,409,Global
+Coconut Flakes,رقائق جوز الهند,Generic,Nut,660,6.9,23.7,64.5,16.3,6.9,408,Global
+Tiger Nuts,الحبة السودانية,Generic,Nut,424,5.0,52.0,22.0,10.0,15.0,407,Global
+Chestnuts (Roasted),كستناء محمصة,Generic,Nut,245,3.2,53.0,2.2,5.1,10.6,406,Global
+Water Buffalo Milk,حليب جاموس,Generic,Dairy,97,3.7,5.2,6.9,0.0,5.2,405,Global
+Sheep Milk,حليب الغنم,Generic,Dairy,108,5.4,5.4,7.0,0.0,5.4,404,Global
+Camel Milk,حليب الإبل,Generic,Dairy,71,3.3,5.3,3.9,0.0,5.3,403,Global
+Donkey Milk,حليب الحمار,Generic,Dairy,44,1.8,6.0,1.0,0.0,6.0,402,Global
+Goat Milk,حليب الماعز,Generic,Dairy,69,3.6,4.5,4.1,0.0,4.5,401,Global
+Kefir (Water),كفير مائي,Generic,Beverage,25,0.5,5.5,0.1,0.0,5.0,400,Global
+Kombucha,كومبوتشا,Generic,Beverage,25,0.0,6.0,0.0,0.0,4.0,399,Global
+Kvass,كفاس,Generic,Beverage,27,0.6,5.0,0.0,0.0,4.0,398,Global
+Tepache,تيباتشي,Generic,Beverage,30,0.0,7.5,0.0,0.0,6.0,397,Global
+Bone Broth,مرق العظام,Generic,Soup,40,7.5,2.5,1.0,0.0,0.5,396,Global
+Dashi,داشي,Generic,Soup,15,1.5,1.5,0.5,0.0,0.5,395,Global
+Vegetable Stock,مرق الخضار,Generic,Soup,12,0.5,2.5,0.2,0.0,1.5,394,Global
+Chicken Stock,مرق الدجاج,Generic,Soup,15,1.5,1.5,0.5,0.0,0.5,393,Global
+Beef Stock,مرق اللحم,Generic,Soup,22,2.5,2.0,0.8,0.0,0.5,392,Global
+Sea Vegetable (Nori),نوري,Generic,Vegetable,35,5.8,4.9,0.3,0.3,0.5,391,Global
+Kombu,كومبو,Generic,Vegetable,43,1.7,9.6,0.6,1.3,0.5,390,Global
+Wakame,واكامي,Generic,Vegetable,45,3.0,9.1,0.6,0.5,0.5,389,Global
+Dulse,دالس,Generic,Vegetable,95,11.7,20.1,0.3,3.0,0.5,388,Global
+Kelp,عشب البحر,Generic,Vegetable,43,1.7,9.6,0.6,1.3,0.5,387,Global
+Spirulina Powder,مسحوق السبيرولينا,Generic,Supplement,290,57.5,23.9,7.7,3.6,3.1,386,Global
+Maca Powder,مسحوق ماكا,Generic,Supplement,325,13.6,71.4,2.2,7.1,35.0,385,Global
+Ashwagandha,أشواغاندا,Generic,Supplement,245,3.9,49.9,0.3,32.3,0.0,384,Global
+Turmeric Powder,مسحوق الكركم,Generic,Supplement,354,7.8,65.0,9.9,21.2,3.2,383,Global
+Moringa Powder,مسحوق المورينغا,Generic,Supplement,329,25.3,48.0,5.9,16.3,0.0,382,Global
+Baobab Powder,مسحوق البابوباب,Generic,Supplement,228,3.3,71.2,0.2,44.5,22.1,381,Global
+Lucuma Powder,مسحوق لوكوما,Generic,Supplement,360,4.0,88.0,4.0,8.0,72.0,380,Global
+Reishi Mushroom,فطر ريشي,Generic,Supplement,103,7.4,75.8,1.8,0.0,0.0,379,Global
+Chaga Mushroom,فطر تشاغا,Generic,Supplement,81,1.0,63.0,0.0,0.0,0.0,378,Global
+Cordyceps Mushroom,فطر كورديسبس,Generic,Supplement,378,29.1,28.1,14.0,0.0,0.0,377,Global
+Turkey Tail Mushroom,فطر ذيل الديك,Generic,Supplement,90,15.0,45.0,1.5,0.0,0.0,376,Global
+Lion's Mane Powder,مسحوق عرف الأسد,Generic,Supplement,35,2.5,6.0,0.5,2.0,1.5,375,Global
+Colostrum,اللبأ,Generic,Supplement,150,5.0,8.5,7.5,0.0,8.5,374,Global
+Royal Jelly,غذاء ملكات النحل,Generic,Supplement,149,4.4,12.5,7.5,0.0,12.5,373,Global
+Propolis,البروبوليس,Generic,Supplement,319,1.0,29.0,5.0,0.0,25.0,372,Global
+Black Seed Oil,زيت الحبة السوداء,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,371,Global
+MCT Oil,زيت MCT,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,370,Global
+Red Palm Oil,زيت النخيل الأحمر,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,369,Global
+Walnut Oil,زيت الجوز,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,368,Global
+Grapeseed Oil,زيت بذور العنب,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,367,Global
+Flaxseed Oil,زيت بذور الكتان,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,366,Global
+Hemp Seed Oil,زيت بذور القنب,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,365,Global
+Hazelnut Oil,زيت البندق,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,364,Global
+Pumpkin Seed Oil,زيت بذور اليقطين,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,363,Global
+Truffle Oil,زيت الكمأة,Generic,Fat,884,0.0,0.0,100.0,0.0,0.0,362,Global
+Algae Oil,زيت الطحالب,Generic,Fat,900,0.0,0.0,100.0,0.0,0.0,361,Global
+Pork Crackling,قشر الخنزير,Generic,Snack,544,33.0,0.0,44.0,0.0,0.0,360,Global
+Beef Jerky,لحم بقر مجفف,Generic,Snack,327,32.0,12.0,9.0,0.5,11.0,359,Global
+Turkey Jerky,ديك رومي مجفف,Generic,Snack,313,37.0,7.5,12.0,0.5,6.0,358,Global
+Salmon Jerky,سلمون مجفف,Generic,Snack,273,36.0,6.0,11.0,0.5,3.0,357,Global
+Seaweed Snack,وجبة خفيفة من الأعشاب البحرية,Generic,Snack,40,2.0,3.0,2.0,1.0,0.0,356,Global
+Edamame Chips,شيبس الإدامامي,Generic,Snack,424,14.0,41.0,20.0,7.0,2.0,355,Global
+Kale Chips,شيبس الكالي,Generic,Snack,490,16.0,41.0,29.0,5.0,3.0,354,Global
+Chickpea Chips,شيبس الحمص,Generic,Snack,450,17.0,44.0,21.0,8.0,4.0,353,Global
+Pork Rinds,قشرة الخنزير,Generic,Snack,544,33.0,0.0,44.0,0.0,0.0,352,Global
+Rice Crackers,كراكر الأرز,Generic,Snack,380,7.0,82.0,2.5,2.0,6.0,351,Global
+Rye Crispbread,خبز الجاودار المقرمش,Generic,Snack,330,9.2,73.0,2.5,15.0,2.0,350,Global
+Wasa Crispbread,خبز واسا المقرمش,Generic,Snack,335,10.0,73.0,2.0,17.0,2.0,349,Global
+Plantain Chips,شيبس الموز,Generic,Snack,527,2.0,59.0,31.0,3.0,8.0,348,Global
+Sweet Potato Chips,شيبس البطاطا الحلوة,Generic,Snack,471,5.0,64.0,22.0,5.5,16.0,347,Global
+Beet Chips,شيبس الشمندر,Generic,Snack,409,5.0,59.0,18.0,6.0,25.0,346,Global
+Carrot Chips,شيبس الجزر,Generic,Snack,394,4.0,68.0,12.0,8.0,24.0,345,Global
+Zucchini Chips,شيبس الكوسا,Generic,Snack,410,6.0,45.0,23.0,4.0,10.0,344,Global
+Pea Crisps,مقرمشات البازلاء,Generic,Snack,420,11.0,54.0,18.0,6.0,4.0,343,Global
+Lentil Crackers,كراكر العدس,Generic,Snack,395,17.0,64.0,10.0,12.0,3.0,342,Global
+Black Bean Crisps,مقرمشات الفاصوليا السوداء,Generic,Snack,400,15.0,60.0,12.0,10.0,3.0,341,Global
+Oat Crackers,كراكر الشوفان,Generic,Snack,440,8.0,68.0,16.0,5.0,5.0,340,Global
+Almond Crackers,كراكر اللوز,Generic,Snack,525,12.0,42.0,36.0,6.0,3.0,339,Global
+Flaxseed Crackers,كراكر بذور الكتان,Generic,Snack,490,15.0,41.0,30.0,25.0,1.5,338,Global
+Cassava Chips,شيبس الكاسافا,Generic,Snack,510,2.5,68.0,24.5,3.0,2.0,337,Global
+Taro Chips,شيبس القلقاس,Generic,Snack,480,4.0,63.0,23.5,4.0,2.5,336,Global
+Lotus Root Chips,شيبس جذر اللوتس,Generic,Snack,450,5.0,70.0,16.0,10.0,5.0,335,Global
+Puffed Rice,أرز منتفخ,Generic,Snack,380,6.3,86.0,0.8,1.0,0.1,334,Global
+Puffed Quinoa,كينوا منتفخة,Generic,Snack,368,12.0,66.0,5.5,4.5,2.0,333,Global
+Puffed Millet,دخن منتفخ,Generic,Snack,370,10.5,73.5,3.5,4.0,0.5,332,Global
+Puffed Amaranth,أمارانث منتفخ,Generic,Snack,374,14.0,66.0,7.0,6.7,1.7,331,Global
+Puffed Sorghum,ذرة رفيعة منتفخة,Generic,Snack,340,8.0,75.0,3.0,6.0,1.0,330,Global
+Cassava Flour,دقيق الكاسافا,Generic,Carb,350,1.4,83.0,0.3,1.8,1.7,329,Global
+Tapioca Pearls,لؤلؤ التابيوكا,Generic,Carb,358,0.2,88.7,0.0,0.9,3.4,328,Global
+Potato Starch,نشا البطاطا,Generic,Carb,357,0.1,83.1,0.1,3.0,0.2,327,Global
+Arrowroot Starch,نشا الأروروت,Generic,Carb,357,0.3,88.2,0.1,3.4,0.0,326,Global
+Kuzu Starch,نشا كوزو,Generic,Carb,355,0.1,87.3,0.1,0.0,0.0,325,Global
+Taro Root,قلقاس,Generic,Carb,112,1.5,26.5,0.2,4.1,0.4,324,Global
+Yuca (Cassava) Root,كاسافا,Generic,Carb,160,1.4,38.1,0.3,1.8,1.7,323,Global
+Yam,يام,Generic,Carb,118,1.5,27.9,0.2,4.1,0.5,322,Global
+Plantain (Cooked),موز الطبخ مطبوخ,Generic,Carb,116,0.8,31.2,0.1,2.3,14.5,321,Global
+Sago,ساغو,Generic,Carb,332,0.2,84.7,0.2,0.2,0.0,320,Global
+Poi,بوي,Generic,Carb,61,1.7,13.5,0.2,0.9,1.5,319,Global
+Natto,ناتو,Generic,Protein,212,17.7,14.4,11.0,5.4,4.9,318,Global
+Kimchi,كيمتشي,Generic,Vegetable,15,1.1,2.4,0.5,1.6,1.5,317,Global
+Sauerkraut,ملفوف مخلل,Generic,Vegetable,19,0.9,4.3,0.1,2.9,1.8,316,Global
+Miso,ميسو,Generic,Condiment,199,12.0,26.5,6.0,5.4,6.2,315,Global
+Tempeh Bacon,بيكون تيمبيه,Generic,Protein,193,19.0,9.0,11.0,0.0,0.0,314,Global
+Jackfruit (Canned),جاكفروت معلب,Generic,Fruit,95,1.7,23.0,0.6,1.5,19.0,313,Global
+Bamboo Shoots (Canned),براعم الخيزران معلبة,Generic,Vegetable,27,2.6,5.2,0.3,2.2,3.0,312,Global
+Water Chestnuts (Canned),قسطل الماء معلب,Generic,Vegetable,97,1.4,23.9,0.1,3.0,4.8,311,Global
+Artichoke Hearts (Canned),قلوب الخرشوف معلبة,Generic,Vegetable,47,2.9,11.0,0.3,5.4,0.0,310,Global
+Palm Hearts,قلوب النخيل,Generic,Vegetable,28,2.7,4.6,0.4,3.5,2.2,309,Global
+Roasted Red Peppers,فلفل أحمر محمص,Generic,Vegetable,31,1.0,6.0,0.3,1.7,4.2,308,Global
+Sun-Dried Tomatoes in Oil,طماطم مجففة بالزيت,Generic,Vegetable,213,5.1,23.5,14.1,5.4,16.1,307,Global
+Olives (Green),زيتون أخضر,Generic,Vegetable,145,1.0,3.8,15.3,3.3,0.0,306,Global
+Olives (Black),زيتون أسود,Generic,Vegetable,115,0.8,6.3,10.9,1.6,0.0,305,Global
+Caponata,كابوناتا,Generic,Vegetable,90,1.5,10.5,5.0,3.0,6.5,304,Global
+Preserved Lemons,ليمون مملح,Generic,Condiment,29,1.1,9.3,0.3,2.8,2.5,303,Global
+Tahdig (Crispy Rice),طاهديج,Generic,Carb,175,3.5,38.0,2.0,0.5,0.0,302,Global
+Injera,إنجيرا,Generic,Carb,170,6.2,36.0,0.8,2.3,1.5,301,Global
+Ugali,أوغالي,Generic,Carb,112,2.6,25.0,0.4,0.9,0.1,300,Global
+Fufu,فوفو,Generic,Carb,106,1.0,25.5,0.1,1.5,0.5,299,Global
+Chapati,شاباتي,Generic,Carb,328,8.4,55.7,9.0,4.0,1.8,298,Global
+Roti,روتي,Generic,Carb,264,7.8,50.6,4.1,4.9,0.7,297,Global
+Paratha,باراتا,Generic,Carb,327,7.6,47.0,13.0,4.0,1.5,296,Global
+Dosa,دوسا,Generic,Carb,168,4.3,30.5,4.0,1.5,1.0,295,Global
+Idli,إيدلي,Generic,Carb,58,2.0,12.0,0.1,0.5,0.0,294,Global
+Appam,أبام,Generic,Carb,120,3.0,25.0,1.5,1.0,2.5,293,Global
+Tsampa,تسامبا,Generic,Carb,371,12.0,78.0,2.8,8.0,1.5,292,Global
+Bannock,بانوك,Generic,Carb,343,7.0,60.5,8.5,2.5,4.5,291,Global
+Damper,دامبر,Generic,Carb,290,7.5,55.0,4.5,2.0,3.0,290,Global
+Tortang Talong,تورتانغ تالونغ,Generic,Dish,140,9.0,4.5,9.5,1.5,2.5,289,Global
+Adobo (Chicken),أدوبو دجاج,Generic,Dish,210,22.0,4.5,11.0,0.5,2.0,288,Global
+Sinigang,سينيغانغ,Generic,Soup,85,12.0,5.0,2.5,1.5,1.5,287,Global
+Pho (Full Bowl),فو كامل,Generic,Dish,215,16.0,30.0,4.0,1.5,3.0,286,Global
+Laksa,لاكسا,Generic,Dish,335,17.5,35.5,14.5,3.0,4.5,285,Global
+Nasi Goreng,ناسي غورنغ,Generic,Dish,260,8.5,38.0,8.5,1.5,3.0,284,Global
+Rendang (Beef),ريندانغ اللحم,Generic,Dish,340,25.0,11.0,22.5,3.0,6.0,283,Global
+Satay (Chicken),ساتاي دجاج,Generic,Dish,210,20.0,9.5,10.5,1.0,4.5,282,Global
+Tom Yum Soup,شوربة توم يم,Generic,Soup,95,9.5,7.5,3.0,1.5,3.5,281,Global
+Green Curry,كاري أخضر,Generic,Dish,185,11.5,8.0,12.5,2.5,4.0,280,Global
+Massaman Curry,كاري ماسامان,Generic,Dish,245,14.5,15.5,14.5,3.0,6.5,279,Global
+Butter Chicken,دجاج بالزبدة,Generic,Dish,285,22.0,10.5,17.0,2.0,5.5,278,Global
+Dal (Lentil Curry),دال,Generic,Dish,150,9.5,22.0,3.0,7.0,3.5,277,Global
+Chana Masala,ماسالا الحمص,Generic,Dish,185,9.0,27.5,5.5,7.5,5.0,276,Global
+Palak Paneer,بالاك بانير,Generic,Dish,220,12.5,8.5,14.5,3.5,3.0,275,Global
+Raita,رايتا,Generic,Condiment,55,2.5,5.5,2.5,0.5,4.5,274,Global
+Dahi Vada,داهي فاضا,Generic,Dish,185,8.5,24.0,6.0,4.0,8.5,273,Global
+Shakshuka,شكشوكة,Generic,Dish,165,9.5,10.0,9.5,2.5,6.0,272,Global
+Ful Medames,فول مدمس,Generic,Dish,158,8.0,24.0,3.5,7.5,3.5,271,Global
+Koshari,كشري,Generic,Dish,285,9.5,51.0,5.5,5.0,3.5,270,Global
+Mujadera,مجدرة,Generic,Dish,215,9.5,35.5,3.5,7.5,2.5,269,Global
+Mansaf,منسف,Generic,Dish,350,27.5,30.5,13.0,2.5,4.5,268,Global
+Maqluba,مقلوبة,Generic,Dish,310,18.5,38.5,9.0,3.5,4.0,267,Global
+Kabsa,كبسة,Generic,Dish,355,25.5,42.5,9.5,3.0,5.5,266,Global
+Harees,هريس,Generic,Dish,220,14.5,28.0,5.5,2.0,1.5,265,Global
+Borscht,بورشت,Generic,Soup,78,3.5,11.0,2.5,2.5,6.5,264,Global
+Goulash,غولاش,Generic,Dish,220,18.0,14.5,10.0,2.5,5.5,263,Global
+Pierogi,بيروغي,Generic,Dish,275,8.5,38.5,10.0,2.0,2.5,262,Global
+Kielbasa,كيلباسا,Generic,Protein,340,15.0,2.0,30.0,0.0,1.5,261,Global
+Bratwurst,براتفورست,Generic,Protein,330,14.0,1.5,29.5,0.0,1.0,260,Global
+Schnitzel (Pork),شنيتزل لحم خنزير,Generic,Dish,380,29.0,19.0,20.5,1.0,1.5,259,Global
+Sauerbraten,ساورباتن,Generic,Dish,265,26.0,13.0,11.5,1.0,6.0,258,Global
+Rösti,روستي,Generic,Dish,215,4.5,35.5,7.0,3.0,2.5,257,Global
+Fondue (Cheese),فوندو الجبن,Generic,Dish,350,20.5,12.5,24.5,0.5,2.5,256,Global
+Raclette,راكليت,Generic,Dish,330,21.0,0.5,26.5,0.0,0.5,255,Global
+Quiche,كيش,Generic,Dish,285,11.5,20.5,17.5,1.0,3.0,254,Global
+Crêpe,كريب,Generic,Carb,185,5.5,24.5,7.0,0.5,5.5,253,Global
+Croissant (Almond),كرواسون باللوز,Generic,Carb,470,10.5,45.5,28.0,2.5,16.5,252,Global
+Pain au Chocolat,خبز بالشوكولاتة,Generic,Carb,415,8.5,44.0,23.5,2.0,19.5,251,Global
+Éclair,إيكلير,Generic,Carb,300,6.0,32.5,16.5,0.5,19.0,250,Global
+Macaron,ماكارون,Generic,Snack,415,5.0,65.5,16.0,1.5,56.5,249,Global
+Cannoli,كانولي,Generic,Snack,395,8.5,39.0,23.5,1.0,25.0,248,Global
+Tiramisu,تيراميسو,Generic,Snack,283,6.5,23.5,18.5,0.5,18.5,247,Global
+Baklava,بقلاوة,Generic,Snack,490,6.0,59.5,27.5,2.5,35.5,246,Global
+Kunafa,كنافة,Generic,Snack,430,9.5,57.5,19.0,1.5,29.5,245,Global
+Basbousa,بسبوسة,Generic,Snack,375,6.5,60.5,13.0,1.5,38.5,244,Global
+Konafa with Cream,قشطة الكنافة,Generic,Snack,455,10.5,53.5,23.5,1.0,30.5,243,Global
+Umm Ali,أم علي,Generic,Snack,380,9.5,42.5,19.5,1.5,22.0,242,Global
+Muhallabia,مهلبية,Generic,Snack,155,4.5,26.5,3.5,0.5,22.0,241,Global
+Qatayef,قطايف,Generic,Snack,345,8.0,52.5,12.5,2.0,22.5,240,Global
+Luqaimat,لقيمات,Generic,Snack,415,5.0,60.5,18.0,1.5,22.0,239,Global
+Msemmen,مسمن,Generic,Carb,355,8.5,57.5,11.0,2.5,2.5,238,Global
+Mille-Feuille,ألف ورقة,Generic,Snack,380,5.5,41.5,21.5,0.5,25.0,237,Global
+Croquembouche,كروكامبوش,Generic,Snack,345,6.0,42.5,17.5,0.5,26.0,236,Global
+Opera Cake,كيك أوبيرا,Generic,Snack,390,6.5,45.5,21.5,1.0,31.0,235,Global
+Profiterole,بروفيترول,Generic,Snack,260,5.5,28.5,14.5,0.5,17.5,234,Global
+Madeleine,مادلين,Generic,Snack,385,5.5,52.5,18.0,1.5,26.5,233,Global
+Financier,فينانسيير,Generic,Snack,430,9.5,50.5,22.5,1.5,30.5,232,Global
+Canelé,كانيليه,Generic,Snack,360,7.5,59.5,11.0,0.5,35.5,231,Global
+Clafoutis,كلافوتي,Generic,Snack,205,6.5,28.5,7.5,0.5,19.0,230,Global
+Galette,غاليت,Generic,Carb,285,8.0,38.5,11.5,2.5,2.5,229,Global
+Kouign-Amann,كوين-أمان,Generic,Carb,395,5.5,52.0,19.5,1.5,26.5,228,Global
+Religieuse,ريليجيوز,Generic,Snack,295,6.0,33.5,16.0,0.5,21.0,227,Global
+Paris-Brest,باريس-برست,Generic,Snack,390,8.5,37.5,24.0,1.5,22.5,226,Global
+St. Honoré,سانت أونوريه,Generic,Snack,335,5.5,38.5,18.5,0.5,24.0,225,Global
+Mochi,موشي,Generic,Snack,215,3.0,50.0,0.5,0.5,19.0,224,Global
+Daifuku,دايفوكو,Generic,Snack,210,2.5,48.5,0.5,1.0,25.0,223,Global
+Dango,دانغو,Generic,Snack,200,2.0,46.5,0.5,0.5,20.0,222,Global
+Dorayaki,دوراياكي,Generic,Snack,295,6.5,55.0,5.5,1.5,31.0,221,Global
+Taiyaki,تاياكي,Generic,Snack,295,6.5,52.0,7.5,1.5,23.0,220,Global
+Imagawayaki,إيماغاوايكي,Generic,Snack,295,6.5,52.5,7.0,1.5,23.0,219,Global
+Anmitsu,أنميتسو,Generic,Snack,165,2.5,37.5,1.5,1.5,29.0,218,Global
+Kakigori,كاكيغوري,Generic,Snack,80,0.0,20.0,0.0,0.0,19.0,217,Global
+Zenzai,زينزاي,Generic,Snack,175,4.5,38.5,1.0,3.5,27.5,216,Global
+Namagashi,ناماغاشي,Generic,Snack,190,2.5,43.5,0.5,1.5,31.5,215,Global
+Wagashi,واغاشي,Generic,Snack,195,2.5,45.5,0.5,1.0,33.0,214,Global
+Yōkan,يوكان,Generic,Snack,215,3.5,50.5,0.5,3.5,40.0,213,Global
+Monaka,موناكا,Generic,Snack,205,3.5,46.5,1.0,1.5,32.5,212,Global
+Ohagi,أوهاغي,Generic,Snack,205,3.0,45.5,1.0,2.0,29.0,211,Global
+Sakuramochi,ساكورامو تشي,Generic,Snack,200,3.5,44.5,1.0,2.0,27.5,210,Global
+Kashiwa Mochi,كاشيوا موشي,Generic,Snack,195,3.0,44.0,0.5,2.0,27.0,209,Global
+Hanabira Mochi,هانابيرا موشي,Generic,Snack,195,2.5,44.0,0.5,1.5,28.0,208,Global
+Hanabiramochi,هانابيرامو تشي,Generic,Snack,195,2.5,44.0,0.5,1.5,28.0,207,Global
+Kusa Mochi,كوسا موشي,Generic,Snack,200,3.0,45.0,0.5,2.0,27.5,206,Global
+Warabimochi,وارابيموشي,Generic,Snack,170,1.5,42.0,0.5,0.5,25.5,205,Global
+Kuzu Mochi,كوزو موشي,Generic,Snack,160,1.0,40.0,0.5,0.5,22.0,204,Global
+Shiratama Dango,شيراتاما دانغو,Generic,Snack,185,1.5,43.0,0.5,0.5,18.5,203,Global
+Mitarashi Dango,ميتاراشي دانغو,Generic,Snack,205,2.0,46.5,1.0,0.5,20.0,202,Global
+Hanami Dango,هاناما دانغو,Generic,Snack,210,2.5,48.5,0.5,1.0,23.0,201,Global
+Pandan Cake,كيك باندان,Generic,Snack,330,6.0,50.5,12.0,1.0,31.0,200,Global
+Ondeh-Ondeh,أونديه-أونديه,Generic,Snack,205,2.5,40.5,4.0,1.5,21.0,199,Global
+Pulut Hitam,بولوت هيتام,Generic,Dish,295,6.5,60.5,4.5,3.5,34.0,198,Global
+Pisang Goreng,بيسانغ غورنغ,Generic,Snack,265,2.5,40.5,11.0,2.5,17.5,197,Global
+Klepon,كليبون,Generic,Snack,200,2.5,38.5,4.5,1.5,18.5,196,Global
+Cendol,سيندول,Generic,Beverage,185,2.5,37.5,4.0,2.0,27.5,195,Global
+Es Teler,إيس تيلر,Generic,Beverage,175,2.5,35.5,4.5,2.0,28.5,194,Global
+Gulaman,غولامان,Generic,Snack,100,2.0,24.0,0.0,0.5,18.0,193,Global
+Halo-Halo,هالو-هالو,Generic,Snack,280,4.5,53.5,7.0,2.0,36.5,192,Global
+Taho,تاهو,Generic,Snack,140,5.5,22.5,3.0,0.5,17.0,191,Global
+Puto,بوتو,Generic,Snack,210,4.5,42.0,2.5,0.5,18.0,190,Global
+Bibingka,بيبينغكا,Generic,Snack,265,5.5,41.5,9.0,1.5,19.5,189,Global
+Kutsinta,كوتسينتا,Generic,Snack,180,2.5,42.0,0.5,0.5,18.5,188,Global
+Palitaw,باليتاو,Generic,Snack,210,3.0,43.5,3.0,1.0,16.0,187,Global
+Suman,سومان,Generic,Snack,250,3.5,55.0,1.5,0.5,15.0,186,Global
+Kakanin,كاكانين,Generic,Snack,225,3.5,46.5,4.0,1.0,18.5,185,Global
+Nian Gao,نيان غاو,Generic,Snack,280,4.0,62.5,3.0,0.5,34.0,184,Global
+Tang Yuan,تانغ يوان,Generic,Snack,205,3.0,43.0,3.5,1.0,20.5,183,Global
+Fa Gao,فا غاو,Generic,Snack,255,4.5,54.5,3.0,0.5,28.5,182,Global
+Wife Cake,كعكة الزوجة,Generic,Snack,420,6.0,73.5,13.0,1.5,35.5,181,Global
+Egg Tart,تارت البيض,Generic,Snack,265,6.0,32.5,13.0,0.5,16.5,180,Global
+Pineapple Cake,كعكة الأناناس,Generic,Snack,355,4.5,59.5,12.0,1.5,33.0,179,Global
+Sachertorte,ساشيرتورتي,Generic,Snack,390,5.5,55.0,18.0,3.5,39.0,178,Global
+Black Forest Cake,كيك الغابة السوداء,Generic,Snack,385,5.0,49.0,20.0,2.0,36.5,177,Global
+Dobos Torte,دوبوس تورتي,Generic,Snack,410,6.0,56.0,19.5,1.5,42.0,176,Global
+Esterhazy Torte,إسترهازي تورتي,Generic,Snack,445,8.5,55.5,22.5,2.5,36.5,175,Global
+Linzer Torte,لينزر تورتي,Generic,Snack,445,8.0,53.5,24.0,4.0,28.5,174,Global
+Punschkrapfen,بونش كرابفن,Generic,Snack,375,5.0,61.5,13.5,1.5,45.5,173,Global
+Palatschinken,بالاتشينكن,Generic,Carb,215,7.5,27.5,8.5,1.0,8.5,172,Global
+Buchteln,بوختيلن,Generic,Carb,305,7.5,52.5,8.0,2.0,17.5,171,Global
+Germknödel,غيرمكنودل,Generic,Dish,385,9.5,69.5,9.0,3.0,27.5,170,Global
+Kaiserschmarrn,كيزرشمارن,Generic,Dish,390,11.5,58.5,13.5,1.5,30.5,169,Global
+Apfelstrudel,أبفلشترودل,Generic,Snack,260,4.5,39.5,10.0,2.5,21.5,168,Global
+Zwetschkenkuchen,زفيتشكينكوخن,Generic,Snack,310,5.5,53.0,9.5,2.5,29.5,167,Global
+Powidltascherl,بوفيدلتاشيرل,Generic,Dish,295,7.0,52.5,7.5,3.0,20.5,166,Global
+Grillparzernockerl,غريلبارتسيرنوكيرل,Generic,Dish,340,11.0,57.5,9.5,2.5,6.0,165,Global
+Marillenknödel,مارينكنودل,Generic,Dish,295,7.5,52.5,7.0,3.0,20.0,164,Global
+Topfenstrudel,توبفنشترودل,Generic,Snack,280,9.0,36.5,11.5,1.5,17.5,163,Global
+Milchrahmstrudel,ميلخرامشترودل,Generic,Snack,285,8.5,35.5,13.0,1.0,18.5,162,Global
+Nussstrudel,نوسشترودل,Generic,Snack,390,8.5,49.0,20.0,3.0,26.5,161,Global
+Mohnstrudel,مونشترودل,Generic,Snack,380,8.5,51.0,17.5,4.5,23.5,160,Global
+Vanillekipferl,فانيليكيبفيرل,Generic,Snack,430,9.5,53.0,22.5,3.5,18.0,159,Global
+Lebkuchen,ليبكوخن,Generic,Snack,350,5.5,72.5,6.0,3.5,47.5,158,Global
+Zimtsterne,تزيمتشتيرني,Generic,Snack,400,10.5,57.5,16.5,4.5,50.0,157,Global
+Bethmännchen,بيتمانشن,Generic,Snack,420,10.5,53.5,21.0,4.5,36.5,156,Global
+Printen,برينتن,Generic,Snack,340,4.5,72.5,4.5,4.0,43.5,155,Global
+Springerle,شبرينغيرلي,Generic,Snack,380,7.5,79.5,3.5,1.5,54.5,154,Global
+Pfeffernüsse,بفيفيرنوسي,Generic,Snack,385,5.5,77.5,7.5,3.0,49.5,153,Global
+Stollen,شتولن,Generic,Carb,385,8.0,55.0,17.5,3.5,32.5,152,Global
+Panettone,بانيتوني,Generic,Carb,345,8.5,58.5,10.5,2.5,26.5,151,Global
+Pandoro,باندورو,Generic,Carb,355,9.0,58.5,12.0,2.0,23.5,150,Global
+Colomba Pasquale,كولومبا باسكوالي,Generic,Carb,355,9.0,57.5,12.5,2.0,26.0,149,Global
+Focaccia di Recco,فوكاتشيا دي ريكو,Generic,Carb,340,13.5,35.0,16.5,1.5,1.5,148,Global
+Sfincione,سفينتشوني,Generic,Carb,285,9.0,43.5,9.0,2.5,5.0,147,Global
+Panzanella,بانزانيلا,Generic,Salad,160,4.5,23.5,6.5,2.5,6.0,146,Global
+Ribollita,ريبوليتا,Generic,Soup,130,6.5,20.5,3.5,5.5,4.5,145,Global
+Acquacotta,أكواكوتا,Generic,Soup,95,4.5,12.5,3.0,2.5,3.0,144,Global
+Zuppa Toscana,زوبا توسكانا,Generic,Soup,165,8.5,12.5,10.0,1.5,3.5,143,Global
+Cacciucco,كاتشوكو,Generic,Soup,175,19.5,8.5,7.5,1.5,4.0,142,Global
+Bouillabaisse,بويلابيس,Generic,Soup,180,18.5,10.5,7.5,1.5,4.5,141,Global
+Vichyssoise,فيشيسواز,Generic,Soup,145,3.5,17.5,7.0,1.5,4.5,140,Global
+Soupe à l'Oignon,شوربة البصل,Generic,Soup,110,7.0,12.0,3.5,1.5,5.0,139,Global
+Pot-au-Feu,بوتو-فو,Generic,Soup,175,19.5,12.5,5.5,2.5,5.0,138,Global
+Blanquette de Veau,بلانكيت دو فو,Generic,Dish,285,24.5,11.5,15.5,1.0,4.5,137,Global
+Coq au Vin,كوك أو فان,Generic,Dish,310,29.0,9.5,17.5,1.5,4.5,136,Global
+Boeuf Bourguignon,بوف بورغينيون,Generic,Dish,325,27.5,14.5,17.5,2.0,6.0,135,Global
+Cassoulet,كاسولي,Generic,Dish,325,21.5,27.5,13.5,7.5,4.0,134,Global
+Confit de Canard,كونفي دو كاناد,Generic,Dish,440,35.5,0.0,33.5,0.0,0.0,133,Global
+Ratatouille,راتاتوي,Generic,Dish,85,2.5,12.5,3.5,3.5,7.0,132,Global
+Niçoise Salad,سلطة نيكواز,Generic,Salad,180,13.5,10.5,9.5,3.5,4.0,131,Global
+Croque Monsieur,كروك مسيو,Generic,Dish,395,21.0,30.0,22.0,1.5,4.5,130,Global
+Croque Madame,كروك مادام,Generic,Dish,435,25.5,29.5,24.5,1.5,4.5,129,Global
+Galette Complète,غاليت كامل,Generic,Dish,350,21.0,30.0,16.0,3.5,3.0,128,Global
+Socca,سوكا,Generic,Carb,265,10.5,30.5,11.0,6.0,4.5,127,Global
+Pissaladière,بيسالاديير,Generic,Carb,285,8.5,37.0,12.0,2.5,9.5,126,Global
+Tarte Flambée,تارت فلامبيه,Generic,Dish,310,11.5,38.5,13.0,1.5,5.5,125,Global
+Choucroute Garnie,شوكروت غارني,Generic,Dish,345,22.5,16.5,20.5,5.5,6.0,124,Global
+Baeckeoffe,بيكيوف,Generic,Dish,295,22.0,22.0,12.5,3.0,5.0,123,Global
+Flammkuchen,فلامكوخن,Generic,Dish,295,11.5,38.0,11.5,1.5,5.5,122,Global
+Guédille,غيديل,Generic,Dish,295,17.5,28.5,12.5,2.5,5.5,121,Global
+Poutine,بوتين,Generic,Dish,530,15.5,53.5,27.5,3.5,4.5,120,Global
+Tourtière,تورتيير,Generic,Dish,355,18.5,28.5,18.0,2.5,3.5,119,Global
+Cipaille,سيباي,Generic,Dish,340,21.5,29.5,14.0,3.0,4.0,118,Global
+Beaver Tail,ذيل القندس,Generic,Snack,310,6.5,57.5,8.0,2.0,18.5,117,Global
+Nanaimo Bar,بار نانايمو,Generic,Snack,450,5.5,52.5,25.5,2.0,40.0,116,Global
+Butter Tart,تارت الزبدة,Generic,Snack,380,3.5,57.5,16.5,0.5,40.5,115,Global
+Lemon Tart,تارت الليمون,Generic,Snack,295,4.5,38.5,14.0,0.5,26.0,114,Global
+Key Lime Pie,فطيرة الليم,Generic,Snack,330,5.5,44.5,15.0,0.5,33.0,113,Global
+Pecan Pie,فطيرة البيكان,Generic,Snack,510,6.0,68.5,26.0,2.5,45.5,112,Global
+Pumpkin Pie,فطيرة اليقطين,Generic,Snack,315,5.5,42.5,14.5,2.5,26.5,111,Global
+Apple Pie,فطيرة التفاح,Generic,Snack,300,2.5,43.0,13.5,2.0,21.5,110,Global
+Cherry Pie,فطيرة الكرز,Generic,Snack,295,3.0,43.0,13.5,1.5,24.5,109,Global
+Blueberry Pie,فطيرة التوت الأزرق,Generic,Snack,295,3.0,43.5,12.5,2.5,22.5,108,Global
+Strawberry Shortcake,كيك الفراولة,Generic,Snack,315,4.5,46.5,13.0,2.0,28.5,107,Global
+Red Velvet Cake,كيك المخمل الأحمر,Generic,Snack,380,4.5,54.5,17.5,1.0,40.0,106,Global
+Carrot Cake,كيك الجزر,Generic,Snack,395,4.5,52.5,20.0,2.0,37.5,105,Global
+Lemon Drizzle Cake,كيك الليمون,Generic,Snack,380,4.0,61.5,14.5,0.5,45.5,104,Global
+Scone,سكون,Generic,Carb,380,7.5,54.5,16.0,2.0,16.0,103,Global
+Crumpet,كرامبيت,Generic,Carb,195,7.0,38.5,1.5,2.0,3.5,102,Global
+Shortbread,شورتبريد,Generic,Snack,500,6.5,62.0,27.5,1.5,22.5,101,Global
+Flapjack (UK),فلاب جاك,Generic,Snack,470,6.0,60.5,23.0,4.0,33.5,100,Global
+Bakewell Tart,تارت بيكويل,Generic,Snack,385,6.5,52.5,18.0,2.5,32.5,99,Global
+Eccles Cake,كيك إيكلز,Generic,Snack,445,5.5,64.5,20.5,3.0,38.5,98,Global
+Mince Pie,فطيرة اللحم المفروم,Generic,Snack,370,4.5,56.0,15.5,3.0,32.5,97,Global
+Treacle Tart,تارت دبس السكر,Generic,Snack,395,4.0,72.5,11.5,1.5,53.5,96,Global
+Sussex Pond Pudding,بودينغ سوسيكس,Generic,Snack,465,5.0,59.5,24.5,1.5,39.5,95,Global
+Spotted Dick,سبوتيد ديك,Generic,Snack,350,6.5,55.5,12.0,3.0,24.5,94,Global
+Bread and Butter Pudding,بودينغ الخبز والزبدة,Generic,Snack,285,8.5,39.5,10.5,1.0,19.0,93,Global
+Sticky Toffee Pudding,بودينغ التوفي اللزج,Generic,Snack,395,4.5,66.5,14.5,2.0,52.5,92,Global
+Roly-Poly Pudding,بودينغ رولي-بولي,Generic,Snack,355,6.0,59.5,12.0,2.5,32.5,91,Global
+Christmas Pudding,بودينغ الكريسماس,Generic,Snack,330,4.5,58.5,9.5,4.0,44.5,90,Global
+Figgy Pudding,بودينغ التين,Generic,Snack,340,4.5,62.5,9.5,4.5,46.5,89,Global
+Trifle,ترايفل,Generic,Snack,235,5.5,34.5,9.5,1.0,28.5,88,Global
+Eton Mess,إيتون ميس,Generic,Snack,225,3.0,35.0,9.5,0.5,33.5,87,Global
+Pavlova,بافلوفا,Generic,Snack,285,4.0,63.5,4.5,0.0,62.5,86,Global
+Lamington,لامينغتون,Generic,Snack,380,5.5,61.5,13.0,3.0,46.0,85,Global
+Tim Tam,تيم تام,Generic,Snack,485,6.5,61.5,25.0,2.5,41.5,84,Global
+Anzac Biscuit,بسكويت أنزاك,Generic,Snack,455,6.5,64.5,21.5,4.0,35.5,83,Global
+Hedgehog Slice,شريحة القنفذ,Generic,Snack,470,7.0,59.0,24.0,3.5,39.5,82,Global
+Caramel Slice,شريحة الكراميل,Generic,Snack,455,5.0,63.0,22.5,2.0,48.5,81,Global
+Chocolate Crackle,طقطقة الشوكولاتة,Generic,Snack,480,4.5,62.5,25.5,2.5,42.5,80,Global
+Jelly Slice,شريحة الجيلي,Generic,Snack,200,4.5,37.5,4.0,0.5,34.5,79,Global
+Pumpkin Scone,سكون اليقطين,Generic,Carb,320,6.5,53.5,10.0,3.0,18.5,78,Global
+Passionfruit Slice,شريحة فاكهة الآلام,Generic,Snack,340,4.5,53.0,13.5,1.5,37.5,77,Global
+Neenish Tart,تارت نينيش,Generic,Snack,350,4.0,47.5,17.5,1.0,32.5,76,Global
+Vanilla Slice,شريحة الفانيلا,Generic,Snack,335,5.5,47.5,14.5,0.5,28.5,75,Global
+Custard Square,مربع الكاسترد,Generic,Snack,335,5.5,47.5,14.5,0.5,28.5,74,Global
+Afghans (Biscuit),بسكويت أفغاني,Generic,Snack,390,4.5,53.5,19.0,3.0,31.5,73,Global
+Chocolate Fish,سمكة الشوكولاتة,Generic,Snack,320,2.5,56.0,10.5,0.5,48.5,72,Global
+Lolly Cake,كيك الحلوى,Generic,Snack,420,5.5,68.5,15.5,1.5,49.5,71,Global
+Hokey Pokey Icecream,آيس كريم هوكي بوكي,Generic,Dairy,230,3.5,28.0,12.0,0.0,24.5,70,Global
+Milo Cake,كيك ميلو,Generic,Snack,360,6.5,55.5,13.5,2.0,37.5,69,Global
+Pani Popo,باني بوبو,Generic,Carb,340,6.5,56.5,11.5,1.5,24.5,68,Global
+Oka (Samoan Dish),أوكا,Generic,Dish,160,18.5,4.5,7.5,1.5,3.5,67,Global
+Palusami,بالوسامي,Generic,Dish,290,6.5,12.5,24.5,3.5,4.5,66,Global
+Umu Feast,وليمة أومو,Generic,Dish,320,22.5,25.5,14.5,3.5,5.5,65,Global
+Fijian Kokoda,كوكودا فيجي,Generic,Dish,155,19.0,4.5,7.0,1.0,3.5,64,Global
+Lovo Feast,وليمة لوفو,Generic,Dish,315,22.0,25.5,14.0,3.5,5.5,63,Global
+Taro Pudding,بودينغ القلقاس,Generic,Snack,235,3.5,51.5,2.5,3.5,16.5,62,Global
+Haupia,هاوبيا,Generic,Snack,190,1.5,27.5,9.5,1.0,16.5,61,Global
+Poi (Hawaiian),بوي هاواي,Generic,Dish,61,1.7,13.5,0.2,0.9,1.5,60,Global
+Lomi Salmon,لومي السلمون,Generic,Dish,95,10.5,5.5,3.5,1.5,3.5,59,Global
+Kalua Pig,خنزير كالوا,Generic,Protein,260,28.5,0.0,16.5,0.0,0.0,58,Global
+Chicken Long Rice,أرز طويل الدجاج,Generic,Dish,145,11.5,15.5,3.5,1.0,2.0,57,Global
+Shave Ice,ثلج مبشور,Generic,Snack,115,0.0,29.0,0.0,0.0,27.5,56,Global
+Malasada,مالاسادا,Generic,Snack,345,7.0,51.5,13.5,1.5,20.0,55,Global
+Loco Moco,لوكو موكو,Generic,Dish,545,30.5,52.5,23.5,2.5,7.5,54,Global
+Spam Musubi,سبام موسوبي,Generic,Dish,200,7.5,30.5,6.5,0.5,4.5,53,Global
+Plate Lunch,غداء الصحن,Generic,Dish,625,28.5,73.5,23.5,3.5,7.0,52,Global
+Poke Bowl,وعاء بوكي,Generic,Dish,300,22.0,32.0,8.5,3.5,5.5,51,Global
+Chirashizushi,شيراشي زوشي,Generic,Dish,325,17.5,47.5,6.5,2.5,5.5,50,Global
+Oshizushi,أوشي زوشي,Generic,Dish,210,8.5,38.5,3.5,1.5,4.5,49,Global
+Temaki,تيماكي,Generic,Dish,250,12.5,38.0,5.5,2.0,4.5,48,Global
+Gunkan Maki,غونكان ماكي,Generic,Dish,195,8.5,32.5,4.5,1.5,4.5,47,Global
+Futomaki,فوتوماكي,Generic,Dish,195,5.5,38.5,2.5,1.5,4.0,46,Global
+Hosomaki,هوسوماكي,Generic,Dish,180,5.5,35.5,2.0,1.5,3.5,45,Global
+Uramaki,أورماكي,Generic,Dish,210,8.0,35.0,4.5,2.0,4.5,44,Global
+Inari Sushi,سوشي إيناري,Generic,Dish,210,5.5,40.5,3.5,2.0,9.5,43,Global
+Oshi Sushi (Pressed),سوشي مضغوط,Generic,Dish,210,8.5,38.5,3.5,1.5,4.5,42,Global
+Bara Chirashi,بارا شيراشي,Generic,Dish,320,17.0,47.0,6.0,2.5,5.0,41,Global
+Kakinoha Sushi,سوشي كاكينوها,Generic,Dish,200,8.5,36.0,3.5,2.0,4.5,40,Global
+Sabazushi,سابازوشي,Generic,Dish,220,13.5,26.5,6.0,1.5,4.5,39,Global
+Masuzushi,ماسوزوشي,Generic,Dish,215,14.0,25.0,6.0,1.5,4.0,38,Global
+Karasumi,كاراسومي,Generic,Protein,215,25.5,0.0,13.0,0.0,0.0,37,Global
+Shirako,شيراكو,Generic,Protein,95,12.5,2.5,4.5,0.0,0.0,36,Global
+Ikura,إيكورا,Generic,Protein,250,25.0,1.0,17.0,0.0,0.0,35,Global
+Uni (Sea Urchin Roe),بيض قنفذ البحر,Generic,Protein,119,13.0,3.6,6.0,0.0,0.0,34,Global
+Fugu (Pufferfish),سمكة الفغو,Generic,Protein,71,15.5,0.0,0.5,0.0,0.0,33,Global
+Manta Ray (Cooked),شعاع المانتا مطبوخ,Generic,Protein,95,18.5,0.0,2.5,0.0,0.0,32,Global
+Whale Meat,لحم الحوت,Generic,Protein,160,22.5,0.0,8.0,0.0,0.0,31,Global
+Crocodile Meat,لحم التمساح,Generic,Protein,130,26.5,0.0,2.5,0.0,0.0,30,Global
+Kangaroo Meat,لحم الكنغر,Generic,Protein,120,22.5,0.0,2.5,0.0,0.0,29,Global
+Ostrich Meat,لحم النعامة,Generic,Protein,114,22.5,0.0,2.0,0.0,0.0,28,Global
+Emu Meat,لحم الإيمو,Generic,Protein,122,22.0,0.0,3.0,0.0,0.0,27,Global
+Alligator Meat,لحم التمساح الأمريكي,Generic,Protein,143,29.0,0.0,2.5,0.0,0.0,26,Global
+Bison Heart,قلب البيسون,Generic,Protein,137,21.5,0.0,5.0,0.0,0.0,25,Global
+Beef Heart,قلب البقر,Generic,Protein,112,17.5,0.1,4.0,0.0,0.0,24,Global
+Beef Kidney,كلى البقر,Generic,Protein,99,17.0,0.3,3.0,0.0,0.0,23,Global
+Beef Tongue,لسان البقر,Generic,Protein,272,18.5,0.0,22.0,0.0,0.0,22,Global
+Beef Tripe,كرش البقر,Generic,Protein,85,12.5,0.0,3.5,0.0,0.0,21,Global
+Beef Sweetbreads,غدة اللحم البقري,Generic,Protein,305,16.5,0.0,26.5,0.0,0.0,20,Global
+Beef Bone Marrow,نخاع عظم البقر,Generic,Fat,786,6.7,0.0,84.4,0.0,0.0,19,Global
+Chicken Feet,أقدام الدجاج,Generic,Protein,215,18.5,0.2,14.5,0.0,0.0,18,Global
+Duck Tongue,لسان البط,Generic,Protein,175,16.5,0.0,12.0,0.0,0.0,17,Global
+Pork Ear,أذن الخنزير,Generic,Protein,185,14.5,0.0,14.0,0.0,0.0,16,Global
+Pork Snout,خرطوم الخنزير,Generic,Protein,160,14.5,0.0,11.0,0.0,0.0,15,Global
+Pork Blood Sausage,نقانق الدم,Generic,Protein,379,14.5,15.5,30.5,0.0,2.5,14,Global
+Haggis,هاغيس,Generic,Dish,310,15.5,20.5,19.5,2.5,3.0,13,Global
+Black Pudding,بودينغ الدم,Generic,Protein,379,14.5,15.5,30.5,0.0,2.5,12,Global
+Headcheese,جبنة الرأس,Generic,Protein,255,16.5,0.0,21.0,0.0,0.0,11,Global
+Tripe (Cooked),كرش مطبوخ,Generic,Protein,85,12.5,0.0,3.5,0.0,0.0,10,Global
+Chicken Gizzard,قانصة الدجاج,Generic,Protein,154,26.2,0.0,3.7,0.0,0.0,9,Global
+Duck Gizzard,قانصة البط,Generic,Protein,163,26.0,0.0,5.5,0.0,0.0,8,Global
+Beef Spleen,طحال البقر,Generic,Protein,103,17.5,0.0,3.0,0.0,0.0,7,Global
+Beef Lung,رئة البقر,Generic,Protein,85,14.5,0.0,2.5,0.0,0.0,6,Global
+Beef Brain,دماغ البقر,Generic,Protein,151,10.9,1.1,12.3,0.0,0.0,5,Global
+Balut (Duck Egg),بالوت,Generic,Protein,188,13.7,0.0,14.2,0.0,0.0,4,Global
+Century Egg,بيضة القرن,Generic,Protein,136,10.5,2.5,9.5,0.0,1.0,3,Global
+Salted Duck Egg,بيضة البط المملحة,Generic,Protein,192,13.5,2.5,14.0,0.0,1.5,2,Global
+Stink Bug (Edible),حشرة النتن المؤكولة,Generic,Protein,370,36.0,31.5,17.5,0.0,0.0,1,Global
+ Bob's Red Mill Oats,شوفان بوبز رد ميل,Bob's Red Mill,Carb,150,5.0,27.0,3.0,4.0,1.0,40,Branded Product
+Campbell's Chicken Noodle Soup,شوربة دجاج كامبيلز,Campbell's,Soup,72,4.0,9.0,2.0,0.5,1.5,244,Branded Product
+Campbell's Chunky Beef Soup,شوربة لحم كامبيلز,Campbell's,Soup,140,10.0,17.0,3.5,4.0,4.0,298,Branded Product
+Campbell's Cream of Mushroom,شوربة مشروم كامبيلز,Campbell's,Soup,110,2.0,9.0,7.0,0.5,2.0,244,Branded Product
+Campbell's Tomato Soup,شوربة طماطم كامبيلز,Campbell's,Soup,90,2.0,20.0,0.5,1.5,12.0,244,Branded Product
+Chobani Greek Yogurt (Plain),زبادي يوناني شوباني,Chobani,Dairy,90,15.0,7.0,0.0,0.0,4.0,170,Branded Product
+Clif Bar (Chocolate Chip),بار كليف شوكولاتة,Clif Bar,Snack,250,9.0,44.0,6.0,5.0,21.0,68,Branded Product
+Coca-Cola Classic (330ml),كوكا كولا كلاسيك 330مل,Coca-Cola,Beverage,139,0.0,39.0,0.0,0.0,39.0,330,Branded Product
+Coca-Cola Zero Sugar (330ml),كوكا كولا زيرو 330مل,Coca-Cola,Beverage,1,0.0,0.0,0.0,0.0,0.0,330,Branded Product
+Diet Coke (330ml),دايت كوك 330مل,Coca-Cola,Beverage,1,0.0,0.1,0.0,0.0,0.0,330,Branded Product
+Fanta Orange (330ml),فانتا برتقال 330مل,Coca-Cola,Beverage,143,0.0,38.5,0.0,0.0,38.5,330,Branded Product
+Sprite (330ml),سبرايت 330مل,Coca-Cola,Beverage,136,0.0,36.0,0.0,0.0,36.0,330,Branded Product
+Activia Yogurt (Strawberry),أكتيفيا فراولة,Danone,Dairy,82,3.8,13.5,1.5,0.0,11.5,125,Branded Product
+Danone Actimel,أكتيميل دانون,Danone,Dairy,75,2.5,13.0,1.5,0.0,11.5,100,Branded Product
+Evian Water (500ml),مياه إيفيان 500مل,Danone,Beverage,0,0.0,0.0,0.0,0.0,0.0,500,Branded Product
+Oikos Greek Yogurt (Plain),يوناني أويكوس,Danone,Dairy,100,17.0,7.0,0.0,0.0,6.0,150,Branded Product
+Oikos Triple Zero Yogurt,زبادي أويكوس ثلاثي صفر,Danone,Dairy,120,15.0,13.0,0.0,0.0,6.0,150,Branded Product
+Silk Almond Milk (Unsweetened),حليب لوز سيلك,Danone,Dairy Alt,16,1.0,1.0,1.5,1.0,0.0,240,Branded Product
+Volvic Water (500ml),مياه فولفيك 500مل,Danone,Beverage,0,0.0,0.0,0.0,0.0,0.0,500,Branded Product
+Fage Total 0% Greek Yogurt,زبادي يوناني فاج,Fage,Dairy,59,10.0,3.6,0.0,0.0,3.2,200,Branded Product
+Fairlife Milk (Whole),حليب فيرلايف كامل,Fairlife,Dairy,150,13.0,12.0,8.0,0.0,6.0,240,Branded Product
+Ferrero Rocher (3pc),فيريرو روشيه 3 حبات,Ferrero,Snack,594,8.5,51.5,38.5,3.5,37.5,37.5,Branded Product
+Kinder Bueno,كيندر بوينو,Ferrero,Snack,545,10.5,53.5,33.0,2.0,43.5,43,Branded Product
+Kinder Chocolate Bar,شوكولاتة كيندر,Ferrero,Snack,546,10.5,55.5,32.5,1.0,52.5,21,Branded Product
+Kinder Joy,كيندر جوي,Ferrero,Snack,510,7.0,58.0,28.5,1.5,50.0,20,Branded Product
+Nutella (per 100g),نوتيلا,Ferrero,Condiment,530,6.3,57.5,30.9,2.0,56.3,100,Branded Product
+Raffaello,رافاييلو,Ferrero,Snack,603,8.0,47.5,42.5,3.5,37.0,30,Branded Product
+Tic Tac (Orange),تيك تاك برتقال,Ferrero,Snack,383,0.0,95.3,0.5,0.0,94.0,100,Branded Product
+Betty Crocker Brownie Mix,خليط براوني بيتي كروكر,General Mills,Carb,338,3.5,70.0,7.0,1.5,42.5,100,Branded Product
+Cheerios Original,شيريوز أوريجينال,General Mills,Cereal,375,13.0,74.0,7.0,10.0,5.0,100,Branded Product
+Cinnamon Toast Crunch,سينامون توست كرانش,General Mills,Cereal,407,5.5,83.0,8.5,3.5,31.5,100,Branded Product
+Cocoa Puffs,كوكو بافز,General Mills,Cereal,398,6.5,84.0,5.5,3.0,37.0,100,Branded Product
+Honey Nut Cheerios,شيريوز عسل ومكسرات,General Mills,Cereal,390,8.5,85.0,4.5,3.0,32.0,100,Branded Product
+Lucky Charms,لاكي تشارمز,General Mills,Cereal,382,7.5,83.5,4.0,2.5,33.0,100,Branded Product
+Nature Valley Oats & Honey Bar,بار نيتشر فالي,General Mills,Snack,378,7.5,65.0,11.5,4.0,20.0,100,Branded Product
+Pillsbury Pancake Mix,خليط بانكيك بيلزبري,General Mills,Carb,170,4.0,35.0,2.0,0.5,10.0,100,Branded Product
+Yoplait Original Strawberry,يوبليه فراولة,General Mills,Dairy,100,5.0,18.0,1.5,0.0,16.0,170,Branded Product
+GoMacro Bar (Peanut Butter),بار غو ماكرو زبدة فول سوداني,GoMacro,Snack,290,12.0,37.0,11.0,3.0,13.0,89,Branded Product
+Good Culture Cottage Cheese,كوتاج جود كلتشر,Good Culture,Dairy,120,14.0,4.0,5.0,0.0,3.0,227,Branded Product
+Heinz BBQ Sauce,صلصة شواء هاينز,Heinz,Condiment,172,1.5,40.0,0.5,1.0,35.0,100,Branded Product
+Heinz Baked Beans,فول مطبوخ هاينز,Heinz,Protein,84,4.8,14.9,0.2,3.7,5.3,100,Branded Product
+Heinz Cream of Tomato Soup,شوربة طماطم هاينز,Heinz,Soup,75,1.5,12.5,2.5,1.0,8.0,100,Branded Product
+Heinz Mayonnaise,مايونيز هاينز,Heinz,Condiment,680,1.0,2.0,75.0,0.0,1.5,100,Branded Product
+Heinz Salad Cream,كريمة السلطة هاينز,Heinz,Condiment,330,1.5,19.5,27.5,0.5,12.5,100,Branded Product
+Heinz Tomato Ketchup,كاتشب هاينز,Heinz,Condiment,112,1.3,26.2,0.0,0.3,22.0,100,Branded Product
+Heinz Yellow Mustard,خردل هاينز,Heinz,Condiment,73,4.0,5.5,4.0,3.0,0.0,100,Branded Product
+Kind Bar (Dark Chocolate),بار كايند شوكولاتة داكن,KIND,Snack,200,6.0,16.0,15.0,3.0,6.0,40,Branded Product
+All-Bran,أول براون,Kellogg's,Cereal,210,8.1,80.0,3.3,28.9,18.3,100,Branded Product
+Cheez-It Crackers,كراكر تشيز إت,Kellogg's,Snack,540,11.0,59.0,28.0,2.0,0.0,100,Branded Product
+Corn Flakes,كورن فليكس,Kellogg's,Cereal,357,7.5,84.0,0.4,1.2,8.0,100,Branded Product
+Froot Loops,فروت لوبس,Kellogg's,Cereal,390,5.0,87.0,3.0,3.0,42.0,100,Branded Product
+Frosted Flakes,فروستد فليكس,Kellogg's,Cereal,380,4.4,90.0,0.5,1.0,37.0,100,Branded Product
+Granola (Honey Oats),غرانولا عسل الشوفان,Kellogg's,Cereal,471,9.0,68.0,17.0,5.0,18.0,100,Branded Product
+Nutri-Grain Bar,نيوتري غرين بار,Kellogg's,Snack,260,3.0,42.0,7.0,3.0,17.0,100,Branded Product
+Pop-Tarts (Strawberry),بوب تارت فراولة,Kellogg's,Snack,420,4.5,75.0,11.0,1.0,36.0,100,Branded Product
+Pringles BBQ,برينغلز بربق,Kellogg's,Snack,527,5.0,56.0,31.0,2.0,5.0,100,Branded Product
+Pringles Original,برينغلز أوريجينال,Kellogg's,Snack,536,5.0,54.0,34.0,2.0,1.5,100,Branded Product
+Pringles Sour Cream,برينغلز كريمة حامضة,Kellogg's,Snack,533,5.0,55.0,33.0,2.0,3.5,100,Branded Product
+Rice Krispies,رايس كريسبيز,Kellogg's,Cereal,390,7.0,88.0,0.8,1.0,8.0,100,Branded Product
+Special K Original,سبيشال كيه,Kellogg's,Cereal,370,21.0,77.0,1.5,4.5,10.0,100,Branded Product
+Cool Whip Topping,كريمة كول ويب,Kraft Heinz,Dairy,187,0.0,20.0,11.5,0.0,14.0,100,Branded Product
+Jell-O Gelatin (per serving),جيلو جيلاتين,Kraft Heinz,Snack,80,2.0,19.0,0.0,0.0,19.0,21,Branded Product
+Kraft Mac & Cheese Box,ماك آند تشيز كرافت,Kraft Heinz,Carb,350,12.0,51.0,10.0,2.0,7.0,100,Branded Product
+Oscar Mayer Bacon,بيكون أوسكار ماير,Kraft Heinz,Protein,541,37.0,1.4,42.0,0.0,0.0,100,Branded Product
+Philadelphia Cream Cheese,كريم تشيز فيلادلفيا,Kraft Heinz,Dairy,342,6.0,4.1,34.0,0.0,3.2,100,Branded Product
+Velveeta Cheese,جبنة فيلفيتا,Kraft Heinz,Dairy,290,15.0,10.0,22.0,0.0,8.0,100,Branded Product
+Lenny & Larry's Cookie,كوكيز ليني ولاري,Lenny & Larry's,Snack,390,15.0,55.0,12.0,3.0,22.0,113,Branded Product
+Bounty Bar,باونتي,Mars,Snack,471,3.5,59.5,24.5,3.5,51.5,57,Branded Product
+M&M's Milk Chocolate,إم أند إم شوكولاتة,Mars,Snack,503,5.5,67.0,23.5,2.5,57.5,100,Branded Product
+M&M's Peanut,إم أند إم فول سوداني,Mars,Snack,515,11.5,60.5,25.5,3.5,48.5,100,Branded Product
+Milky Way Bar,ميلكي واي,Mars,Snack,449,4.5,69.5,17.5,0.5,56.0,52,Branded Product
+Skittles Original,سكيتلز أوريجينال,Mars,Snack,404,0.0,91.0,4.5,0.0,76.0,100,Branded Product
+Snickers Bar,سنيكرز,Mars,Snack,488,9.5,56.5,25.5,2.5,47.5,52.7,Branded Product
+Snickers Ice Cream Bar,آيس كريم سنيكرز,Mars,Dairy,233,4.0,28.5,12.5,0.5,21.5,86,Branded Product
+Starburst Fruit Chews,ستاربيرست,Mars,Snack,388,0.0,81.5,8.5,0.0,55.5,100,Branded Product
+Twix Bar,تويكس,Mars,Snack,493,5.0,63.0,25.5,1.5,43.0,50.7,Branded Product
+Wrigley's Extra Spearmint Gum,علكة وريغلي,Mars,Snack,267,0.0,66.5,0.5,0.0,50.5,100,Branded Product
+BelVita Breakfast Biscuits,بيلفيتا,Mondelez,Snack,418,8.5,70.5,13.0,5.0,18.5,100,Branded Product
+Cadbury Dairy Milk,كادبوري دايري ميلك,Mondelez,Snack,530,8.0,57.5,30.0,1.5,55.5,100,Branded Product
+Cadbury Roses,كادبوري روزز,Mondelez,Snack,490,5.5,62.0,25.0,1.5,55.5,100,Branded Product
+Chips Ahoy!,شيبس أهوي,Mondelez,Snack,480,5.5,68.0,22.0,2.0,33.5,100,Branded Product
+Halls Mentho-Lyptus,هولز,Mondelez,Snack,330,0.0,87.0,0.0,0.0,77.0,100,Branded Product
+Milka Oreo,ميلكا أوريو,Mondelez,Snack,520,8.5,59.5,27.5,2.0,50.0,100,Branded Product
+Oreo Double Stuf,أوريو دابل ستاف,Mondelez,Snack,490,4.5,71.5,22.5,2.0,47.5,100,Branded Product
+Oreo Original,أوريو أوريجينال,Mondelez,Snack,471,5.0,71.0,21.0,2.5,43.5,100,Branded Product
+Ritz Crackers,كراكر ريتز,Mondelez,Snack,516,7.5,64.5,25.0,2.5,6.5,100,Branded Product
+Toblerone,توبليرون,Mondelez,Snack,503,6.5,59.0,28.0,2.5,52.5,100,Branded Product
+Triscuit Crackers,كراكر تريسكويت,Mondelez,Snack,429,9.0,71.4,12.4,9.0,0.0,100,Branded Product
+Coffee-Mate Original,كوفي ميت أوريجينال,Nestlé,Beverage,530,0.0,55.0,33.0,0.0,32.0,100,Branded Product
+Dreyer's Ice Cream,آيس كريم درايرز,Nestlé,Dairy,210,3.5,24.0,11.0,0.0,18.0,100,Branded Product
+Fitness Bar,فتنس بار,Nestlé,Snack,395,10.0,72.0,8.5,5.0,30.0,100,Branded Product
+Häagen-Dazs Vanilla,هاغن داز فانيلا,Nestlé,Dairy,275,5.0,23.0,18.0,0.0,21.0,100,Branded Product
+KitKat (4-finger),كيت كات 4 أصابع,Nestlé,Snack,511,7.7,61.2,26.4,2.5,49.5,45,Branded Product
+KitKat Chunky,كيت كات تشانكي,Nestlé,Snack,503,6.5,60.5,26.5,2.5,50.0,48,Branded Product
+Maggi 2-Minute Noodles,ماجي نودلز,Nestlé,Carb,437,10.5,60.5,17.5,3.0,1.5,100,Branded Product
+Maggi Bouillon Cube,مكعبات ماجي,Nestlé,Condiment,330,12.0,33.0,18.5,0.0,6.0,100,Branded Product
+Milo Powder,ميلو باودر,Nestlé,Beverage,366,17.5,71.0,4.0,4.5,50.0,100,Branded Product
+Nescafé Classic,نسكافيه كلاسيك,Nestlé,Beverage,377,15.5,52.0,2.0,0.0,9.0,100,Branded Product
+Nescafé Gold,نسكافيه غولد,Nestlé,Beverage,382,15.0,55.5,2.5,0.0,12.5,100,Branded Product
+Nesquik Chocolate Powder,نسكيك شوكولاتة,Nestlé,Beverage,385,4.0,87.0,2.5,3.5,82.5,100,Branded Product
+Nestlé Pure Life Water,مياه نستله,Nestlé,Beverage,0,0.0,0.0,0.0,0.0,0.0,500,Branded Product
+Smarties,سمارتيز,Nestlé,Snack,455,4.0,72.0,17.0,1.0,63.5,45,Branded Product
+7UP (330ml),سفن أب 330مل,PepsiCo,Beverage,138,0.0,38.0,0.0,0.0,38.0,330,Branded Product
+Cheetos Crunchy,شيتوز مقرمش,PepsiCo,Snack,536,8.0,51.0,35.0,1.5,0.0,100,Branded Product
+Cheetos Puffs,شيتوز بافز,PepsiCo,Snack,527,7.5,56.5,32.0,1.0,2.0,100,Branded Product
+Doritos Cool Ranch,دوريتوز كول رانش,PepsiCo,Snack,500,7.0,62.0,25.0,4.0,2.0,100,Branded Product
+Doritos Nacho Cheese,دوريتوز ناتشو,PepsiCo,Snack,500,7.0,62.0,25.0,4.0,1.0,100,Branded Product
+Fritos Original,فريتوس أوريجينال,PepsiCo,Snack,554,7.0,53.0,36.0,4.0,0.5,100,Branded Product
+"Gatorade (Orange, 500ml)",غاتورايد برتقال 500مل,PepsiCo,Beverage,125,0.0,34.0,0.0,0.0,21.0,500,Branded Product
+Lay's BBQ Chips,شيبس ليز بربق,PepsiCo,Snack,527,7.0,55.0,33.0,4.0,5.0,100,Branded Product
+Lay's Classic Chips,شيبس ليز كلاسيك,PepsiCo,Snack,536,7.0,53.0,35.0,4.4,0.4,100,Branded Product
+Lipton Ice Tea (500ml),شاي مثلج ليبتون 500مل,PepsiCo,Beverage,90,0.0,23.5,0.0,0.0,22.0,500,Branded Product
+Mountain Dew (330ml),ماونتن ديو 330مل,PepsiCo,Beverage,170,0.0,46.0,0.0,0.0,46.0,330,Branded Product
+Pepsi (330ml),بيبسي 330مل,PepsiCo,Beverage,150,0.0,41.0,0.0,0.0,41.0,330,Branded Product
+Pepsi Max (330ml),بيبسي ماكس 330مل,PepsiCo,Beverage,1,0.0,0.0,0.0,0.0,0.0,330,Branded Product
+Quaker Granola Bar,بار غرانولا كويكر,PepsiCo,Snack,378,7.5,65.0,11.5,4.0,20.0,100,Branded Product
+Quaker Oats (Instant),شوفان كويكر سريع التحضير,PepsiCo,Carb,375,13.0,68.0,7.0,9.0,1.0,100,Branded Product
+Ruffles Cheddar & Sour Cream,رافلز تشيدر وكريمة,PepsiCo,Snack,527,7.5,54.0,32.5,4.5,3.0,100,Branded Product
+SunChips Original,سن شيبس أوريجينال,PepsiCo,Snack,420,7.0,61.0,16.0,7.0,3.0,100,Branded Product
+Tropicana Orange Juice (250ml),تروبيكانا عصير برتقال 250مل,PepsiCo,Beverage,113,1.5,26.5,0.5,0.5,23.5,250,Branded Product
+Premier Protein Shake,بريمير بروتين شيك,Premier Nutrition,Supplement,160,30.0,5.0,3.0,1.0,1.0,325,Branded Product
+Quest Bar (Chocolate Brownie),بار كويست شوكولاتة,Quest,Snack,190,21.0,23.0,8.0,14.0,1.0,60,Branded Product
+RXBar (Chocolate Sea Salt),بار آر إكس شوكولاتة,RXBar,Snack,210,12.0,23.0,9.0,4.0,13.0,52,Branded Product
+Siggi's Skyr Yogurt,سكير سيجيز,Siggi's,Dairy,100,17.0,8.0,0.0,0.0,5.0,150,Branded Product
+Tillamook Cheddar Cheese,جبنة تيلامووك شيدر,Tillamook,Dairy,115,7.0,0.0,9.5,0.0,0.0,28,Branded Product
+Ben & Jerry's Chocolate Fudge Brownie,آيس كريم بن وجيري براوني,Unilever,Dairy,280,4.5,35.0,14.0,1.0,26.0,107,Branded Product
+Cornetto Classic,كورنيتو كلاسيك,Unilever,Dairy,200,3.0,28.5,9.0,0.5,20.5,75,Branded Product
+Hellmann's Real Mayonnaise,مايونيز هيلمانز,Unilever,Condiment,680,1.0,2.0,75.0,0.0,1.5,100,Branded Product
+I Can't Believe It's Not Butter,مارغرين,Unilever,Fat,625,0.0,0.0,70.0,0.0,0.0,100,Branded Product
+Knorr Chicken Stock Cube,مكعب دجاج كنور,Unilever,Condiment,285,12.5,30.5,13.5,0.5,5.5,100,Branded Product
+Knorr Cream of Mushroom Soup,شوربة مشروم كنور,Unilever,Soup,88,2.5,11.5,4.0,0.5,2.5,100,Branded Product
+Lipton Yellow Label Tea,شاي ليبتون الأصفر,Unilever,Beverage,2,0.0,0.5,0.0,0.0,0.0,200,Branded Product
+Magnum Classic Ice Cream,ماغنوم كلاسيك آيس كريم,Unilever,Dairy,265,3.5,24.0,17.5,1.5,20.5,86,Branded Product
+Chicken Fries 9pc,فرايز دجاج 9 قطع,Burger King,Fast Food,280,19.0,20.0,14.0,1.0,0.0,96,Restaurant Item
+Chicken Royale,تشيكن رويال,Burger King,Fast Food,480,25.0,47.0,21.0,2.0,6.0,212,Restaurant Item
+Croissan'wich Egg & Cheese,كروسانتش,Burger King,Fast Food,350,14.0,27.0,21.0,1.0,5.0,123,Restaurant Item
+Double Whopper,دبل واپر,Burger King,Fast Food,900,48.0,49.0,56.0,2.0,11.0,374,Restaurant Item
+French Fries (Medium),بطاطا مقلية وسط,Burger King,Fast Food,380,4.0,50.0,19.0,4.0,0.0,117,Restaurant Item
+Impossible Whopper,إمبوسيبل واپر,Burger King,Fast Food,630,25.0,58.0,34.0,4.0,12.0,308,Restaurant Item
+Mozzarella Sticks,أصابع موزاريلا,Burger King,Fast Food,370,16.0,35.0,19.0,2.0,3.0,130,Restaurant Item
+OREO Shake (Medium),شيك أوريو وسط,Burger King,Beverage,780,18.0,110.0,31.0,1.0,83.0,473,Restaurant Item
+Onion Rings (Medium),حلقات بصل وسط,Burger King,Fast Food,320,4.0,40.0,16.0,3.0,3.0,91,Restaurant Item
+Tendercrisp Chicken,تندر كريسب,Burger King,Fast Food,700,33.0,54.0,38.0,3.0,8.0,286,Restaurant Item
+Whopper,واپر,Burger King,Fast Food,660,28.0,49.0,40.0,2.0,11.0,291,Restaurant Item
+Whopper with Cheese,واپر بالجبن,Burger King,Fast Food,740,32.0,50.0,46.0,2.0,12.0,315,Restaurant Item
+Grilled Chicken Sandwich,ساندويش دجاج مشوي,Chick-fil-A,Fast Food,320,30.0,36.0,6.0,2.0,8.0,198,Restaurant Item
+Lemonade (Large),ليمونادا كبير,Chick-fil-A,Beverage,260,1.0,65.0,0.0,0.0,63.0,591,Restaurant Item
+Mac & Cheese,معكرونة بالجبن,Chick-fil-A,Fast Food,440,17.0,48.0,19.0,2.0,5.0,248,Restaurant Item
+Milkshake Vanilla (Large),شيك فانيلا كبير,Chick-fil-A,Beverage,800,18.0,109.0,33.0,0.0,94.0,591,Restaurant Item
+Nuggets 8pc (Breaded),ناغتس دجاج 8 قطع,Chick-fil-A,Fast Food,250,29.0,11.0,11.0,0.0,2.0,112,Restaurant Item
+Original Chicken Sandwich,ساندويش دجاج أوريجينال,Chick-fil-A,Fast Food,440,28.0,40.0,19.0,1.0,5.0,182,Restaurant Item
+Spicy Deluxe Sandwich,ساندويش سبايسي ديلوكس,Chick-fil-A,Fast Food,560,38.0,43.0,27.0,2.0,8.0,232,Restaurant Item
+Waffle Fries (Medium),وافل فرايز وسط,Chick-fil-A,Fast Food,380,5.0,48.0,19.0,4.0,0.0,128,Restaurant Item
+Chicken Burrito Bowl,بول بوريتو دجاج,Chipotle,Fast Food,665,43.0,85.0,17.0,12.0,5.0,509,Restaurant Item
+Chicken Salad Bowl,سلطة دجاج بول,Chipotle,Fast Food,415,42.0,27.0,17.0,9.0,4.0,425,Restaurant Item
+Chicken Tacos (3 Hard Shell),تاكو دجاج 3 قطع,Chipotle,Fast Food,510,29.0,55.0,18.0,9.0,5.0,315,Restaurant Item
+Chips & Guacamole,شيبس وغواكامولي,Chipotle,Fast Food,770,11.0,88.0,45.0,12.0,4.0,340,Restaurant Item
+Sofritas Burrito (Tofu),بوريتو توفو,Chipotle,Fast Food,750,28.0,98.0,25.0,13.0,8.0,539,Restaurant Item
+Steak Burrito,بوريتو ستيك,Chipotle,Fast Food,870,47.0,91.0,33.0,9.0,8.0,567,Restaurant Item
+Buffalo Chicken (1 slice),بيتزا دجاج بفالو شريحة,Domino's,Fast Food,260,13.0,33.0,8.0,2.0,4.0,106,Restaurant Item
+Chicken Bacon Ranch (1 slice),بيتزا دجاج بيكون رانش شريحة,Domino's,Fast Food,310,15.0,33.0,13.0,2.0,4.0,116,Restaurant Item
+Chicken Wings (6pc),أجنحة دجاج 6 قطع,Domino's,Fast Food,200,19.0,4.0,13.0,0.0,1.0,102,Restaurant Item
+Cinna Stix (8pc),ستيكس قرفة,Domino's,Fast Food,560,11.0,76.0,24.0,2.0,24.0,210,Restaurant Item
+ExtravaganZZa (1 slice),بيتزا إكسترافاغانزا شريحة,Domino's,Fast Food,360,17.0,37.0,17.0,3.0,4.0,135,Restaurant Item
+Garlic Bread Twists (2pc),عصا خبز بالثوم,Domino's,Fast Food,190,5.0,28.0,7.0,1.0,2.0,73,Restaurant Item
+Lava Cake (2pc),كيك لافا,Domino's,Fast Food,360,4.0,58.0,14.0,3.0,28.0,140,Restaurant Item
+MeatZZa (1 slice),بيتزا ميتزا شريحة,Domino's,Fast Food,370,17.0,36.0,18.0,2.0,3.0,131,Restaurant Item
+Parmesan Bread Bites (16pc),لقيمات بارميزان,Domino's,Fast Food,380,13.0,58.0,11.0,2.0,4.0,170,Restaurant Item
+"Pepperoni Pizza (1 slice, Large)",بيتزا بيبروني دومينوز شريحة,Domino's,Fast Food,310,13.0,36.0,13.0,2.0,3.0,116,Restaurant Item
+Stuffed Cheesy Bread,خبز جبن محشو,Domino's,Fast Food,450,19.0,55.0,18.0,2.0,4.0,200,Restaurant Item
+Bacon Egg & Cheese Croissant,كرواسون بيض وجبن وبيكون,Dunkin',Fast Food,590,23.0,53.0,32.0,2.0,8.0,206,Restaurant Item
+Blueberry Muffin,مافن توت أزرق,Dunkin',Fast Food,440,7.0,72.0,14.0,2.0,37.0,142,Restaurant Item
+Chocolate Glazed Donut,دونات شوكولاتة محلى,Dunkin',Fast Food,290,4.0,36.0,15.0,1.0,17.0,76,Restaurant Item
+Frozen Caramel Coffee,قهوة كراميل مجمدة,Dunkin',Beverage,450,5.0,90.0,9.0,0.0,78.0,454,Restaurant Item
+Glazed Donut,دونات محلى,Dunkin',Fast Food,260,4.0,31.0,14.0,1.0,12.0,70,Restaurant Item
+Iced Coffee (Medium),قهوة مثلجة وسط,Dunkin',Beverage,15,0.5,1.0,0.0,0.0,0.5,473,Restaurant Item
+Matcha Latte,لاتيه ماتشا,Dunkin',Beverage,260,9.0,41.0,7.0,0.0,37.0,473,Restaurant Item
+Bacon Cheeseburger,تشيز برجر بيكون فايف غايز,Five Guys,Fast Food,920,50.0,40.0,60.0,3.0,11.0,370,Restaurant Item
+Cajun Fries,بطاطا مقلية كاجون فايف غايز,Five Guys,Fast Food,620,11.0,85.0,26.0,6.0,0.0,411,Restaurant Item
+Five Guys Cheeseburger,تشيز برجر فايف غايز,Five Guys,Fast Food,840,43.0,40.0,55.0,3.0,11.0,330,Restaurant Item
+Five Guys Hamburger,همبرجر فايف غايز,Five Guys,Fast Food,700,36.0,40.0,43.0,3.0,10.0,295,Restaurant Item
+Little Hamburger,همبرجر صغير فايف غايز,Five Guys,Fast Food,530,26.0,39.0,26.0,2.0,9.0,219,Restaurant Item
+Milkshake Vanilla,شيك فانيلا فايف غايز,Five Guys,Beverage,1340,28.0,189.0,53.0,0.0,164.0,591,Restaurant Item
+Regular Fries,بطاطا مقلية عادية فايف غايز,Five Guys,Fast Food,620,11.0,85.0,26.0,6.0,0.0,411,Restaurant Item
+Biscuit,بسكويت,KFC,Fast Food,180,4.0,23.0,9.0,1.0,3.0,57,Restaurant Item
+Chicken Strips 3pc,شرائح دجاج 3 قطع,KFC,Fast Food,330,21.0,21.0,16.0,1.0,1.0,135,Restaurant Item
+Cole Slaw Bucket,باكيت كول سلو,KFC,Fast Food,170,1.0,20.0,9.0,2.0,17.0,130,Restaurant Item
+Coleslaw,كول سلو,KFC,Fast Food,170,1.0,20.0,9.0,2.0,17.0,130,Restaurant Item
+Corn on the Cob,ذرة,KFC,Fast Food,70,2.0,13.0,1.5,2.0,5.0,85,Restaurant Item
+Crispy Chicken Sandwich,ساندويش دجاج مقرمش,KFC,Fast Food,470,28.0,43.0,19.0,2.0,6.0,199,Restaurant Item
+KFC Bowl,بول كي إف سي,KFC,Fast Food,720,26.0,79.0,34.0,6.0,7.0,385,Restaurant Item
+Large Fries,بطاطا مقلية كبير,KFC,Fast Food,430,5.0,56.0,21.0,5.0,1.0,159,Restaurant Item
+Mac & Cheese,معكرونة بالجبن,KFC,Fast Food,140,5.0,19.0,5.0,1.0,2.0,113,Restaurant Item
+Mashed Potatoes & Gravy,بطاطا مهروسة بالصلصة,KFC,Fast Food,120,3.0,19.0,4.0,2.0,0.0,136,Restaurant Item
+Original Recipe Chicken Breast,صدر دجاج أوريجينال,KFC,Fast Food,390,39.0,11.0,21.0,0.0,0.0,161,Restaurant Item
+Original Recipe Chicken Thigh,فخذ دجاج أوريجينال,KFC,Fast Food,280,22.0,8.0,18.0,0.0,0.0,110,Restaurant Item
+Original Recipe Drumstick,ساق دجاج أوريجينال,KFC,Fast Food,130,14.0,4.0,7.0,0.0,0.0,57,Restaurant Item
+Popcorn Chicken (Large),بوبكورن دجاج كبير,KFC,Fast Food,450,26.0,28.0,25.0,2.0,0.0,170,Restaurant Item
+Zinger Burger,زنجر برجر,KFC,Fast Food,540,26.0,48.0,26.0,3.0,8.0,220,Restaurant Item
+Apple Pie,فطيرة تفاح,McDonald's,Fast Food,240,3.0,33.0,11.0,4.0,13.0,77,Restaurant Item
+Big Mac,بيغ ماك,McDonald's,Fast Food,550,25.0,45.0,30.0,3.0,9.0,212,Restaurant Item
+Cheeseburger,تشيز برجر,McDonald's,Fast Food,300,15.0,33.0,13.0,2.0,7.0,114,Restaurant Item
+Chicken McNuggets 10pc,ناغتس دجاج 10 قطع,McDonald's,Fast Food,420,25.0,25.0,25.0,1.0,0.0,160,Restaurant Item
+Chicken McNuggets 6pc,ناغتس دجاج 6 قطع,McDonald's,Fast Food,250,15.0,15.0,15.0,1.0,0.0,96,Restaurant Item
+Crispy Chicken Sandwich,ساندويش دجاج مقرمش,McDonald's,Fast Food,470,27.0,46.0,20.0,2.0,7.0,204,Restaurant Item
+Egg McMuffin,إيغ ماك مافن,McDonald's,Fast Food,310,17.0,30.0,13.0,2.0,3.0,135,Restaurant Item
+Filet-O-Fish,فيليه أوه فيش,McDonald's,Fast Food,390,17.0,39.0,19.0,2.0,5.0,141,Restaurant Item
+French Fries (Large),بطاطا فرايز كبير,McDonald's,Fast Food,480,6.0,66.0,22.0,6.0,1.0,177,Restaurant Item
+French Fries (Medium),بطاطا فرايز وسط,McDonald's,Fast Food,320,4.0,44.0,15.0,3.0,0.0,117,Restaurant Item
+Hamburger,همبرجر,McDonald's,Fast Food,250,12.0,31.0,9.0,1.0,6.0,100,Restaurant Item
+Hotcakes,هوت كيكس,McDonald's,Fast Food,600,12.0,102.0,16.0,3.0,45.0,262,Restaurant Item
+McChicken,ماك تشيكن,McDonald's,Fast Food,400,14.0,41.0,21.0,3.0,5.0,150,Restaurant Item
+McDouble,ماك دابل,McDonald's,Fast Food,400,22.0,35.0,20.0,2.0,7.0,155,Restaurant Item
+McFlurry Oreo,ماك فلوري أوريو,McDonald's,Fast Food,510,13.0,81.0,15.0,1.0,64.0,283,Restaurant Item
+McVeggie,ماك فيجي,McDonald's,Fast Food,360,11.0,46.0,15.0,5.0,6.0,158,Restaurant Item
+Quarter Pounder with Cheese,كوارتر باوندر بالجبن,McDonald's,Fast Food,520,30.0,42.0,26.0,3.0,10.0,199,Restaurant Item
+Sausage McMuffin,سوسيج ماك مافن,McDonald's,Fast Food,400,19.0,30.0,23.0,2.0,3.0,149,Restaurant Item
+Strawberry Sundae,صاندي فراولة,McDonald's,Fast Food,340,6.0,57.0,9.0,0.0,46.0,178,Restaurant Item
+Vanilla Shake (Medium),شيك فانيلا وسط,McDonald's,Beverage,520,13.0,82.0,13.0,0.0,72.0,473,Restaurant Item
+Broccoli Cheddar Soup (Bread Bowl),شوربة بروكلي وجبن في خبز,Panera Bread,Fast Food,1000,38.0,130.0,37.0,7.0,13.0,566,Restaurant Item
+Cinnamon Roll,رول القرفة,Panera Bread,Fast Food,720,11.0,112.0,24.0,3.0,47.0,233,Restaurant Item
+Frontega Chicken Panini,بانيني دجاج فرونتيغا,Panera Bread,Fast Food,860,53.0,73.0,37.0,5.0,8.0,371,Restaurant Item
+Fuji Apple Chicken Salad,سلطة دجاج وتفاح,Panera Bread,Fast Food,560,32.0,44.0,28.0,7.0,31.0,387,Restaurant Item
+Turkey & Avocado BLT Sandwich,ساندويش ديك رومي وأفوكادو,Panera Bread,Fast Food,670,40.0,59.0,28.0,5.0,8.0,318,Restaurant Item
+BBQ Chicken Pizza (1 slice),بيتزا دجاج بربق شريحة,Pizza Hut,Fast Food,250,14.0,32.0,7.0,2.0,6.0,105,Restaurant Item
+Breadsticks,عصا الخبز,Pizza Hut,Fast Food,170,5.0,27.0,5.0,1.0,1.0,57,Restaurant Item
+"Cheese Pizza (1 slice, Large)",بيتزا جبن شريحة,Pizza Hut,Fast Food,240,10.0,31.0,8.0,2.0,3.0,100,Restaurant Item
+Chicken Wings (6pc),أجنحة الدجاج 6 قطع,Pizza Hut,Fast Food,260,22.0,6.0,17.0,0.0,3.0,99,Restaurant Item
+Cinnabon Classic Roll,رول قرفة سينابون,Pizza Hut,Fast Food,880,15.0,127.0,37.0,3.0,66.0,221,Restaurant Item
+Garlic Bread,خبز بالثوم,Pizza Hut,Fast Food,210,5.0,29.0,8.0,1.0,2.0,72,Restaurant Item
+Margherita Pizza (1 slice),بيتزا مرغريتا شريحة,Pizza Hut,Fast Food,220,10.0,28.0,8.0,2.0,4.0,96,Restaurant Item
+Pasta Primavera,باستا بريمافيرا,Pizza Hut,Fast Food,580,22.0,79.0,18.0,6.0,11.0,340,Restaurant Item
+"Pepperoni Pizza (1 slice, Large)",بيتزا بيبروني شريحة,Pizza Hut,Fast Food,300,13.0,34.0,13.0,2.0,4.0,113,Restaurant Item
+Stuffed Crust Pepperoni (1 slice),بيتزا بيبروني بحافة محشوة,Pizza Hut,Fast Food,380,18.0,38.0,18.0,2.0,5.0,140,Restaurant Item
+Supreme Pizza (1 slice),بيتزا سوبريم شريحة,Pizza Hut,Fast Food,290,14.0,32.0,12.0,2.0,4.0,113,Restaurant Item
+Americano (Grande),أمريكانو غراند,Starbucks,Beverage,15,1.0,3.0,0.0,0.0,0.0,473,Restaurant Item
+Avocado Spread Toast,توست أفوكادو,Starbucks,Fast Food,380,14.0,50.0,13.0,7.0,4.0,170,Restaurant Item
+Bacon & Eggs Sous Vide,بيض وبيكون,Starbucks,Fast Food,170,13.0,1.0,12.0,0.0,0.0,110,Restaurant Item
+Blueberry Muffin,مافن توت أزرق,Starbucks,Fast Food,380,5.0,59.0,14.0,2.0,33.0,130,Restaurant Item
+"Caffe Latte (Grande, Whole Milk)",كافيه لاتيه غراند,Starbucks,Beverage,250,13.0,25.0,9.0,0.0,23.0,473,Restaurant Item
+Cappuccino (Grande),كابوتشينو غراند,Starbucks,Beverage,140,8.0,14.0,5.0,0.0,13.0,355,Restaurant Item
+Caramel Macchiato (Grande),كراميل ماكياتو غراند,Starbucks,Beverage,290,10.0,42.0,8.0,0.0,37.0,473,Restaurant Item
+Chicken & Bacon Panini,بانيني دجاج وبيكون,Starbucks,Fast Food,500,33.0,45.0,18.0,2.0,5.0,220,Restaurant Item
+Chocolate Croissant,كرواسون شوكولاتة,Starbucks,Fast Food,370,7.0,43.0,19.0,2.0,18.0,100,Restaurant Item
+Frappuccino Mocha (Grande),فرابوتشينو موكا غراند,Starbucks,Beverage,420,5.0,62.0,16.0,1.0,56.0,473,Restaurant Item
+Iced Coffee (Grande),قهوة مثلجة غراند,Starbucks,Beverage,80,1.0,14.0,0.0,0.0,13.0,473,Restaurant Item
+Matcha Tea Latte (Grande),لاتيه شاي ماتشا غراند,Starbucks,Beverage,240,12.0,35.0,7.0,0.0,32.0,473,Restaurant Item
+Pink Drink (Grande),بينك درينك غراند,Starbucks,Beverage,140,2.0,27.0,2.5,0.0,24.0,473,Restaurant Item
+Pumpkin Spice Latte (Grande),لاتيه بهارات اليقطين غراند,Starbucks,Beverage,380,14.0,52.0,13.0,0.0,50.0,473,Restaurant Item
+Vanilla Latte (Grande),فانيلا لاتيه غراند,Starbucks,Beverage,280,12.0,35.0,9.0,0.0,34.0,473,Restaurant Item
+BMT Sub (6 inch),ساب بي إم تي 6 بوصة,Subway,Fast Food,410,23.0,45.0,17.0,4.0,7.0,240,Restaurant Item
+Chicken Teriyaki (6 inch),ساب دجاج تيرياكي 6 بوصة,Subway,Fast Food,370,26.0,53.0,5.0,4.0,16.0,256,Restaurant Item
+Chocolate Chip Cookie,كوكيز شوكولاتة,Subway,Fast Food,220,2.0,30.0,10.0,1.0,17.0,45,Restaurant Item
+Meatball Marinara (6 inch),ساب كرات اللحم 6 بوصة,Subway,Fast Food,480,23.0,60.0,19.0,6.0,12.0,301,Restaurant Item
+Rotisserie Chicken (6 inch),ساب دجاج مشوي 6 بوصة,Subway,Fast Food,350,29.0,44.0,7.0,4.0,7.0,261,Restaurant Item
+Steak & Cheese (6 inch),ساب ستيك وجبن 6 بوصة,Subway,Fast Food,380,26.0,46.0,11.0,4.0,7.0,242,Restaurant Item
+Tuna Sub (6 inch),ساب تونة 6 بوصة,Subway,Fast Food,480,20.0,44.0,26.0,3.0,6.0,242,Restaurant Item
+Turkey Breast Sub (6 inch),ساب صدر ديك رومي 6 بوصة,Subway,Fast Food,280,18.0,45.0,4.5,4.0,7.0,228,Restaurant Item
+Veggie Delite (6 inch),ساب خضار 6 بوصة,Subway,Fast Food,200,9.0,39.0,2.5,4.0,7.0,167,Restaurant Item
+Burrito Supreme (Beef),بوريتو سوبريم لحم,Taco Bell,Fast Food,400,17.0,51.0,16.0,8.0,6.0,248,Restaurant Item
+Chalupa Supreme,تشالوبا سوبريم,Taco Bell,Fast Food,350,14.0,32.0,19.0,4.0,3.0,153,Restaurant Item
+Cheesy Gordita Crunch,غورديتا كرانش,Taco Bell,Fast Food,490,20.0,48.0,25.0,5.0,5.0,198,Restaurant Item
+Crunchwrap Supreme,كرانش راب سوبريم,Taco Bell,Fast Food,530,20.0,65.0,22.0,7.0,6.0,254,Restaurant Item
+Crunchy Taco,تاكو مقرمش,Taco Bell,Fast Food,170,8.0,13.0,9.0,3.0,1.0,89,Restaurant Item
+Doritos Locos Tacos,دوريتوز لوكوس تاكوز,Taco Bell,Fast Food,170,8.0,13.0,9.0,3.0,1.0,89,Restaurant Item
+Mexican Pizza,بيتزا مكسيكية,Taco Bell,Fast Food,540,20.0,46.0,31.0,7.0,5.0,216,Restaurant Item
+Nachos BellGrande,ناتشوز بيل غراند,Taco Bell,Fast Food,740,20.0,79.0,39.0,9.0,5.0,308,Restaurant Item
+Quesadilla (Chicken),كيساديا دجاج,Taco Bell,Fast Food,510,28.0,39.0,26.0,3.0,6.0,184,Restaurant Item
+Soft Taco (Chicken),تاكو ليّن دجاج,Taco Bell,Fast Food,200,13.0,21.0,7.0,2.0,2.0,99,Restaurant Item
+Baconator,باكونيتر,Wendy's,Fast Food,950,57.0,41.0,62.0,2.0,10.0,343,Restaurant Item
+Baked Potato (Plain),بطاطا مشوية,Wendy's,Fast Food,270,7.0,61.0,0.0,7.0,3.0,284,Restaurant Item
+Chicken Nuggets 10pc,ناغتس دجاج 10 قطع,Wendy's,Fast Food,430,26.0,26.0,23.0,2.0,0.0,159,Restaurant Item
+Chili (Large),تشيلي كبير,Wendy's,Soup,330,29.0,37.0,9.0,11.0,8.0,397,Restaurant Item
+Dave's Double,دايفز دابل,Wendy's,Fast Food,820,50.0,40.0,52.0,2.0,9.0,310,Restaurant Item
+Dave's Single,دايفز سينغل,Wendy's,Fast Food,570,30.0,40.0,34.0,2.0,9.0,218,Restaurant Item
+"Frosty (Small, Chocolate)",فروستي شوكولاتة صغير,Wendy's,Dairy,340,9.0,57.0,9.0,0.0,44.0,284,Restaurant Item
+Grilled Chicken Wrap,راب دجاج مشوي,Wendy's,Fast Food,300,25.0,32.0,8.0,2.0,7.0,170,Restaurant Item
+Spicy Chicken Sandwich,ساندويش دجاج حار,Wendy's,Fast Food,500,31.0,44.0,22.0,2.0,7.0,213,Restaurant Item
