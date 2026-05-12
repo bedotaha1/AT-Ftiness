@@ -4,7 +4,7 @@ import { AvatarCircle, getInitials } from './clientPortal';
 import { useTranslation } from './translations';
 import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
-
+import { AdminAITab } from './AdminAITab';
 // ═══════════════════════════════════════════════════════════════
 // ADMIN DASHBOARD — Root
 // ═══════════════════════════════════════════════════════════════
@@ -74,6 +74,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
     { id: t('educate'), icon: t('📖'), label: t("Educate") },
     { id: t('grocery'), icon: t('🛒'), label: t("Grocery Prices") },
     { id: t('photos'), icon: t('📸'), label: t("Photo Progression") },
+    { id: t('ai'), icon: t('✨'), label: t("AI Hub") },
     { id: t('inbox'), icon: t('💬'), label: t("Inbox") },
     { id: t('profile'), icon: t('⚙️'), label: t("Profile") }
   ];
@@ -250,9 +251,11 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                               ? 'Grocery Price Manager'
                               : tab === 'educate'
                                 ? 'Resource Manager'
-                                : tab === 'photos'
-                                  ? 'Photo Progression'
-                                  : t('Communications Hub')}
+                                  : tab === 'photos'
+                                    ? 'Photo Progression'
+                                    : tab === 'ai'
+                                      ? 'AI Hub'
+                                      : t('Communications Hub')}
               </h1>
             </div>
           </div>
@@ -904,6 +907,13 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
           {tab === 'profile' && (
             <div className="animate-fade-in">
               <AdminProfileTab user={user} onUpdateUser={onUpdateUser} />
+            </div>
+          )}
+
+          {/* AI HUB */}
+          {tab === 'ai' && (
+            <div className="animate-fade-in">
+              <AdminAITab clients={clients} plans={plans} setPlans={setPlans} />
             </div>
           )}
         </div>

@@ -9,6 +9,7 @@ import { SignupPage } from './Signup'
 import { supabase } from './supabaseClient'
 import { ClientPortal } from './clientPortal'
 import { AdminDashboard } from './AdminDashboard'
+import { generateDietPlan } from './deepseekService'
 import {
   DndContext,
   closestCenter,
@@ -4130,117 +4131,50 @@ export function MacroScaleModal({ open, currentCalories, onClose, onConfirmScale
 // ═══════════════════════════════════════════════════════════════
 export function AutoGenerateMealModal({ open, onClose, onConfirm }) {
   const { t } = useTranslation();
+  const [targetCals, setTargetCals] = useState('')
   const [targetP, setTargetP] = useState('')
   const [targetC, setTargetC] = useState('')
   const [targetF, setTargetF] = useState('')
+  const [preferences, setPreferences] = useState('')
   const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   const handleGenerate = async () => {
+    const Cals = parseFloat(targetCals) || 0
     const P = parseFloat(targetP) || 0
     const C = parseFloat(targetC) || 0
     const F = parseFloat(targetF) || 0
-    if (P <= 0 && C <= 0 && F <= 0) return alert("Please enter at least one target macro.")
+    
+    if (Cals <= 0 && P <= 0 && C <= 0 && F <= 0) {
+      return setErrorMsg("Please enter at least one target macro.")
+    }
     
     setLoading(true)
-    const { data: ingredients } = await supabase.from('ingredients').select("*").order('common_score', { ascending: false })
-    if (!ingredients || ingredients.length === 0) {
-      alert("No ingredients found in DB.")
+    setErrorMsg('')
+    
+    try {
+      const generatedMeal = await generateDietPlan({
+        calories: Cals,
+        protein: P,
+        carbs: C,
+        fat: F,
+        preferences: preferences
+      })
+      
+      // Give each item a unique ID
+      generatedMeal.id = Math.random().toString(36).substring(2, 9)
+      generatedMeal.items = (generatedMeal.items || []).map(it => ({
+        ...it,
+        id: Math.random().toString(36).substring(2, 9)
+      }))
+      
+      onConfirm(generatedMeal)
+    } catch (err) {
+      console.error(err)
+      setErrorMsg(err.message || "Failed to generate meal.")
+    } finally {
       setLoading(false)
-      return
     }
-
-    const protSources = ingredients.filter(i => i.protein > 15 && i.fat < 10)
-    const carbSources = ingredients.filter(i => i.carbs > 15 && i.protein < 10 && i.fat < 5)
-    const fatSources = ingredients.filter(i => i.fat > 20 && i.carbs < 30)
-    
-    // We prioritize the elements from the beginning of the list (highest common_score)
-    // using a weighted random distribution or just picking from the top 5
-    const pickRandom = (arr) => arr.length > 0 ? arr[Math.floor(Math.pow(Math.random(), 2) * Math.min(arr.length, 10))] : ingredients[0]
-
-    let remP = P, remC = C, remF = F
-    const finalItems = []
-    
-    if (remP > 2) {
-      const item = pickRandom(protSources)
-      const ratio = item.protein / 100
-      if (ratio > 0.05) {
-        const grams = Math.round(remP / ratio)
-        finalItems.push({
-          id: Math.random().toString(36).substring(2, 9),
-          ingredient_id: item.id,
-          item: item.name_en + (item.brand_name ? ` (${item.brand_name})` : ''),
-          grams: grams.toString(),
-          protein: Math.round(item.protein / 100 * grams * 10)/10,
-          carbs: Math.round(item.carbs / 100 * grams * 10)/10,
-          fat: Math.round(item.fat / 100 * grams * 10)/10,
-          calories: Math.round(item.calories / 100 * grams * 10)/10
-        })
-        remC -= item.carbs / 100 * grams
-        remF -= item.fat / 100 * grams
-      }
-    }
-
-    if (remC > 2) {
-      const item = pickRandom(carbSources)
-      const ratio = item.carbs / 100
-      if (ratio > 0.05) {
-        const grams = Math.round(remC / ratio)
-        finalItems.push({
-          id: Math.random().toString(36).substring(2, 9),
-          ingredient_id: item.id,
-          item: item.name_en + (item.brand_name ? ` (${item.brand_name})` : ''),
-          grams: grams.toString(),
-          protein: Math.round(item.protein / 100 * grams * 10)/10,
-          carbs: Math.round(item.carbs / 100 * grams * 10)/10,
-          fat: Math.round(item.fat / 100 * grams * 10)/10,
-          calories: Math.round(item.calories / 100 * grams * 10)/10
-        })
-        remP -= item.protein / 100 * grams
-        remF -= item.fat / 100 * grams
-      }
-    }
-
-    if (remF > 2) {
-      const item = pickRandom(fatSources)
-      const ratio = item.fat / 100
-      if (ratio > 0.1) {
-        const grams = Math.round(remF / ratio)
-        finalItems.push({
-          id: Math.random().toString(36).substring(2, 9),
-          ingredient_id: item.id,
-          item: item.name_en + (item.brand_name ? ` (${item.brand_name})` : ''),
-          grams: grams.toString(),
-          protein: Math.round(item.protein / 100 * grams * 10)/10,
-          carbs: Math.round(item.carbs / 100 * grams * 10)/10,
-          fat: Math.round(item.fat / 100 * grams * 10)/10,
-          calories: Math.round(item.calories / 100 * grams * 10)/10
-        })
-      }
-    }
-
-    const totals = finalItems.reduce((acc, it) => {
-      acc.P += parseFloat(it.protein) || 0
-      acc.C += parseFloat(it.carbs) || 0
-      acc.F += parseFloat(it.fat) || 0
-      acc.Cals += parseFloat(it.calories) || 0
-      return acc
-    }, { P: 0, C: 0, F: 0, Cals: 0 })
-
-    const finalMeal = {
-      id: Math.random().toString(36).substring(2, 9),
-      name: 'Auto-Generated Meal',
-      time: '12:00',
-      items: finalItems,
-      calories: Math.round(totals.Cals).toString(),
-      protein: Math.round(totals.P).toString(),
-      carbs: Math.round(totals.C).toString(),
-      fat: Math.round(totals.F).toString(),
-      macros: `${Math.round(totals.P)}P | ${Math.round(totals.C)}C | ${Math.round(totals.F)}F`,
-      notes: `💡 Automatically balanced for targets: ${P}p, ${C}c, ${F}f`
-    }
-    
-    setLoading(false)
-    onConfirm(finalMeal)
   }
 
   if (!open) return null
@@ -4249,17 +4183,33 @@ export function AutoGenerateMealModal({ open, onClose, onConfirm }) {
     <Modal open={open} onClose={onClose} title="✨ Auto-Generate Meal">
       <div className="space-y-4">
         <p className="text-sm text-zinc-400">
-          Enter your desired macronutrient targets for this meal. Our greedy algorithm will traverse the ingredient database to build a perfectly macro-matched meal by selecting optimal clean food sources.
+          Enter your desired macronutrient targets for this meal. ChatGPT AI will traverse the ingredient database to build a perfectly macro-matched meal by selecting optimal clean food sources.
         </p>
         
-        <div className="grid grid-cols-3 gap-3">
+        {errorMsg && (
+          <div className="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl text-sm font-bold">
+            {errorMsg}
+          </div>
+        )}
+        
+        <div className="grid grid-cols-2 gap-3 mb-2">
+          <div className="bg-amber-500/10 p-4 rounded-xl border border-amber-500/20 text-center flex flex-col items-center">
+            <p className="text-[10px] text-amber-400 font-black uppercase tracking-widest mb-2">{t("Calories")}</p>
+            <div className="relative">
+              <input type="number" value={targetCals} onChange={e => setTargetCals(e.target.value)} placeholder="0" className="w-20 bg-transparent text-2xl font-black text-white text-center focus:outline-none focus:text-amber-400 border-b-2 border-transparent focus:border-amber-500/50 pb-1" style={{ fontFamily: "'Outfit', sans-serif" }} autoFocus />
+              <span className="absolute -right-3 bottom-2 text-xs text-amber-500/50 font-bold">kcal</span>
+            </div>
+          </div>
           <div className="bg-blue-500/10 p-4 rounded-xl border border-blue-500/20 text-center flex flex-col items-center">
             <p className="text-[10px] text-blue-400 font-black uppercase tracking-widest mb-2">{t("Protein")}</p>
             <div className="relative">
-              <input type="number" value={targetP} onChange={e => setTargetP(e.target.value)} placeholder="0" className="w-16 bg-transparent text-2xl font-black text-white text-center focus:outline-none focus:text-blue-400 border-b-2 border-transparent focus:border-blue-500/50 pb-1" style={{ fontFamily: "'Outfit', sans-serif" }} autoFocus />
+              <input type="number" value={targetP} onChange={e => setTargetP(e.target.value)} placeholder="0" className="w-16 bg-transparent text-2xl font-black text-white text-center focus:outline-none focus:text-blue-400 border-b-2 border-transparent focus:border-blue-500/50 pb-1" style={{ fontFamily: "'Outfit', sans-serif" }} />
               <span className="absolute -right-3 bottom-2 text-xs text-blue-500/50 font-bold">g</span>
             </div>
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
           <div className="bg-green-500/10 p-4 rounded-xl border border-green-500/20 text-center flex flex-col items-center">
             <p className="text-[10px] text-green-400 font-black uppercase tracking-widest mb-2">{t("Carbs")}</p>
             <div className="relative">
@@ -4276,20 +4226,42 @@ export function AutoGenerateMealModal({ open, onClose, onConfirm }) {
           </div>
         </div>
 
+        <div className="mt-4">
+          <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2 block">{t("Dietary Preferences (Optional)")}</label>
+          <input 
+            type="text" 
+            value={preferences} 
+            onChange={e => setPreferences(e.target.value)} 
+            placeholder={t("e.g. High protein, no dairy, prefer chicken...")} 
+            className="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
         <div className="flex gap-2 justify-end mt-4 pt-4 border-t border-white/5">
           <Btn variant="ghost" onClick={onClose} disabled={loading}>{t("Cancel")}</Btn>
           <Btn 
             onClick={handleGenerate}
-            disabled={loading || (!targetP && !targetC && !targetF)}
+            disabled={loading}
             className="neon-border-green bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30"
           >
-            {loading ? 'Crunching Macros...' : 'Generate 🚀'}
+            {loading ? (
+              <span className="flex items-center gap-2">
+                <span className="w-4 h-4 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+                {t("Crunching Macros...")}
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <span>✨</span> {t("Generate 🚀")}
+              </span>
+            )}
           </Btn>
         </div>
       </div>
     </Modal>
   )
 }
+
+
 
 // ═══════════════════════════════════════════════════════════════
 // PROGRESSION CHART MODAL

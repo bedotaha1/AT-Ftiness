@@ -38,7 +38,7 @@ function generateSeed() {
     }
   }
 
-  const sql = `-- Drop the old table and recreate
+  const tableSetupSql = `-- Drop the old table and recreate
 DROP TABLE IF EXISTS public.ingredients;
 
 CREATE TABLE public.ingredients (
@@ -70,13 +70,29 @@ USING (public.is_admin());
 
 GRANT ALL ON TABLE public.ingredients TO authenticated, anon;
 
--- Insert Data
-INSERT INTO public.ingredients (name_en, name_ar, brand_name, category, calories, protein, carbs, fat, fiber, sugar, common_score) VALUES
-${inserts.join(',\n')};
 `;
 
-  fs.writeFileSync(outputFilePath, sql, 'utf-8');
-  console.log(`Successfully generated ${outputFilePath} with ${inserts.length} records.`);
+  const chunkSize = 4000;
+  const numChunks = Math.ceil(inserts.length / chunkSize);
+
+  for (let i = 0; i < numChunks; i++) {
+    const chunkInserts = inserts.slice(i * chunkSize, (i + 1) * chunkSize);
+    
+    let sql = '';
+    // Only the first chunk gets the table setup and drop commands
+    if (i === 0) {
+      sql += tableSetupSql;
+    }
+    
+    sql += `-- Insert Data Part ${i + 1}
+INSERT INTO public.ingredients (name_en, name_ar, brand_name, category, calories, protein, carbs, fat, fiber, sugar, common_score) VALUES
+${chunkInserts.join(',\n')};
+`;
+
+    const chunkOutputFilePath = path.join(process.cwd(), `seed_ingredients_part${i + 1}.sql`);
+    fs.writeFileSync(chunkOutputFilePath, sql, 'utf-8');
+    console.log(`Successfully generated ${chunkOutputFilePath} with ${chunkInserts.length} records.`);
+  }
 }
 
 generateSeed();
