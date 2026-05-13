@@ -2032,6 +2032,8 @@ export function LeaderboardView() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState(null);
 
+  const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long' });
+
   useEffect(() => {
     async function fetchLeaders() {
       // Use RPC function to bypass Row-Level Security 
@@ -2050,7 +2052,7 @@ export function LeaderboardView() {
     <div className="space-y-6">
       <div className="text-center animate-fade-in py-8">
         <h2 className="text-4xl font-black text-white mb-2" style={{ textShadow: `0 0 15px #F59E0B` }}>🏆 {t("Leaderboard")}</h2>
-        <p className="text-sm text-zinc-400 max-w-sm mx-auto">{t("Top clients dominating their weekly goals.")}</p>
+        <p className="text-sm text-zinc-400 max-w-sm mx-auto">{t("Top clients this month")} — {currentMonth}</p>
       </div>
       
       {loading ? (
@@ -2059,7 +2061,7 @@ export function LeaderboardView() {
         <div className="bg-red-500/10 border border-red-500/50 p-4 rounded-xl max-w-sm mx-auto text-center">
           <p className="text-red-400 font-bold text-sm mb-1">Database Error</p>
           <p className="text-red-300 text-xs">{errorMsg}</p>
-          <p className="text-red-300 text-[10px] mt-2">Did you forget to run the new SQL query to create the RPC function?</p>
+          <p className="text-red-300 text-[10px] mt-2">Did you forget to run the updated SQL for get_leaderboard?</p>
         </div>
       ) : leaders.length === 0 ? (
         <div className="text-center text-zinc-500 py-10 font-bold text-sm">{t("No users found.")}</div>
@@ -2067,7 +2069,7 @@ export function LeaderboardView() {
         <div className="space-y-3 px-2 pb-6">
           {leaders.map((u, i) => {
             const isTop3 = i < 3;
-            const streak = u.weekly_streak || 0;
+            const sessions = u.monthly_sessions || 0;
             return (
               <div 
                 key={u.id} 
@@ -2086,10 +2088,10 @@ export function LeaderboardView() {
                 </div>
                 <div className="flex flex-col items-end">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xl">🔥</span>
-                    <span className={`font-black text-3xl ${streak > 0 ? 'text-orange-500' : 'text-zinc-600'}`} style={streak > 0 ? { textShadow: '0 0 16px rgba(249,115,22,0.4)' } : {}}>{streak}</span>
+                    <span className="text-xl">💪</span>
+                    <span className={`font-black text-3xl ${sessions > 0 ? 'text-emerald-400' : 'text-zinc-600'}`} style={sessions > 0 ? { textShadow: '0 0 16px rgba(16,185,129,0.4)' } : {}}>{sessions}</span>
                   </div>
-                  <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-0.5">{t("Week Streak")}</p>
+                  <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-0.5">{t("Workouts")}</p>
                 </div>
               </div>
             )

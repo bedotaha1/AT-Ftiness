@@ -1960,58 +1960,50 @@ const W2_DEF = WEEK_DEF.map(d => ({ ...d, id: `w2_${d.id}`, full: `W2 ${d.full}`
 // ═══════════════════════════════════════════════════════════════
 export function TrainingProgressView({ clientId, clientPlan }) {
   const { t } = useTranslation();
-  const [selectedDay, setSelectedDay] = useState('mon')
   const [loading, setLoading] = useState(true)
-  const [chartData, setChartData] = useState([]) // Array of { exerciseName, data: [{ date, weight, reps }] }
+  const [chartData, setChartData] = useState([])
 
+  // Build day tabs from actual training blocks (always sequential Day 1, Day 2, ...)
+  const dayTabs = useMemo(() => {
+    const training = clientPlan?.training || []
+    const blocks = training.filter(b => b.isBlock && (b.days || []).length > 0)
+    if (blocks.length === 0) return []
+    return blocks.map((block, idx) => ({
+      id: block.dayOfWeek || block.id,
+      label: `Day ${idx + 1}`,
+      name: block.name || `Day ${idx + 1}`,
+      exercises: (block.days || []).flatMap(session => session.exercises || [])
+    }))
+  }, [clientPlan])
+
+  const [selectedDayIdx, setSelectedDayIdx] = useState(0)
+  const activeTab = dayTabs[selectedDayIdx] || null
+
+  // Fetch all exercise logs for the active tab's exercises
   useEffect(() => {
     async function fetchProgress() {
-      if (!clientId || !selectedDay || !clientPlan) return
+      if (!clientId || !activeTab || activeTab.exercises.length === 0) {
+        setChartData([])
+        setLoading(false)
+        return
+      }
       setLoading(true)
       try {
-        // 1. Find assigned exercises for this day (supporting both flat structure and nested blocks)
-        let assignedExercises = [];
-        const trainingData = clientPlan.training || [];
-        
-        // Check for new block structure
-        if (trainingData.length > 0 && trainingData[0].isBlock) {
-          const targetBlock = trainingData.find(block => block.dayOfWeek === selectedDay);
-          if (targetBlock && targetBlock.days) {
-            assignedExercises = targetBlock.days.flatMap(session => session.exercises || []);
-          }
-        } else {
-          // Fallback for legacy flat array
-          const dayPlan = trainingData.find(d => d.id === selectedDay);
-          if (dayPlan && dayPlan.exercises) {
-            assignedExercises = [...dayPlan.exercises];
-          }
-        }
-        
-        if (assignedExercises.length === 0) {
-          setChartData([])
-          setLoading(false)
-          return
-        }
-
-        const exIds = assignedExercises.map(ex => ex.id)
-
-        // 2. Fetch logs ONLY for these assigned exercises
-        const { data: logs, error: logsErr } = await supabase
+        const exIds = activeTab.exercises.map(ex => ex.id)
+        const { data: logs, error } = await supabase
           .from('exercise_logs')
           .select("*")
           .eq('client_id', clientId)
           .in('exercise_id', exIds)
           .order('logged_at', { ascending: true })
-          
-        if (logsErr) throw logsErr
+        if (error) throw error
 
-        // 3. Group by exercise_id -> date -> max weight
+        // Group by exercise_id then date then max weight
         const exGroups = {}
-        assignedExercises.forEach(ex => { exGroups[ex.id] = { name: ex.name, dates: {} } })
+        activeTab.exercises.forEach(ex => { exGroups[ex.id] = { name: ex.name, dates: {} } })
 
-        logs.forEach(log => {
+        ;(logs || []).forEach(log => {
           if (!exGroups[log.exercise_id] || !log.logged_at) return
-          // Extract just the day string (YYYY-MM-DD) from the ISO timestamp
           const dateStr = log.logged_at.split('T')[0]
           if (!exGroups[log.exercise_id].dates[dateStr]) {
             exGroups[log.exercise_id].dates[dateStr] = { weight: log.weight, reps: log.reps }
@@ -2022,7 +2014,7 @@ export function TrainingProgressView({ clientId, clientPlan }) {
           }
         })
 
-        // 4. Format for Recharts
+        // Format for Recharts
         const finalChartData = []
         for (const [exId, group] of Object.entries(exGroups)) {
           const dates = Object.keys(group.dates).sort((a, b) => new Date(a) - new Date(b))
@@ -2032,10 +2024,19 @@ export function TrainingProgressView({ clientId, clientPlan }) {
               weight: group.dates[d].weight,
               reps: group.dates[d].reps
             }))
-            finalChartData.push({ exerciseName: group.name, data: dataPoints })
+            const firstW = dataPoints[0].weight
+            const lastW = dataPoints[dataPoints.length - 1].weight
+            const progressPct = firstW > 0 ? Math.round(((lastW - firstW) / firstW) * 100) : 0
+            const maxWeight = Math.max(...dataPoints.map(d => d.weight))
+            finalChartData.push({
+              exerciseName: group.name,
+              data: dataPoints,
+              sessions: dates.length,
+              maxWeight,
+              progressPct
+            })
           }
         }
-        
         setChartData(finalChartData)
       } catch (err) {
         console.error('Error fetching progress:', err)
@@ -2043,41 +2044,95 @@ export function TrainingProgressView({ clientId, clientPlan }) {
       setLoading(false)
     }
     fetchProgress()
-  }, [clientId, selectedDay, clientPlan])
+  }, [clientId, activeTab])
+
+  if (dayTabs.length === 0) {
+    return (
+      <div className="py-16 text-center animate-fade-in">
+        <span className="text-4xl block mb-3">📋</span>
+        <p className="text-zinc-500 font-bold">{t("No training days configured yet.")}</p>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {/* Day Tabs */}
       <div className="flex gap-2 mb-4 overflow-x-auto pb-2 scrollbar-hide">
-        {WEEK_DEF.map(wd => (
+        {dayTabs.map((tab, idx) => (
           <button
-            key={wd.id}
-            onClick={() => setSelectedDay(wd.id)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${selectedDay === wd.id ? 'bg-amber-500 text-slate-900 shadow-md' : 'bg-white/5 text-zinc-400 hover:bg-white/10 border border-white/5'}`}
+            key={tab.id}
+            onClick={() => setSelectedDayIdx(idx)}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex flex-col items-center gap-0.5 min-w-[72px] ${
+              selectedDayIdx === idx
+                ? 'bg-amber-500 text-slate-900 shadow-md shadow-amber-500/20'
+                : 'bg-white/5 text-zinc-400 hover:bg-white/10 border border-white/5'
+            }`}
           >
-            {wd.full}
+            <span className="text-[10px] uppercase tracking-widest opacity-70">{tab.label}</span>
+            <span className="text-xs font-black truncate max-w-[80px]">{tab.name}</span>
           </button>
         ))}
       </div>
+
+      {/* Summary stats */}
+      {!loading && chartData.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 mb-2">
+          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-center">
+            <p className="text-[10px] text-amber-400 font-black uppercase tracking-widest mb-1">{t("Exercises")}</p>
+            <p className="text-xl font-black text-white">{chartData.length}</p>
+          </div>
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 text-center">
+            <p className="text-[10px] text-emerald-400 font-black uppercase tracking-widest mb-1">{t("Best Gain")}</p>
+            <p className="text-xl font-black text-white">
+              {(() => { const best = Math.max(...chartData.map(c => c.progressPct)); return best > 0 ? `+${best}%` : `${best}%`; })()}
+            </p>
+          </div>
+          <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3 text-center">
+            <p className="text-[10px] text-indigo-400 font-black uppercase tracking-widest mb-1">{t("Sessions")}</p>
+            <p className="text-xl font-black text-white">{Math.max(...chartData.map(c => c.sessions))}</p>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="py-12 text-center text-zinc-500 animate-pulse font-bold tracking-widest uppercase text-xs">{t("Loading performance data...")}</div>
       ) : chartData.length === 0 ? (
         <div className="py-12 text-center text-zinc-600 font-bold bg-white/5 rounded-2xl border border-white/5">
           <p className="text-3xl mb-2">📉</p>
-          <p>No historical logged sets found for this day.</p>
+          <p>{t("No logged sets found for")} <span className="text-amber-400">{activeTab?.name}</span>.</p>
+          <p className="text-xs mt-1 text-zinc-600">{t("Start a session to begin tracking progress.")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {chartData.map((chart, idx) => (
              <div key={idx} className="bg-zinc-900 rounded-2xl border border-white/6 p-5 hover:border-amber-500/30 transition-colors">
-               <h4 className="text-sm font-black text-amber-500 mb-4">{chart.exerciseName}</h4>
+               <div className="flex items-center justify-between mb-3">
+                 <h4 className="text-sm font-black text-amber-500">{chart.exerciseName}</h4>
+                 <div className="flex items-center gap-2">
+                   <span className="text-[10px] font-bold text-zinc-500 bg-white/5 px-2 py-0.5 rounded">
+                     {chart.sessions} {t("sessions")}
+                   </span>
+                   {chart.progressPct !== 0 && (
+                     <span className={`text-[10px] font-black px-2 py-0.5 rounded ${chart.progressPct > 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+                       {chart.progressPct > 0 ? '+' : ''}{chart.progressPct}%
+                     </span>
+                   )}
+                 </div>
+               </div>
+               <div className="flex items-center gap-3 mb-3">
+                 <div className="text-center">
+                   <p className="text-lg font-black text-white">{chart.maxWeight}<span className="text-xs text-zinc-500">kg</span></p>
+                   <p className="text-[9px] text-zinc-500 uppercase tracking-widest font-bold">{t("PR")}</p>
+                 </div>
+               </div>
                <div className="h-48">
                  <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chart.data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                       <XAxis dataKey="date" stroke="#71717A" fontSize={10} tickMargin={8} />
-                      <YAxis stroke="#71717A" fontSize={10} width={30} tickFormatter={(val) => Math.round(val)} />
-                      <Tooltip 
+                      <YAxis stroke="#71717A" fontSize={10} width={35} tickFormatter={(val) => Math.round(val)} />
+                      <Tooltip
                         contentStyle={{ backgroundColor: '#18181B', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '12px' }}
                         formatter={(value, name, props) => [`${value} kg (${props.payload.reps} reps)`, 'Best Set']}
                       />
@@ -2092,6 +2147,7 @@ export function TrainingProgressView({ clientId, clientPlan }) {
     </div>
   )
 }
+
 
 // ═══════════════════════════════════════════════════════════════
 function SortableExercise({ ex, index, t, setChartEx, setEditEx, setShowAddForSplit, delEx, sessionId, isReorderingExercises }) {
@@ -2268,17 +2324,36 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
     : (clientPlan.training || [])
   
   const is14Day = rawSplits.length > 7 && rawSplits.some(s => s.dayOfWeek?.startsWith('w1_') || s.dayOfWeek?.startsWith('w2_'))
-  const [cycleLength, setCycleLength] = useState(is14Day ? 14 : 7);
-  const ACTIVE_DEFS = useMemo(() => cycleLength === 14 ? [...W1_DEF, ...W2_DEF] : WEEK_DEF, [cycleLength]);
+  const isDayBased = rawSplits.some(s => s.dayOfWeek?.startsWith('day'))
+  const detectedDayCount = isDayBased ? rawSplits.filter(s => s.dayOfWeek?.startsWith('day')).length : 0
+  const [splitMode, setSplitMode] = useState(isDayBased ? 'days' : (is14Day ? '14day' : '7day')) // '7day' | '14day' | 'days'
+  const [dayCount, setDayCount] = useState(detectedDayCount > 0 ? detectedDayCount : 4)
+  const cycleLength = splitMode === '14day' ? 14 : 7
 
-  const isValidWeek = rawSplits.length === ACTIVE_DEFS.length && ACTIVE_DEFS.every((wd, i) => rawSplits[i]?.dayOfWeek === wd.id && rawSplits[i]?.isBlock)
+  // Build DAY_DEFS for day-based mode
+  const DAY_DEFS = useMemo(() => {
+    return Array.from({ length: dayCount }, (_, i) => ({
+      id: `day${i + 1}`,
+      full: `Day ${i + 1}`
+    }))
+  }, [dayCount])
+
+  const ACTIVE_DEFS = useMemo(() => {
+    if (splitMode === 'days') return DAY_DEFS
+    return cycleLength === 14 ? [...W1_DEF, ...W2_DEF] : WEEK_DEF
+  }, [splitMode, cycleLength, DAY_DEFS]);
+
+  const isValidWeek = splitMode === 'days'
+    ? rawSplits.length === DAY_DEFS.length && DAY_DEFS.every((dd, i) => rawSplits[i]?.dayOfWeek === dd.id && rawSplits[i]?.isBlock)
+    : rawSplits.length === ACTIVE_DEFS.length && ACTIVE_DEFS.every((wd, i) => rawSplits[i]?.dayOfWeek === wd.id && rawSplits[i]?.isBlock)
   const [splits, setLocalSplits] = useState([])
 
   useEffect(() => {
     if (isValidWeek) {
       setLocalSplits(rawSplits)
     } else if (clientId !== SYSTEM_TEMPLATE_PLAN_ID) {
-      const defaultWeek = ACTIVE_DEFS.map(wd => {
+      const defs = splitMode === 'days' ? DAY_DEFS : ACTIVE_DEFS
+      const defaultWeek = defs.map(wd => {
         const existing = rawSplits.find(s => s.dayOfWeek === wd.id && s.isBlock)
         return existing || {
           id: `block_${wd.id}_${Math.random().toString(36).substring(2,7)}`,
@@ -2294,7 +2369,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
     } else {
       setLocalSplits(rawSplits)
     }
-  }, [clientId, isValidWeek, rawSplits, ACTIVE_DEFS])
+  }, [clientId, isValidWeek, rawSplits, ACTIVE_DEFS, DAY_DEFS, splitMode])
 
   const [editEx, setEditEx] = useState(null)
   const [showAddForSplit, setShowAddForSplit] = useState(null)
@@ -2306,6 +2381,39 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
   const [showSwapDays, setShowSwapDays] = useState(false)
   const [swapFrom, setSwapFrom] = useState(null) // dayOfWeek id
   const [swapTo, setSwapTo] = useState(null)     // dayOfWeek id
+  const [pendingSplitSwitch, setPendingSplitSwitch] = useState(null) // '7day' | '14day' | 'days' | null
+
+  function executeSplitSwitch(targetMode) {
+    setPendingSplitSwitch(null)
+    if (targetMode === '7day') {
+      if (splitMode === '14day') {
+        const w1 = splits.slice(0, 7).map(s => ({ ...s, id: s.id.replace('w1_', ''), dayOfWeek: s.dayOfWeek.replace('w1_', ''), name: s.name.replace('W1 ', '') }));
+        setSplitMode('7day');
+        updateSplits(w1);
+      } else {
+        const newSplits = WEEK_DEF.map(wd => ({
+          id: `block_${wd.id}_${Math.random().toString(36).substring(2,7)}`,
+          name: wd.full, isBlock: true, dayOfWeek: wd.id, days: []
+        }))
+        setSplitMode('7day');
+        updateSplits(newSplits);
+      }
+    } else if (targetMode === '14day') {
+      const w1 = (splitMode === '7day' ? splits : WEEK_DEF.map(wd => ({ id: `block_${wd.id}_new`, name: wd.full, isBlock: true, dayOfWeek: wd.id, days: [] })))
+        .map(s => ({ ...s, id: `w1_${s.id}`, dayOfWeek: `w1_${s.dayOfWeek}`, name: `W1 ${s.name}` }));
+      const w2Defs = W2_DEF || WEEK_DEF.map(d => ({ ...d, id: `w2_${d.id}`, full: `W2 ${d.full}` }));
+      const w2 = w2Defs.map(wd => ({ id: `block_${wd.id}_${Math.random().toString(36).substring(2,7)}`, name: wd.full, isBlock: true, dayOfWeek: wd.id, days: [] }));
+      setSplitMode('14day');
+      updateSplits([...w1, ...w2]);
+    } else if (targetMode === 'days') {
+      const newSplits = DAY_DEFS.map(dd => ({
+        id: `block_${dd.id}_${Math.random().toString(36).substring(2,7)}`,
+        name: dd.full, isBlock: true, dayOfWeek: dd.id, days: []
+      }))
+      setSplitMode('days');
+      updateSplits(newSplits);
+    }
+  }
 
   function executeDaySwap() {
     if (!swapFrom || !swapTo || swapFrom === swapTo) return;
@@ -2380,14 +2488,23 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
     setImportSelection(null);
   }
 
+  const [showSaveSplitModal, setShowSaveSplitModal] = useState(false)
+  const [saveSplitName, setSaveSplitName] = useState('')
+
   async function handleExportFullSplit() {
-    const name = window.prompt(t("Enter a name for this Full Split Template:"));
-    if (!name) return;
+    setShowSaveSplitModal(true)
+    setSaveSplitName('')
+  }
+
+  async function doExportFullSplit() {
+    if (!saveSplitName.trim()) return;
+    setShowSaveSplitModal(false)
 
     const newSplit = {
       id: `split_${Math.random().toString(36).substring(2, 9)}`,
-      name,
-      cycleLength,
+      name: saveSplitName.trim(),
+      cycleLength: splitMode === 'days' ? dayCount : cycleLength,
+      splitMode,
       blocks: JSON.parse(JSON.stringify(splits))
     };
 
@@ -2411,10 +2528,9 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
         });
       });
 
-      alert(t("Full Split saved successfully!"));
+      setSaveSplitName('')
     } catch (err) {
       console.error(err);
-      alert(t("Failed to save Full Split."));
     }
   }
 
@@ -2460,6 +2576,11 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
   function updateSplits(newSplits) {
     setLocalSplits(newSplits)
     updateSplitsDb(newSplits)
+  }
+
+  function updateBlockName(blockId, newName) {
+    const newSplits = splits.map(s => s.id === blockId ? { ...s, name: newName } : s)
+    updateSplits(newSplits)
   }
 
   function cloneExercise(exercise) {
@@ -2767,41 +2888,98 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6 animate-fade-in">
             <div>
               <p className="text-xs text-zinc-500 uppercase tracking-widest font-bold mb-0.5">
-                {isTemplateView ? 'Training Template Builder' : (cycleLength === 14 ? '14-Day Cycle Architect' : '7-Day Block Architect')}
+                {isTemplateView ? 'Training Template Builder' : (splitMode === 'days' ? 'Day-Based Split Architect' : cycleLength === 14 ? '14-Day Cycle Architect' : '7-Day Block Architect')}
               </p>
               <h3 className="text-2xl font-black text-white">{clientName}</h3>
               <p className="text-sm text-zinc-400 mt-0.5">
-                {cycleLength === 14 ? '2-Week Alternating Cycle' : 'Fixed 7-Day Cycle'} · {totalExercises} exercises total
+                {splitMode === 'days' ? `${dayCount} Training Days` : cycleLength === 14 ? '2-Week Alternating Cycle' : 'Fixed 7-Day Cycle'} · {totalExercises} exercises total
               </p>
             </div>
             <div className="flex items-center gap-3">
               <div className="bg-zinc-900 border border-amber-500/30 rounded-xl p-1.5 flex flex-wrap items-center shadow-[0_0_15px_rgba(245,158,11,0.15)]">
                 <button 
                   onClick={() => {
-                    if (cycleLength === 7) return;
-                    if (!window.confirm("Switch to 7-Day Cycle? This will discard Week 2 data permanently.")) return;
-                    const w1 = splits.slice(0, 7).map(s => ({ ...s, id: s.id.replace('w1_', ''), dayOfWeek: s.dayOfWeek.replace('w1_', ''), name: s.name.replace('W1 ', '') }));
-                    setCycleLength(7);
-                    updateSplits(w1);
+                    if (splitMode === '7day') return;
+                    setPendingSplitSwitch('7day');
                   }}
-                  className={`px-4 py-2 rounded-lg text-sm font-black transition-all ${cycleLength === 7 ? 'bg-amber-500 text-slate-900 shadow-sm' : 'text-zinc-400 hover:text-white'}`}
+                  className={`px-4 py-2 rounded-lg text-sm font-black transition-all ${splitMode === '7day' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'text-zinc-400 hover:text-white'}`}
                 >
-                  7-Day Mode
+                  7-Day
                 </button>
                 <button 
                   onClick={() => {
-                    if (cycleLength === 14) return;
-                    if (!window.confirm("Switch to 14-Day Cycle? This will duplicate the current week into Week 1 and provision Week 2.")) return;
-                    const w1 = splits.map(s => ({ ...s, id: `w1_${s.id}`, dayOfWeek: `w1_${s.dayOfWeek}`, name: `W1 ${s.name}` }));
-                    const w2 = ACTIVE_DEFS.slice(7).map(wd => ({ id: `block_${wd.id}_${Math.random().toString(36).substring(2,7)}`, name: wd.full, isBlock: true, dayOfWeek: wd.id, days: [] }));
-                    setCycleLength(14);
-                    updateSplits([...w1, ...w2]);
+                    if (splitMode === '14day') return;
+                    setPendingSplitSwitch('14day');
                   }}
-                  className={`px-4 py-2 rounded-lg text-sm font-black transition-all flex items-center gap-2 ${cycleLength === 14 ? 'bg-amber-500 text-slate-900 shadow-sm' : 'text-amber-500/80 hover:text-amber-400'}`}
+                  className={`px-4 py-2 rounded-lg text-sm font-black transition-all ${splitMode === '14day' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'text-zinc-400 hover:text-white'}`}
                 >
-                  14-Day Mode <span className="text-[10px] uppercase tracking-widest bg-amber-500/20 px-1.5 py-0.5 rounded border border-amber-500/30">New</span>
+                  14-Day
+                </button>
+                <button 
+                  onClick={() => {
+                    if (splitMode === 'days') return;
+                    setPendingSplitSwitch('days');
+                  }}
+                  className={`px-4 py-2 rounded-lg text-sm font-black transition-all flex items-center gap-2 ${splitMode === 'days' ? 'bg-amber-500 text-slate-900 shadow-sm' : 'text-emerald-500/80 hover:text-emerald-400'}`}
+                >
+                  Day-Based <span className="text-[10px] uppercase tracking-widest bg-emerald-500/20 px-1.5 py-0.5 rounded border border-emerald-500/30">New</span>
                 </button>
               </div>
+              {/* Inline split switch confirmation */}
+              {pendingSplitSwitch && (
+                <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2 animate-fade-in">
+                  <span className="text-xs font-bold text-amber-400">
+                    {t('Switch to')} {pendingSplitSwitch === '7day' ? '7-Day' : pendingSplitSwitch === '14day' ? '14-Day' : `Day-Based (${dayCount} days)`}?
+                  </span>
+                  <button
+                    onClick={() => executeSplitSwitch(pendingSplitSwitch)}
+                    className="px-3 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-black hover:bg-amber-400 transition"
+                  >
+                    {t('Confirm')}
+                  </button>
+                  <button
+                    onClick={() => setPendingSplitSwitch(null)}
+                    className="px-3 py-1 rounded-lg bg-white/5 text-zinc-400 text-xs font-black hover:bg-white/10 transition"
+                  >
+                    {t('Cancel')}
+                  </button>
+                </div>
+              )}
+              {/* Day count stepper for day-based mode */}
+              {splitMode === 'days' && (
+                <div className="flex items-center gap-2 bg-zinc-900 border border-emerald-500/30 rounded-xl px-3 py-1.5">
+                  <span className="text-[10px] font-black text-zinc-500 uppercase tracking-widest">{t('Days')}</span>
+                  <button
+                    onClick={() => {
+                      if (dayCount <= 2) return;
+                      const newCount = dayCount - 1;
+                      setDayCount(newCount);
+                      const newDefs = Array.from({ length: newCount }, (_, i) => ({ id: `day${i + 1}`, full: `Day ${i + 1}` }))
+                      const newSplits = newDefs.map(dd => {
+                        const existing = splits.find(s => s.dayOfWeek === dd.id)
+                        return existing || { id: `block_${dd.id}_${Math.random().toString(36).substring(2,7)}`, name: dd.full, isBlock: true, dayOfWeek: dd.id, days: [] }
+                      })
+                      updateSplits(newSplits);
+                    }}
+                    className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white font-black text-sm hover:bg-white/10 transition"
+                  >−</button>
+                  <span className="text-lg font-black text-emerald-400 w-6 text-center">{dayCount}</span>
+                  <button
+                    onClick={() => {
+                      if (dayCount >= 14) return;
+                      const newCount = dayCount + 1;
+                      setDayCount(newCount);
+                      const newDefs = Array.from({ length: newCount }, (_, i) => ({ id: `day${i + 1}`, full: `Day ${i + 1}` }))
+                      const newSplits = newDefs.map(dd => {
+                        const existing = splits.find(s => s.dayOfWeek === dd.id)
+                        return existing || { id: `block_${dd.id}_${Math.random().toString(36).substring(2,7)}`, name: dd.full, isBlock: true, dayOfWeek: dd.id, days: [] }
+                      })
+                      updateSplits(newSplits);
+                    }}
+                    className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-white font-black text-sm hover:bg-white/10 transition"
+                  >+</button>
+                </div>
+              )}
               {!isTemplateView && (
                 <div className="flex items-center gap-2 hidden md:flex">
                   <Btn onClick={() => setShowSwapDays(true)} variant="outline" className="border-zinc-500/50 text-zinc-400 hover:bg-zinc-500/10 hover:text-white">
@@ -2827,13 +3005,14 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
               <div className="bg-slate-900 px-5 py-4 flex items-center justify-between group">
                 <div className="flex items-center gap-3 w-full">
                   <span className="text-amber-400 font-black tracking-widest text-xs uppercase border border-amber-400/30 px-2 py-1 rounded bg-amber-400/10 whitespace-nowrap">
-                     {isTemplateView ? 'TMPLT' : node.dayOfWeek.replace('w1_', 'W1 ').replace('w2_', 'W2 ').toUpperCase()}
+              {isTemplateView ? 'TMPLT' : node.dayOfWeek.startsWith('day') ? node.dayOfWeek.toUpperCase().replace('DAY', 'DAY ') : node.dayOfWeek.replace('w1_', 'W1 ').replace('w2_', 'W2 ').toUpperCase()}
                   </span>
-                  {isTemplateView ? (
+                  {isTemplateView || (splitMode === 'days') ? (
                      <input 
                         type="text" 
                         value={node.name} 
                         onChange={(e) => updateBlockName(node.id, e.target.value)} 
+                        placeholder={node.dayOfWeek?.startsWith('day') ? `Day ${node.dayOfWeek.replace('day', '')} name (e.g. Push, Pull, Legs)` : ''}
                         className="bg-transparent border-b border-white/0 focus:border-amber-400 outline-none text-white px-1 font-black text-lg w-full max-w-sm transition-colors hover:border-white/20"
                      />
                   ) : (
@@ -3263,6 +3442,34 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
         </Modal>
       )}
         </>
+      )}
+
+      {/* Save Split Name Modal */}
+      {showSaveSplitModal && (
+        <Modal open={showSaveSplitModal} onClose={() => setShowSaveSplitModal(false)} title="📤 Save Full Split Template">
+          <div className="space-y-4">
+            <p className="text-sm text-zinc-400">
+              {t("Give this split a name so you can import it for other clients.")}
+            </p>
+            <Field
+              label={t("Split Name")}
+              value={saveSplitName}
+              onChange={setSaveSplitName}
+              placeholder={t("e.g. Push/Pull/Legs 4-Day")}
+              autoFocus
+            />
+            <div className="flex gap-2 justify-end pt-2 border-t border-white/5">
+              <Btn variant="outline" onClick={() => setShowSaveSplitModal(false)}>{t("Cancel")}</Btn>
+              <Btn
+                onClick={doExportFullSplit}
+                disabled={!saveSplitName.trim()}
+                className="disabled:opacity-40"
+              >
+                💾 {t("Save Template")}
+              </Btn>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   )
@@ -4357,6 +4564,9 @@ export function ExerciseView({ plan, user }) {
     { id: 'fri', label: 'Fri', full: 'Friday' }
   ], [])
 
+  // Day-based mode detection
+  const isDayBased = plan?.training?.some(s => s.dayOfWeek?.startsWith('day'))
+
   // Cycle Phase calculation
   const is14Day = plan?.training?.some(s => s.dayOfWeek?.startsWith('w1_') || s.dayOfWeek?.startsWith('w2_'));
   
@@ -4371,10 +4581,66 @@ export function ExerciseView({ plan, user }) {
     return isWeek2 ? 'w2_' : 'w1_';
   }, [is14Day, user?.subscription_start, user?.created_at])
 
+  // Completed days tracking for day-based mode
+  const [completedDaysThisWeek, setCompletedDaysThisWeek] = useState({})
+  const [viewingCompletedDay, setViewingCompletedDay] = useState(null) // { dayId, logs, session }
+  
+  // Get week boundaries (Saturday to Friday)
+  const getWeekBounds = () => {
+    const now = new Date()
+    const dayOfWeek = now.getDay() // 0=Sun, 6=Sat
+    const diffToSat = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1)
+    const weekStart = new Date(now)
+    weekStart.setDate(now.getDate() + diffToSat)
+    weekStart.setHours(0, 0, 0, 0)
+    const weekEnd = new Date(weekStart)
+    weekEnd.setDate(weekStart.getDate() + 7)
+    return { weekStart, weekEnd }
+  }
+
+  // Fetch completed sessions this week for day-based mode
+  useEffect(() => {
+    if (!isDayBased || !plan?.id) return
+    const fetchCompleted = async () => {
+      const { weekStart, weekEnd } = getWeekBounds()
+      const { data } = await supabase
+        .from('training_sessions')
+        .select('*')
+        .eq('client_id', plan.id)
+        .not('completed_at', 'is', null)
+        .gte('started_at', weekStart.toISOString())
+        .lt('started_at', weekEnd.toISOString())
+      const map = {}
+      if (data) {
+        data.forEach(s => {
+          if (s.day_of_week?.startsWith('day')) {
+            map[s.day_of_week] = s
+          }
+        })
+      }
+      setCompletedDaysThisWeek(map)
+    }
+    fetchCompleted()
+  }, [isDayBased, plan?.id])
+
   const [activeDayId, setActiveDayId] = useState(() => {
+    if (isDayBased) {
+      // Default to 'day1' — will be updated once completion data loads
+      return 'day1'
+    }
     const today = new Date().toLocaleDateString('en-US', { weekday: 'short' }).toLowerCase()
     return WEEK_DEF.find(d => d.id === today) ? today : 'sat'
   })
+
+  // Auto-select first incomplete day once completion data loads
+  useEffect(() => {
+    if (!isDayBased) return
+    const dayBlocks = (plan?.training || []).filter(s => s.dayOfWeek?.startsWith('day'))
+    const firstIncomplete = dayBlocks.find(b => !completedDaysThisWeek[b.dayOfWeek])
+    if (firstIncomplete && !activeSession) {
+      setActiveDayId(firstIncomplete.dayOfWeek)
+    }
+  }, [completedDaysThisWeek, isDayBased])
   
   // --- localStorage keys ---
   const SESSION_KEY = plan?.id ? `atf_session_${plan.id}` : null
@@ -4493,6 +4759,13 @@ export function ExerciseView({ plan, user }) {
     return () => document.removeEventListener('visibilitychange', handleVisibility)
   }, [activeSession])
 
+  // --- 4-hour max session auto-close ---
+  useEffect(() => {
+    if (activeSession && sessionTimer >= MAX_SESSION_SECONDS) {
+      doFinishSession(true)
+    }
+  }, [sessionTimer, activeSession])
+
   // --- Retry queue for failed exercise log saves ---
   const retryPendingLogs = async () => {
     if (!RETRY_KEY) return
@@ -4571,15 +4844,29 @@ export function ExerciseView({ plan, user }) {
      }
   })
 
-  const mappedDays = useMemo(() => WEEK_DEF.map((wd, i) => {
-    const targetId = currentPhasePrefix ? `${currentPhasePrefix}${wd.id}` : wd.id;
-    let match = flatDays.find(d => d.dayOfWeek === targetId)
-    return {
-      ...wd,
-      dayData: match || null,
-      type: match?.type || 'rest'
+  // Build mappedDays differently for day-based vs weekly mode
+  const mappedDays = useMemo(() => {
+    if (isDayBased) {
+      return flatDays.filter(d => d.dayOfWeek?.startsWith('day')).map((d, i) => ({
+        id: d.dayOfWeek,
+        label: d.name || `Day ${i + 1}`,
+        full: d.name || `Day ${i + 1}`,
+        dayData: d,
+        type: d.type,
+        isCompleted: !!completedDaysThisWeek[d.dayOfWeek]
+      }))
     }
-  }), [flatDays, WEEK_DEF, currentPhasePrefix])
+    return WEEK_DEF.map((wd, i) => {
+      const targetId = currentPhasePrefix ? `${currentPhasePrefix}${wd.id}` : wd.id;
+      let match = flatDays.find(d => d.dayOfWeek === targetId)
+      return {
+        ...wd,
+        dayData: match || null,
+        type: match?.type || 'rest',
+        isCompleted: false
+      }
+    })
+  }, [flatDays, WEEK_DEF, currentPhasePrefix, isDayBased, completedDaysThisWeek])
 
   const activeDay = mappedDays.find(d => d.id === activeDayId)
   const exercises = activeDay?.dayData?.exercises || []
@@ -4641,9 +4928,33 @@ export function ExerciseView({ plan, user }) {
 
   // --- Incomplete workout confirmation state ---
   const [showFinishConfirm, setShowFinishConfirm] = useState(false)
+  const [showCooldownModal, setShowCooldownModal] = useState(false)
+  const [cooldownUntil, setCooldownUntil] = useState(null)
+  const MAX_SESSION_SECONDS = 4 * 60 * 60 // 4 hours
+  const COOLDOWN_HOURS = 12
 
   // --- Session Control Handlers ---
   const handleStartSession = async () => {
+    // 12-hour cooldown check
+    try {
+      const { data: recentSessions } = await supabase
+        .from('training_sessions')
+        .select('started_at')
+        .eq('client_id', plan.id)
+        .order('started_at', { ascending: false })
+        .limit(1)
+      if (recentSessions && recentSessions.length > 0) {
+        const lastStart = new Date(recentSessions[0].started_at)
+        const hoursSince = (Date.now() - lastStart.getTime()) / (1000 * 60 * 60)
+        if (hoursSince < COOLDOWN_HOURS) {
+          const nextAvailable = new Date(lastStart.getTime() + COOLDOWN_HOURS * 60 * 60 * 1000)
+          setCooldownUntil(nextAvailable)
+          setShowCooldownModal(true)
+          return
+        }
+      }
+    } catch (e) { console.error('Cooldown check failed', e) }
+
     const now = new Date()
     setActiveSession({ dayId: activeDayId, startTime: now })
     setSessionTimer(0)
@@ -4670,17 +4981,31 @@ export function ExerciseView({ plan, user }) {
     }
   }
 
-  const doFinishSession = async () => {
+  const doFinishSession = async (isAutoClose = false) => {
     setShowFinishConfirm(false)
     const startTimeISO = activeSession.startTime instanceof Date ? activeSession.startTime.toISOString() : activeSession.startTime
+    
+    // Calculate skipped exercises for coach notification
+    const skippedExercises = exercises.filter(ex => {
+      const todayStr = new Date().toISOString().split('T')[0]
+      const hist = exerciseHistory[ex.id]?.[todayStr]
+      const prescribedSets = parseInt(ex.sets) || 1
+      return !(Array.isArray(hist) && hist.filter(s => s && s.done).length >= prescribedSets)
+    }).map(ex => ex.name)
+    
     try {
       // Update the existing session row (inserted on start)
+      const updatePayload = {
+        completed_at: new Date().toISOString(),
+        duration_seconds: sessionTimer,
+        exercises_done: doneCount
+      }
+      // Add skipped exercises info for coach visibility
+      if (skippedExercises.length > 0) {
+        updatePayload.skipped_exercises = skippedExercises
+      }
       await supabase.from('training_sessions')
-        .update({
-          completed_at: new Date().toISOString(),
-          duration_seconds: sessionTimer,
-          exercises_done: doneCount
-        })
+        .update(updatePayload)
         .eq('client_id', plan.id)
         .eq('started_at', startTimeISO)
     } catch (e) { console.error('Session finalize failed', e) }
@@ -4688,12 +5013,37 @@ export function ExerciseView({ plan, user }) {
     // Retry any pending exercise logs before closing
     await retryPendingLogs()
     
-    alert(`Great job! Session completed in ${formatTime(sessionTimer)}.`)
+    if (isAutoClose) {
+      alert(t('Session ended automatically after 4 hours. Great effort! 💪'))
+    } else {
+      alert(`Great job! Session completed in ${formatTime(sessionTimer)}.`)
+    }
     setActiveSession(null)
     setSessionTimer(0)
     setUnlockedExId(null)
     // Clear persisted inputs for this day
     if (INPUTS_KEY) localStorage.removeItem(INPUTS_KEY)
+    
+    // Refresh completed days for day-based mode
+    if (isDayBased) {
+      const { weekStart, weekEnd } = getWeekBounds()
+      const { data } = await supabase
+        .from('training_sessions')
+        .select('*')
+        .eq('client_id', plan.id)
+        .not('completed_at', 'is', null)
+        .gte('started_at', weekStart.toISOString())
+        .lt('started_at', weekEnd.toISOString())
+      const map = {}
+      if (data) {
+        data.forEach(s => {
+          if (s.day_of_week?.startsWith('day')) {
+            map[s.day_of_week] = s
+          }
+        })
+      }
+      setCompletedDaysThisWeek(map)
+    }
   }
 
   // --- Database Save Set Logic ---
@@ -4816,27 +5166,86 @@ export function ExerciseView({ plan, user }) {
         </div>
       )}
       
-      {/* 7-DAY WEEKLY NAV */}
+      {/* DAY NAVIGATION TABS */}
       {mappedDays.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide snap-x">
-          {mappedDays.map(d => {
-            const isCompleted = d.type !== 'rest' && exercises.length > 0 && doneCount === exercises.length // Basic naive completion check for UI
+        <div className={`flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide snap-x`}>
+          {mappedDays.map((d, i) => {
+            const isDayComplete = isDayBased ? d.isCompleted : false
+            const isActive = activeDayId === d.id
+            const isDisabled = !!activeSession && activeSession.dayId !== d.id
+
+            const handleDayClick = async () => {
+              if (activeSession) return
+              // Day-based completed day: show read-only log view
+              if (isDayBased && isDayComplete && !isActive) {
+                const session = completedDaysThisWeek[d.id]
+                if (session) {
+                  const sessionDate = session.started_at?.split('T')[0]
+                  const { data: logs } = await supabase
+                    .from('exercise_logs')
+                    .select('*')
+                    .eq('client_id', plan.id)
+                    .eq('logged_at', sessionDate)
+                    .order('created_at', { ascending: true })
+                  setViewingCompletedDay({
+                    dayId: d.id,
+                    dayName: d.label || d.full,
+                    session,
+                    logs: logs || [],
+                    exercises: d.dayData?.exercises || []
+                  })
+                }
+                return
+              }
+              setViewingCompletedDay(null)
+              setActiveDayId(d.id)
+            }
+
             return (
               <button
                 key={d.id}
-                onClick={() => !activeSession && setActiveDayId(d.id)}
-                disabled={!!activeSession && activeSession.dayId !== d.id}
-                className={`snap-start min-w-[70px] flex-shrink-0 flex flex-col items-center justify-center py-3 px-2 rounded-2xl border transition-all ${
-                  activeDayId === d.id
+                onClick={handleDayClick}
+                disabled={isDisabled}
+                className={`snap-start flex-shrink-0 flex flex-col items-center justify-center py-3 rounded-2xl border transition-all ${
+                  isDayBased ? 'min-w-[80px] px-3' : 'min-w-[70px] px-2'
+                } ${
+                  isActive && !isDayComplete
                     ? 'border-transparent bg-amber-500 text-black shadow-lg shadow-amber-500/20'
-                    : 'bg-zinc-900 border-white/6 text-zinc-400 hover:bg-white/5'
-                } ${!!activeSession && activeSession.dayId !== d.id ? 'opacity-30 cursor-not-allowed' : ''}`}
+                    : isDayComplete
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-md shadow-emerald-500/10'
+                      : 'bg-zinc-900 border-white/6 text-zinc-400 hover:bg-white/5'
+                } ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
               >
-                <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">{d.label}</span>
-                <span className="text-xl">{d.type === 'workout' ? '🏋️' : d.type === 'active_resting' ? '🏃‍♂️' : '🛌'}</span>
+                {isDayBased ? (
+                  <>
+                    <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-0.5">
+                      {d.dayData?.dayOfWeek?.replace('day', 'Day ')}
+                    </span>
+                    <span className={`text-xs font-bold truncate max-w-[72px] ${isDayComplete ? 'text-emerald-300' : ''}`}>
+                      {d.label}
+                    </span>
+                    {isDayComplete && <span className="text-sm mt-0.5">✅</span>}
+                    {!isDayComplete && d.type === 'workout' && <span className="text-sm mt-0.5">🏋️</span>}
+                    {!isDayComplete && d.type !== 'workout' && <span className="text-sm mt-0.5">🛌</span>}
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">{d.label}</span>
+                    <span className="text-xl">{d.type === 'workout' ? '🏋️' : d.type === 'active_resting' ? '🏃‍♂️' : '🛌'}</span>
+                  </>
+                )}
               </button>
             )
           })}
+        </div>
+      )}
+
+      {/* All days completed banner (day-based) */}
+      {isDayBased && mappedDays.length > 0 && mappedDays.every(d => d.isCompleted) && (
+        <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 text-center animate-fade-in mb-4">
+          <span className="text-3xl block mb-2">🎉</span>
+          <h3 className="text-lg font-black text-emerald-400">{t("Week Complete!")}</h3>
+          <p className="text-sm text-zinc-400 mt-1">{t("You've crushed all your training days this week. Rest up and come back stronger!")}</p>
         </div>
       )}
 
@@ -5143,14 +5552,14 @@ export function ExerciseView({ plan, user }) {
           <div className="w-full max-w-sm bg-zinc-900 border border-white/10 rounded-3xl p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-5">
               <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-3">
-                <span className="text-3xl">⚠️</span>
+                <span className="text-3xl">💪</span>
               </div>
-              <h3 className="text-xl font-black text-white mb-1">{t("Incomplete Workout")}</h3>
-              <p className="text-sm text-zinc-400">{t("You haven't finished all your exercises yet.")}</p>
+              <h3 className="text-xl font-black text-white mb-1">{t("You're Almost There!")}</h3>
+              <p className="text-sm text-zinc-400">{t("Don't give up now! You've come this far — finish strong!")}</p>
             </div>
 
             {/* Progress summary */}
-            <div className="bg-black/40 rounded-2xl p-4 border border-white/5 mb-5">
+            <div className="bg-black/40 rounded-2xl p-4 border border-white/5 mb-4">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t("Progress")}</span>
                 <span className="text-sm font-black text-amber-400">{doneCount}/{exercises.length} {t("exercises")}</span>
@@ -5184,20 +5593,156 @@ export function ExerciseView({ plan, user }) {
               </div>
             </div>
 
+            {/* 12h lockout disclaimer */}
+            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 mb-5 flex items-start gap-2">
+              <span className="text-sm mt-0.5">⚠️</span>
+              <p className="text-[11px] text-red-300 font-bold leading-relaxed">
+                {t("If you end this session now, you won't be able to start a new one for the next 12 hours. Your coach will also be notified of any skipped exercises.")}
+              </p>
+            </div>
+
             {/* Action buttons */}
             <div className="flex gap-3">
               <button
                 onClick={() => setShowFinishConfirm(false)}
-                className="flex-1 py-3 rounded-xl border border-white/10 text-sm font-black text-white hover:bg-white/5 transition-all"
+                className="flex-1 py-3 rounded-xl text-sm font-black text-white hover:brightness-110 transition-all shadow-lg shadow-emerald-500/20"
+                style={{ background: 'linear-gradient(135deg, #10b981, #059669)' }}
               >
-                {t("Continue Workout")}
+                {t("💪 Keep Going!")}
               </button>
               <button
                 onClick={doFinishSession}
-                className="flex-1 py-3 rounded-xl bg-red-500 text-sm font-black text-white hover:bg-red-600 transition-all shadow-lg shadow-red-500/20"
+                className="flex-1 py-3 rounded-xl bg-zinc-800 border border-white/10 text-sm font-black text-zinc-400 hover:text-red-400 hover:border-red-500/30 transition-all"
               >
                 {t("End Anyway")}
               </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* 12-Hour Cooldown Modal */}
+      {showCooldownModal && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setShowCooldownModal(false)}>
+          <div className="w-full max-w-sm bg-zinc-900 border border-white/10 rounded-3xl p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="text-center mb-5">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-3">
+                <span className="text-3xl">⏳</span>
+              </div>
+              <h3 className="text-xl font-black text-white mb-1">{t("Recovery Time")}</h3>
+              <p className="text-sm text-zinc-400">{t("You can only start one session every 12 hours. Rest up and come back stronger!")}</p>
+            </div>
+
+            <div className="bg-black/40 rounded-2xl p-4 border border-white/5 mb-5 text-center">
+              <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2">{t("Next session available at")}</p>
+              <p className="text-2xl font-black text-amber-400" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                {cooldownUntil ? cooldownUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--'}
+              </p>
+              <p className="text-xs text-zinc-500 mt-1">
+                {cooldownUntil ? cooldownUntil.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) : ''}
+              </p>
+            </div>
+
+            <button
+              onClick={() => setShowCooldownModal(false)}
+              className="w-full py-3 rounded-xl text-sm font-black text-white transition-all shadow-lg"
+              style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', boxShadow: '0 4px 20px rgba(245,158,11,0.3)' }}
+            >
+              {t("Got it 👍")}
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
+      {/* Completed Day Read-Only Log View */}
+      {viewingCompletedDay && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setViewingCompletedDay(null)}>
+          <div className="w-full max-w-md bg-zinc-900 border border-white/10 rounded-3xl p-6 shadow-2xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            {/* Header */}
+            <div className="flex items-start justify-between mb-5">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-2xl">💪</span>
+                  <h3 className="text-xl font-black text-emerald-400">{t("Great work!")}</h3>
+                </div>
+                <p className="text-base font-black text-white">{viewingCompletedDay.dayName}</p>
+                {viewingCompletedDay.session && (
+                  <div className="flex items-center gap-3 mt-2">
+                    <span className="text-xs text-zinc-400">
+                      {new Date(viewingCompletedDay.session.started_at).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}
+                    </span>
+                    {viewingCompletedDay.session.duration_seconds && (
+                      <span className="text-xs font-bold text-amber-400">
+                        ⏱ {Math.floor(viewingCompletedDay.session.duration_seconds / 60)}:{(viewingCompletedDay.session.duration_seconds % 60).toString().padStart(2, '0')}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => setViewingCompletedDay(null)}
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-white transition text-lg flex-shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Completion stats */}
+            {viewingCompletedDay.session && (
+              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 mb-4 flex items-center justify-between">
+                <span className="text-xs font-black text-emerald-400 uppercase tracking-widest">{t("Completed")}</span>
+                <span className="text-sm font-black text-white">
+                  {viewingCompletedDay.session.exercises_done || 0}/{viewingCompletedDay.session.exercises_total || 0} {t("exercises")}
+                </span>
+              </div>
+            )}
+
+            {/* Exercise logs */}
+            <div className="flex-1 overflow-y-auto custom-scrollbar space-y-3">
+              {viewingCompletedDay.logs.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-zinc-500 font-bold">{t("No sets were logged for this session")}</p>
+                </div>
+              ) : (() => {
+                // Group logs by exercise_id
+                const grouped = {}
+                viewingCompletedDay.logs.forEach(log => {
+                  if (!grouped[log.exercise_id]) grouped[log.exercise_id] = []
+                  grouped[log.exercise_id].push(log)
+                })
+                // Build exercise name map
+                const nameMap = {}
+                viewingCompletedDay.exercises.forEach(ex => {
+                  if (ex.id && ex.name) nameMap[ex.id] = ex.name
+                })
+                return Object.entries(grouped).map(([exId, logs], idx) => (
+                  <div key={exId} className="bg-black/30 rounded-2xl p-4 border border-white/5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black bg-emerald-500/15 text-emerald-400">
+                          {idx + 1}
+                        </div>
+                        <h4 className="text-sm font-black text-white">{nameMap[exId] || exId}</h4>
+                      </div>
+                      <span className="text-[10px] font-bold text-zinc-500 bg-white/5 px-2 py-0.5 rounded-lg">
+                        {logs.length} {t("sets")}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {logs.map((log, sIdx) => (
+                        <div key={log.id || sIdx} className="bg-white/5 rounded-xl px-3 py-2 border border-white/5">
+                          <div className="text-[10px] font-black text-zinc-500 mb-0.5">S{sIdx + 1}</div>
+                          <div className="text-sm font-black text-white">
+                            {log.weight}<span className="text-zinc-500 text-xs">{log.unit || 'kg'}</span>
+                            <span className="text-zinc-400 font-medium"> × {log.reps}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              })()}
             </div>
           </div>
         </div>,

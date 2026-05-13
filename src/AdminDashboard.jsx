@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { S, Tag, Btn, Field, AdminDietTab, AdminTrainingTab } from './App';
-import { AvatarCircle, getInitials } from './clientPortal';
+import { AvatarCircle, getInitials, LeaderboardView } from './clientPortal';
 import { useTranslation } from './translations';
 import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
@@ -75,6 +75,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
     { id: t('grocery'), icon: t('🛒'), label: t("Grocery Prices") },
     { id: t('photos'), icon: t('📸'), label: t("Photo Progression") },
     { id: t('ai'), icon: t('✨'), label: t("AI Hub") },
+    { id: t('leaderboard'), icon: t('🏆'), label: t("Leaderboard") },
     { id: t('inbox'), icon: t('💬'), label: t("Inbox") },
     { id: t('profile'), icon: t('⚙️'), label: t("Profile") }
   ];
@@ -247,14 +248,16 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                           ? 'Ingredient Database'
                           : tab === 'library'
                             ? 'Template Library'
-                            : tab === 'grocery'
-                              ? 'Grocery Price Manager'
-                              : tab === 'educate'
-                                ? 'Resource Manager'
-                                  : tab === 'photos'
-                                    ? 'Photo Progression'
-                                    : tab === 'ai'
-                                      ? 'AI Hub'
+                            : tab === 'educate'
+                              ? 'Resource Manager'
+                              : tab === 'grocery'
+                                ? 'Grocery Price Manager'
+                                : tab === 'photos'
+                                  ? 'Photo Progression'
+                                  : tab === 'ai'
+                                    ? 'AI Hub'
+                                    : tab === 'leaderboard'
+                                      ? 'Leaderboard'
                                       : t('Communications Hub')}
               </h1>
             </div>
@@ -911,6 +914,13 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
           )}
 
           {/* AI HUB */}
+          {/* LEADERBOARD */}
+          {tab === 'leaderboard' && (
+            <div className="animate-fade-in">
+              <LeaderboardView />
+            </div>
+          )}
+
           {tab === 'ai' && (
             <div className="animate-fade-in">
               <AdminAITab clients={clients} plans={plans} setPlans={setPlans} />
@@ -3107,6 +3117,17 @@ function SessionsPanel({ clients, plans }) {
 
   const liveSessions = sessions.filter(s => !s.completed_at);
 
+  // Clients missing today (have a training plan but no session today)
+  const todayStr = new Date().toISOString().split('T')[0];
+  const clientsWithSessionToday = new Set(
+    sessions.filter(s => s.started_at && s.started_at.startsWith(todayStr)).map(s => s.client_id)
+  );
+  const missingToday = clients.filter(c => {
+    const hasPlan = plans.find(p => p.id === c.id);
+    const hasTraining = hasPlan?.training && hasPlan.training.length > 0;
+    return hasTraining && !clientsWithSessionToday.has(c.id);
+  });
+
   return (
     <div className="space-y-6">
       {/* Stats + Filter Bar */}
@@ -3143,6 +3164,29 @@ function SessionsPanel({ clients, plans }) {
           ))}
         </div>
       </div>
+
+      {/* Missing Today Banner */}
+      {!loading && dateFilter === 'today' && missingToday.length > 0 && (
+        <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-5 animate-fade-in">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+              <span className="text-sm">⚠️</span>
+            </div>
+            <div>
+              <h4 className="text-sm font-black text-amber-400 uppercase tracking-widest">{t('Missing Today')}</h4>
+              <p className="text-[10px] text-zinc-500 font-bold">{missingToday.length} {t('clients haven\'t trained today')}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {missingToday.map(c => (
+              <div key={c.id} className="flex items-center gap-2 bg-black/30 rounded-xl px-3 py-2 border border-white/5">
+                <AvatarCircle user={c} size={28} />
+                <span className="text-xs font-bold text-zinc-300">{c.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Loading */}
       {loading && (
@@ -3260,6 +3304,16 @@ function SessionsPanel({ clients, plans }) {
                             background: isLive ? '#10b981' : (session.exercises_done >= session.exercises_total ? '#10b981' : '#f59e0b')
                           }}
                         />
+                      </div>
+                    )}
+
+                    {/* Skipped exercises warning */}
+                    {session.skipped_exercises && session.skipped_exercises.length > 0 && (
+                      <div className="mt-2 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20">
+                        <span className="text-xs">⚠️</span>
+                        <p className="text-[10px] font-bold text-red-400 truncate">
+                          {t('Skipped:')} {session.skipped_exercises.join(', ')}
+                        </p>
                       </div>
                     )}
                   </div>
