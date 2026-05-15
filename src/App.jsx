@@ -5456,9 +5456,11 @@ export function ExerciseView({ plan, user }) {
                             </div>
                             
                             {ex.notes && <p className="text-xs text-zinc-500 italic mb-2">{ex.notes}</p>}
+                          </div>
+                        </div>
                             
-                            {/* Validation & Multi-Set Logs */}
-                            <div className="mt-4 space-y-2 bg-black/40 rounded-xl p-3 border border-white/5 relative shadow-inner">
+                        {/* Validation & Multi-Set Logs */}
+                        <div className="mt-4 space-y-2 bg-black/40 rounded-xl p-3 border border-white/5 relative shadow-inner">
                               {!activeSession && !isDone && (
                                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-sm rounded-xl">
                                   <span className="text-sm font-black text-zinc-400 uppercase tracking-widest flex items-center gap-2 drop-shadow-lg">
@@ -5505,94 +5507,106 @@ export function ExerciseView({ plan, user }) {
                                 }
 
                                 return (
-                                  <div key={sIdx} className="flex flex-col sm:flex-row sm:items-center gap-2 bg-white/5 border border-white/4 rounded-xl p-3 sm:p-2 relative shadow-inner">
-                                    <div className="flex items-center justify-between sm:w-auto w-full">
-                                      <div className={`w-8 sm:w-6 text-center text-[11px] sm:text-[10px] font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
+                                  <div key={sIdx} className="bg-white/5 border border-white/4 rounded-xl p-3 sm:p-4 relative shadow-inner flex flex-col gap-3">
+                                    <div className="flex items-start gap-3">
+                                      {/* Set Indicator */}
+                                      <div className={`w-6 mt-5 text-center text-[12px] font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
                                         S{sIdx + 1}
                                       </div>
-                                      {isPrevSetDone && !setData.done && prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (
-                                        <div className="sm:hidden text-[10px] text-zinc-400 font-bold bg-black/40 px-2 py-0.5 rounded border border-white/5">
-                                          {t("Prev:")} {prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}
+                                      
+                                      {/* Inputs Container */}
+                                      <div className="flex-1 flex flex-col gap-2">
+                                        <div className="flex gap-3">
+                                          {/* Weight 50% */}
+                                          <div className="flex-1 flex flex-col gap-1.5">
+                                            <div className="flex justify-between items-center px-1 h-8">
+                                              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">{t("Weight")}</span>
+                                              <button
+                                                onClick={() => {
+                                                  if (isRowLocked) return;
+                                                  setInputs(p => {
+                                                    const next = { ...p }
+                                                    next[ex.id][sIdx].unit = (setData.unit || 'kg') === 'kg' ? 'lbs' : 'kg'
+                                                    return next
+                                                  })
+                                                }}
+                                                disabled={isRowLocked}
+                                                className={`flex items-center rounded-lg p-0.5 text-[11px] font-black tracking-wider transition-colors ${
+                                                  isRowLocked ? 'bg-black/30 text-zinc-600 cursor-not-allowed border border-white/5' : 'bg-black/40 text-zinc-400 border border-white/10 cursor-pointer shadow-inner'
+                                                }`}
+                                              >
+                                                <span className={`px-2 py-1 rounded-md transition-all ${(!setData.unit || setData.unit === 'kg') ? 'bg-amber-500 text-black shadow-sm' : 'hover:text-white'}`}>KG</span>
+                                                <span className={`px-2 py-1 rounded-md transition-all ${setData.unit === 'lbs' ? 'bg-amber-500 text-black shadow-sm' : 'hover:text-white'}`}>LB</span>
+                                              </button>
+                                            </div>
+                                            <input 
+                                              type="number" 
+                                              placeholder="0" 
+                                              disabled={isRowLocked}
+                                              className={`w-full px-3 py-2.5 text-sm rounded-xl border focus:outline-none transition-colors ${
+                                                isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-700 focus:border-amber-400 border-white/10 shadow-inner'
+                                              }`}
+                                              value={setData.weight}
+                                              onChange={e => setInputs(p => {
+                                                const next = { ...p }
+                                                next[ex.id][sIdx].weight = e.target.value
+                                                return next
+                                              })}
+                                            />
+                                          </div>
+
+                                          {/* Reps 50% */}
+                                          <div className="flex-1 flex flex-col gap-1.5">
+                                            <div className="flex items-center px-1 h-8">
+                                              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">{t("Reps")}</span>
+                                            </div>
+                                            <input 
+                                              type="number" 
+                                              placeholder="0" 
+                                              disabled={isRowLocked}
+                                              className={`w-full px-3 py-2.5 text-sm rounded-xl border focus:outline-none transition-colors ${
+                                                isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-700 focus:border-amber-400 border-white/10 shadow-inner'
+                                              }`}
+                                              value={setData.reps}
+                                              onChange={e => setInputs(p => {
+                                                const next = { ...p }
+                                                next[ex.id][sIdx].reps = e.target.value
+                                                return next
+                                              })}
+                                            />
+                                          </div>
                                         </div>
-                                      )}
+
+                                        {/* Previous History */}
+                                        {isPrevSetDone && !setData.done && prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (
+                                          <div className="text-[11px] text-zinc-400 font-medium px-1 mt-1">
+                                            {t("Prev:")} <strong className="text-zinc-300">{prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}</strong>
+                                          </div>
+                                        )}
+                                      </div>
                                     </div>
                                     
-                                    <div className="flex items-center gap-2 w-full sm:w-auto">
-                                      <input 
-                                        type="number" 
-                                        placeholder={t("Weight")} 
-                                        disabled={isRowLocked}
-                                        className={`flex-1 sm:w-16 px-2 py-2 sm:py-1.5 text-sm sm:text-xs rounded-lg border focus:outline-none transition-colors ${
-                                          isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-500 focus:border-amber-400 border-white/10'
-                                        }`}
-                                        value={setData.weight}
-                                        onChange={e => setInputs(p => {
-                                          const next = { ...p }
-                                          next[ex.id][sIdx].weight = e.target.value
-                                          return next
-                                        })}
-                                      />
-                                      <select
-                                        disabled={isRowLocked}
-                                        className={`text-xs sm:text-[10px] border rounded-lg px-1 py-2 sm:py-1 focus:outline-none ${
-                                           isRowLocked ? 'bg-black/30 border-white/5 text-zinc-600 cursor-not-allowed' : 'bg-zinc-800 border-white/10 text-zinc-300'
-                                        }`}
-                                        value={setData.unit || 'kg'}
-                                        onChange={e => setInputs(p => {
-                                          const next = { ...p }
-                                          next[ex.id][sIdx].unit = e.target.value
-                                          return next
-                                        })}
-                                      >
-                                        <option value="kg">{t("kg")}</option>
-                                        <option value="lbs">{t("lbs")}</option>
-                                      </select>
-                                      <input 
-                                        type="number" 
-                                        placeholder="Reps" 
-                                        disabled={isRowLocked}
-                                        className={`w-16 sm:w-12 px-2 py-2 sm:py-1.5 text-sm sm:text-xs rounded-lg border focus:outline-none transition-colors ${
-                                          isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-500 focus:border-amber-400 border-white/10'
-                                        }`}
-                                        value={setData.reps}
-                                        onChange={e => setInputs(p => {
-                                          const next = { ...p }
-                                          next[ex.id][sIdx].reps = e.target.value
-                                          return next
-                                        })}
-                                      />
-                                    </div>
-                                    
-                                    <div className="hidden sm:flex flex-1 items-center px-2">
-                                      {isPrevSetDone && !setData.done && prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (
-                                        <div className="text-[10px] text-zinc-400 font-bold bg-black/40 px-2 py-0.5 rounded border border-white/5">
-                                          {t("Prev:")} {prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}
-                                        </div>
-                                      )}
-                                    </div>
-                                    
+                                    {/* Log Set Button */}
                                     <button
                                       onClick={() => saveSingleSet(ex.id, sIdx, ex.restTime)}
                                       disabled={savingEx === `${ex.id}_${sIdx}` || setData.done || !canSave}
-                                      className={`w-full sm:w-auto px-4 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-black transition-all shadow-md ${
+                                      className={`w-full px-4 py-3 sm:py-2.5 rounded-xl text-sm font-black transition-all shadow-md ${
                                         setData.done 
                                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed' 
                                           : !canSave
                                             ? 'bg-zinc-800 text-zinc-600 cursor-not-allowed border border-white/5 shadow-none'
-                                            : 'bg-amber-400 text-zinc-900 shadow-amber-400/20 hover:scale-105 active:scale-95'
+                                            : 'bg-amber-400 text-zinc-900 shadow-amber-400/20 hover:scale-102 active:scale-95'
                                       }`}
                                     >
                                       {savingEx === `${ex.id}_${sIdx}` ? '...' : setData.done ? '✓ Done' : 'Log Set'}
                                     </button>
                                   </div>
                                 )
-                              })}
+                                })}
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
+                          )
+                        })}
                 </div>
               </div>
             </div>
