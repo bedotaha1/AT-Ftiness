@@ -2,6 +2,7 @@ import './App.css'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useTranslation } from './translations.jsx';
 import { createPortal } from 'react-dom'
+import confetti from 'canvas-confetti'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import logoPremium from './assets/Neon _AT_ Fitness logo design.png'
 import { LoginPage } from './Login'
@@ -4733,7 +4734,9 @@ export function ExerciseView({ plan, user }) {
   useEffect(() => {
     if (activeSession) {
       // Immediately recalculate elapsed time
-      const startMs = activeSession.startTime instanceof Date ? activeSession.startTime.getTime() : new Date(activeSession.startTime).getTime()
+      const startMs = activeSession.localTimerStart 
+        ? (activeSession.localTimerStart instanceof Date ? activeSession.localTimerStart.getTime() : new Date(activeSession.localTimerStart).getTime())
+        : (activeSession.startTime instanceof Date ? activeSession.startTime.getTime() : new Date(activeSession.startTime).getTime())
       setSessionTimer(Math.floor((Date.now() - startMs) / 1000))
       sessionTimerRef.current = setInterval(() => {
         setSessionTimer(Math.floor((Date.now() - startMs) / 1000))
@@ -4749,7 +4752,9 @@ export function ExerciseView({ plan, user }) {
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === 'visible' && activeSession) {
-        const startMs = activeSession.startTime instanceof Date ? activeSession.startTime.getTime() : new Date(activeSession.startTime).getTime()
+        const startMs = activeSession.localTimerStart 
+          ? (activeSession.localTimerStart instanceof Date ? activeSession.localTimerStart.getTime() : new Date(activeSession.localTimerStart).getTime())
+          : (activeSession.startTime instanceof Date ? activeSession.startTime.getTime() : new Date(activeSession.startTime).getTime())
         setSessionTimer(Math.floor((Date.now() - startMs) / 1000))
         // Also retry any pending exercise logs
         retryPendingLogs()
@@ -4937,26 +4942,32 @@ export function ExerciseView({ plan, user }) {
   const handleStartSession = async () => {
     // 12-hour cooldown check
     try {
-      const { data: recentSessions } = await supabase
-        .from('training_sessions')
-        .select('started_at')
-        .eq('client_id', plan.id)
-        .order('started_at', { ascending: false })
-        .limit(1)
-      if (recentSessions && recentSessions.length > 0) {
-        const lastStart = new Date(recentSessions[0].started_at)
-        const hoursSince = (Date.now() - lastStart.getTime()) / (1000 * 60 * 60)
-        if (hoursSince < COOLDOWN_HOURS) {
-          const nextAvailable = new Date(lastStart.getTime() + COOLDOWN_HOURS * 60 * 60 * 1000)
-          setCooldownUntil(nextAvailable)
-          setShowCooldownModal(true)
-          return
+      // Bypass cooldown for testing
+      const testEmails = ['abdulrahmantaha120@gmail.com', 'test@gamil.com']
+      if (testEmails.includes(plan?.email) || plan?.email?.includes('test')) {
+         // skip cooldown check for testing
+      } else {
+        const { data: recentSessions } = await supabase
+          .from('training_sessions')
+          .select('started_at')
+          .eq('client_id', plan.id)
+          .order('started_at', { ascending: false })
+          .limit(1)
+        if (recentSessions && recentSessions.length > 0) {
+          const lastStart = new Date(recentSessions[0].started_at)
+          const hoursSince = (Date.now() - lastStart.getTime()) / (1000 * 60 * 60)
+          if (hoursSince < COOLDOWN_HOURS) {
+            const nextAvailable = new Date(lastStart.getTime() + COOLDOWN_HOURS * 60 * 60 * 1000)
+            setCooldownUntil(nextAvailable)
+            setShowCooldownModal(true)
+            return
+          }
         }
       }
     } catch (e) { console.error('Cooldown check failed', e) }
 
     const now = new Date()
-    setActiveSession({ dayId: activeDayId, startTime: now })
+    setActiveSession({ dayId: activeDayId, startTime: now, localTimerStart: now })
     setSessionTimer(0)
     // Insert session row immediately so the coach can see it live
     try {
@@ -4970,6 +4981,26 @@ export function ExerciseView({ plan, user }) {
         completed_at: null
       })
     } catch (e) { console.error('Session start insert failed', e) }
+  }
+
+  const handleResumeSession = async (session) => {
+    setActiveDayId(session.day_of_week)
+    setViewingCompletedDay(null)
+    const now = new Date()
+    setActiveSession({ dayId: session.day_of_week, startTime: session.started_at, localTimerStart: now })
+    setSessionTimer(0)
+    
+    try {
+      await supabase.from('training_sessions')
+        .update({ completed_at: null })
+        .eq('id', session.id)
+    } catch (e) { console.error('Failed to resume session in DB', e) }
+    
+    setCompletedDaysThisWeek(prev => {
+      const next = { ...prev }
+      delete next[session.day_of_week]
+      return next
+    })
   }
 
   // Gate: check completion before finishing
@@ -5089,6 +5120,45 @@ export function ExerciseView({ plan, user }) {
         }).then(({ error: tlErr }) => { if (tlErr) console.error('training_logs insert error:', tlErr) })
       }
 
+      // Celebration logic
+      try {
+        const hist = exerciseHistory[exId]
+        if (hist) {
+          const pastDates = Object.keys(hist).filter(d => d !== todayStr).sort((a,b) => new Date(b) - new Date(a))
+          if (pastDates.length > 0) {
+            const prevSets = hist[pastDates[0]]
+            const prevSetData = prevSets[setIdx]
+            if (prevSetData && prevSetData.weight && prevSetData.reps) {
+              const curWeight = Number(setData.weight)
+              const curReps = parseInt(setData.reps)
+              const prevWeight = Number(prevSetData.weight)
+              const prevReps = parseInt(prevSetData.reps)
+              
+              if (curWeight > prevWeight && curReps >= prevReps * 0.4) {
+                const weightInc = Math.round(((curWeight - prevWeight) / prevWeight) * 100)
+                const repsDec = prevReps > curReps ? Math.round(((prevReps - curReps) / prevReps) * 100) : 0
+                
+                confetti({
+                  particleCount: 150,
+                  spread: 80,
+                  origin: { y: 0.6 },
+                  colors: ['#F59E0B', '#10B981', '#3B82F6']
+                })
+                
+                setTimeout(() => {
+                  if (curReps >= prevReps) {
+                    alert(`Insane! You increased the weight by ${weightInc}% and kept or increased the reps! Incredible progress! 🔥\n\nيا وحش! لقد قمت بزيادة الوزن بنسبة ${weightInc}% وحافظت على التكرارات أو زدتها! تقدم مذهل! 🔥`)
+                  } else {
+                    alert(`Great job! You increased the weight by ${weightInc}% with only ${repsDec}% decrease in reps, that's Insane! 💪\n\nعمل رائع! لقد زدت الوزن بنسبة ${weightInc}% مع انخفاض بنسبة ${repsDec}% فقط في التكرارات، هذا جنون! 💪`)
+                  }
+                }, 300)
+              }
+            }
+          }
+        }
+      } catch (e) { /* ignore celebration errors */ }
+
+      let nextInputs = {}
       setExerciseHistory(prev => {
         const next = JSON.parse(JSON.stringify(prev))
         if (!next[exId]) next[exId] = {}
@@ -5102,8 +5172,24 @@ export function ExerciseView({ plan, user }) {
         if (next[exId] && next[exId][setIdx]) {
           next[exId][setIdx] = { ...next[exId][setIdx], done: true }
         }
+        nextInputs = next
         return next
       })
+
+      // Auto-advance
+      const prescribedSets = parseInt(exercises.find(e => e.id === exId)?.sets) || 1
+      if (setIdx >= prescribedSets - 1) {
+        const curExIdx = exercises.findIndex(e => e.id === exId)
+        for (let i = curExIdx + 1; i < exercises.length; i++) {
+          const nextEx = exercises[i]
+          const nextPres = parseInt(nextEx.sets) || 1
+          const doneSets = nextInputs[nextEx.id]?.filter(s => s.done).length || 0
+          if (doneSets < nextPres) {
+            setUnlockedExId(nextEx.id)
+            break
+          }
+        }
+      }
 
       if (restTime && Number(restTime) > 0) {
         setTimer({ exId, seconds: Number(restTime), total: Number(restTime) })
@@ -5171,6 +5257,8 @@ export function ExerciseView({ plan, user }) {
         <div className={`flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide snap-x`}>
           {mappedDays.map((d, i) => {
             const isDayComplete = isDayBased ? d.isCompleted : false
+            const sessionData = isDayBased ? completedDaysThisWeek[d.id] : null
+            const isDayIncomplete = sessionData ? (sessionData.exercises_done < sessionData.exercises_total) : false
             const isActive = activeDayId === d.id
             const isDisabled = !!activeSession && activeSession.dayId !== d.id
 
@@ -5192,7 +5280,8 @@ export function ExerciseView({ plan, user }) {
                     dayName: d.label || d.full,
                     session,
                     logs: logs || [],
-                    exercises: d.dayData?.exercises || []
+                    exercises: d.dayData?.exercises || [],
+                    isIncomplete: isDayIncomplete
                   })
                 }
                 return
@@ -5211,9 +5300,11 @@ export function ExerciseView({ plan, user }) {
                 } ${
                   isActive && !isDayComplete
                     ? 'border-transparent bg-amber-500 text-black shadow-lg shadow-amber-500/20'
-                    : isDayComplete
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-md shadow-emerald-500/10'
-                      : 'bg-zinc-900 border-white/6 text-zinc-400 hover:bg-white/5'
+                    : isDayIncomplete
+                      ? 'border-red-500/50 bg-red-500/10 text-red-400 shadow-md shadow-red-500/10'
+                      : isDayComplete
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-md shadow-emerald-500/10'
+                        : 'bg-zinc-900 border-white/6 text-zinc-400 hover:bg-white/5'
                 } ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
               >
                 {isDayBased ? (
@@ -5401,60 +5492,89 @@ export function ExerciseView({ plan, user }) {
                                 const isPrevSetDone = sIdx === 0 || inputs[ex.id][sIdx - 1]?.done
                                 const isRowLocked = (!isPrevSetDone || setData.done) && !isDone
                                 const canSave = isPrevSetDone && !setData.done && setData.weight && setData.reps
+                                
+                                // Get previous workout's set data
+                                let prevSessionSet = null
+                                const hist = exerciseHistory[ex.id]
+                                if (hist) {
+                                  const todayStr = new Date().toISOString().split('T')[0]
+                                  const pastDates = Object.keys(hist).filter(d => d !== todayStr).sort((a,b) => new Date(b) - new Date(a))
+                                  if (pastDates.length > 0) {
+                                    prevSessionSet = hist[pastDates[0]][sIdx]
+                                  }
+                                }
 
                                 return (
-                                  <div key={sIdx} className="flex items-center gap-2 bg-white/5 border border-white/4 rounded-xl p-2 relative shadow-inner">
-                                    <div className={`w-6 text-center text-[10px] font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
-                                      S{sIdx + 1}
+                                  <div key={sIdx} className="flex flex-col sm:flex-row sm:items-center gap-2 bg-white/5 border border-white/4 rounded-xl p-3 sm:p-2 relative shadow-inner">
+                                    <div className="flex items-center justify-between sm:w-auto w-full">
+                                      <div className={`w-8 sm:w-6 text-center text-[11px] sm:text-[10px] font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
+                                        S{sIdx + 1}
+                                      </div>
+                                      {isPrevSetDone && !setData.done && prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (
+                                        <div className="sm:hidden text-[10px] text-zinc-400 font-bold bg-black/40 px-2 py-0.5 rounded border border-white/5">
+                                          {t("Prev:")} {prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}
+                                        </div>
+                                      )}
                                     </div>
-                                    <input 
-                                      type="number" 
-                                      placeholder={t("Weight")} 
-                                      disabled={isRowLocked}
-                                      className={`w-16 px-2 py-1.5 text-xs rounded-lg border focus:outline-none transition-colors ${
-                                        isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-500 focus:border-amber-400 border-white/10'
-                                      }`}
-                                      value={setData.weight}
-                                      onChange={e => setInputs(p => {
-                                        const next = { ...p }
-                                        next[ex.id][sIdx].weight = e.target.value
-                                        return next
-                                      })}
-                                    />
-                                    <select
-                                      disabled={isRowLocked}
-                                      className={`text-[10px] border rounded px-1 py-1 focus:outline-none ${
-                                         isRowLocked ? 'bg-black/30 border-white/5 text-zinc-600 cursor-not-allowed' : 'bg-zinc-800 border-white/10 text-zinc-300'
-                                      }`}
-                                      value={setData.unit || 'kg'}
-                                      onChange={e => setInputs(p => {
-                                        const next = { ...p }
-                                        next[ex.id][sIdx].unit = e.target.value
-                                        return next
-                                      })}
-                                    >
-                                      <option value="kg">{t("kg")}</option>
-                                      <option value="lbs">{t("lbs")}</option>
-                                    </select>
-                                    <input 
-                                      type="number" 
-                                      placeholder="Reps" 
-                                      disabled={isRowLocked}
-                                      className={`w-12 px-2 py-1.5 text-xs rounded-lg border focus:outline-none transition-colors ${
-                                        isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-500 focus:border-amber-400 border-white/10'
-                                      }`}
-                                      value={setData.reps}
-                                      onChange={e => setInputs(p => {
-                                        const next = { ...p }
-                                        next[ex.id][sIdx].reps = e.target.value
-                                        return next
-                                      })}
-                                    />
-                                    <div className="flex-1" />
+                                    
+                                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                                      <input 
+                                        type="number" 
+                                        placeholder={t("Weight")} 
+                                        disabled={isRowLocked}
+                                        className={`flex-1 sm:w-16 px-2 py-2 sm:py-1.5 text-sm sm:text-xs rounded-lg border focus:outline-none transition-colors ${
+                                          isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-500 focus:border-amber-400 border-white/10'
+                                        }`}
+                                        value={setData.weight}
+                                        onChange={e => setInputs(p => {
+                                          const next = { ...p }
+                                          next[ex.id][sIdx].weight = e.target.value
+                                          return next
+                                        })}
+                                      />
+                                      <select
+                                        disabled={isRowLocked}
+                                        className={`text-xs sm:text-[10px] border rounded-lg px-1 py-2 sm:py-1 focus:outline-none ${
+                                           isRowLocked ? 'bg-black/30 border-white/5 text-zinc-600 cursor-not-allowed' : 'bg-zinc-800 border-white/10 text-zinc-300'
+                                        }`}
+                                        value={setData.unit || 'kg'}
+                                        onChange={e => setInputs(p => {
+                                          const next = { ...p }
+                                          next[ex.id][sIdx].unit = e.target.value
+                                          return next
+                                        })}
+                                      >
+                                        <option value="kg">{t("kg")}</option>
+                                        <option value="lbs">{t("lbs")}</option>
+                                      </select>
+                                      <input 
+                                        type="number" 
+                                        placeholder="Reps" 
+                                        disabled={isRowLocked}
+                                        className={`w-16 sm:w-12 px-2 py-2 sm:py-1.5 text-sm sm:text-xs rounded-lg border focus:outline-none transition-colors ${
+                                          isRowLocked ? 'bg-black/30 text-zinc-600 border-white/5 cursor-not-allowed' : 'bg-black text-white placeholder-zinc-500 focus:border-amber-400 border-white/10'
+                                        }`}
+                                        value={setData.reps}
+                                        onChange={e => setInputs(p => {
+                                          const next = { ...p }
+                                          next[ex.id][sIdx].reps = e.target.value
+                                          return next
+                                        })}
+                                      />
+                                    </div>
+                                    
+                                    <div className="hidden sm:flex flex-1 items-center px-2">
+                                      {isPrevSetDone && !setData.done && prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (
+                                        <div className="text-[10px] text-zinc-400 font-bold bg-black/40 px-2 py-0.5 rounded border border-white/5">
+                                          {t("Prev:")} {prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}
+                                        </div>
+                                      )}
+                                    </div>
+                                    
                                     <button
                                       onClick={() => saveSingleSet(ex.id, sIdx, ex.restTime)}
                                       disabled={savingEx === `${ex.id}_${sIdx}` || setData.done || !canSave}
-                                      className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all shadow-md ${
+                                      className={`w-full sm:w-auto px-4 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-sm sm:text-xs font-black transition-all shadow-md ${
                                         setData.done 
                                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed' 
                                           : !canSave
@@ -5663,8 +5783,10 @@ export function ExerciseView({ plan, user }) {
             <div className="flex items-start justify-between mb-5">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-2xl">💪</span>
-                  <h3 className="text-xl font-black text-emerald-400">{t("Great work!")}</h3>
+                  <span className="text-2xl">{viewingCompletedDay.isIncomplete ? '⚠️' : '💪'}</span>
+                  <h3 className={`text-xl font-black ${viewingCompletedDay.isIncomplete ? 'text-red-400' : 'text-emerald-400'}`}>
+                    {viewingCompletedDay.isIncomplete ? t("Incomplete Workout") : t("Great work!")}
+                  </h3>
                 </div>
                 <p className="text-base font-black text-white">{viewingCompletedDay.dayName}</p>
                 {viewingCompletedDay.session && (
@@ -5744,6 +5866,18 @@ export function ExerciseView({ plan, user }) {
                 ))
               })()}
             </div>
+
+            {/* Resume Button */}
+            {viewingCompletedDay.isIncomplete && (
+              <div className="mt-4 border-t border-white/10 pt-4">
+                <button
+                  onClick={() => handleResumeSession(viewingCompletedDay.session)}
+                  className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-sm py-3 rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <span>🔄</span> {t("Resume Workout")}
+                </button>
+              </div>
+            )}
           </div>
         </div>,
         document.body
