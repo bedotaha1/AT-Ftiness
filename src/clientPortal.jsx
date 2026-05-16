@@ -7,6 +7,7 @@ import frontImg from './assets/front.png'
 import sideImg from './assets/side.png'
 import backImg from './assets/back.png'
 import logoPremium from './assets/Neon _AT_ Fitness logo design.png'
+import whatsappLogo from './assets/WhatsappLogoPNG.png'
 
 // ═══════════════════════════════════════════════════════════════
 // AVATAR HELPER
@@ -44,6 +45,9 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
   const [user, setUser] = useState(initialUser)
   const plan = plans.find(plan => plan.id === user.id)
   const [profileOpen, setProfileOpen] = useState(false)
+  const hasActiveSubscription = user?.subscription_end && new Date(user.subscription_end) >= new Date()
+  const membershipTier = user?.membership_tier || (hasActiveSubscription ? 'pro' : 'free')
+  const isProMember = membershipTier === 'pro'
 
   // ─── Grocery List State ─────────────────────────────────────
   const [groceryOpen, setGroceryOpen] = useState(false)
@@ -272,6 +276,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
     { id: 'leaderboard', icon: '🏆', label: 'Leaderboard' },
     { id: 'photos', icon: '📸', label: 'Check Ups' },
   ]
+  const visibleTabs = TABS
 
   return (
     <div
@@ -539,7 +544,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
           }
         `}} />
         <div>
-          {isNewClient ? (
+          {isProMember && isNewClient ? (
             <div
               key="onboarding"
               className="animate-slide-up-fade"
@@ -552,12 +557,12 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
               className="glass-panel rounded-3xl overflow-hidden animate-fade-in"
             >
               <div className="p-1">
-                {tab === 'diet' && <DietView plan={plan} />}
-                {tab === 'training' && <ExerciseView plan={plan} user={user} />}
-                {tab === 'checklist' && <ChecklistView user={user} />}
-                {tab === 'educate' && <EducateView />}
-                {tab === 'leaderboard' && <LeaderboardView />}
-                {tab === 'photos' && (
+                {isProMember && tab === 'diet' && <DietView plan={plan} />}
+                {isProMember && tab === 'training' && <ExerciseView plan={plan} user={user} />}
+                {isProMember && tab === 'checklist' && <ChecklistView user={user} />}
+                {tab === 'educate' && <EducateView isProMember={isProMember} />}
+                {isProMember && tab === 'leaderboard' && <LeaderboardView />}
+                {isProMember && tab === 'photos' && (
                   <PhotoProgressionTab
                     userId={user.id}
                     userName={user.name}
@@ -568,6 +573,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
                     daysUntilNextUpload={daysUntilNextUpload}
                   />
                 )}
+                {!isProMember && tab !== 'educate' && <ProLockedFeature featureName={TABS.find(item => item.id === tab)?.label || 'this feature'} />}
               </div>
             </div>
           )}
@@ -575,7 +581,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
       </div>
 
       {/* Floating Grocery List Button — Bottom Left, only on Nutrition tab */}
-      {tab === 'diet' && plan?.diet && Object.keys(plan.diet).length > 0 && !isNewClient && (
+      {isProMember && tab === 'diet' && plan?.diet && Object.keys(plan.diet).length > 0 && !isNewClient && (
         <button
           onClick={() => setGroceryOpen(true)}
           className="grocery-fab fixed bottom-24 left-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full shadow-lg hover:scale-105 active:scale-95"
@@ -599,7 +605,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
       )}
 
       {/* Floating Chat Bubble */}
-      <button
+      {isProMember && <button
         onClick={() => setChatOpen(!chatOpen)}
         className={`fixed bottom-24 right-5 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-95 ${!chatOpen ? 'chat-fab-pulse' : ''}`}
         style={{ 
@@ -608,10 +614,10 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
         }}
       >
         <span className="text-2xl text-white">{chatOpen ? '✕' : '💬'}</span>
-      </button>
+      </button>}
 
       {/* Chat Drawer */}
-      {chatOpen && (
+      {isProMember && chatOpen && (
         <div className="fixed bottom-40 right-5 z-40 w-80 sm:w-96 h-[28rem] bg-zinc-900 rounded-2xl shadow-2xl border border-white/6 flex flex-col overflow-hidden animate-slide-up"
              style={{ animationDuration: '0.2s' }}
         >
@@ -689,7 +695,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
         style={{ background: 'rgba(9, 9, 11, 0.85)', backdropFilter: 'blur(12px)', borderTop: '1px solid rgba(255,255,255,0.05)', boxShadow: '0 -4px 20px rgba(0,0,0,0.3)' }}
       >
         <div className="max-w-xl mx-auto flex px-4 py-2">
-          {TABS.map(t => (
+          {visibleTabs.map(t => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
@@ -723,6 +729,61 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
 // ═══════════════════════════════════════════════════════════════
 // GYROSCOPE CARD — 3D tilt on hover
 // ═══════════════════════════════════════════════════════════════
+function ProLockedFeature({ featureName }) {
+  const { t } = useTranslation()
+  const whatsappMessage = encodeURIComponent('I want to be a PRO Member, tell me more !')
+  const whatsappUrl = `https://wa.me/201066278569?text=${whatsappMessage}`
+
+  return (
+    <div className="relative min-h-[calc(100vh-190px)] overflow-hidden rounded-[22px] border border-rose-400/18 bg-zinc-950">
+      <div className="absolute inset-0 opacity-80 blur-[2px]">
+        <div className="h-28 border-b border-white/5 bg-rose-400/7 px-5 py-4">
+          <div className="h-4 w-32 rounded bg-white/10 mb-4" />
+          <div className="grid grid-cols-3 gap-3">
+            <div className="h-16 rounded-xl bg-amber-500/15 border border-amber-500/20" />
+            <div className="h-16 rounded-xl bg-rose-400/10 border border-rose-300/14" />
+            <div className="h-16 rounded-xl bg-white/5 border border-white/10" />
+          </div>
+        </div>
+        <div className="p-5 space-y-3">
+          {[0, 1, 2, 3].map(i => (
+            <div key={i} className="rounded-2xl border border-white/6 bg-rose-950/18 p-4">
+              <div className="h-3 w-1/2 rounded bg-white/10 mb-3" />
+              <div className="h-2 w-full rounded bg-white/5 mb-2" />
+              <div className="h-2 w-2/3 rounded bg-amber-500/10" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="absolute inset-0 bg-gradient-to-br from-rose-950/55 via-black/72 to-amber-950/55" />
+
+      <div className="relative z-10 flex min-h-[calc(100vh-190px)] items-center justify-center p-6 text-center">
+        <div className="w-full max-w-sm rounded-3xl border border-rose-300/20 bg-black/60 p-6 shadow-2xl shadow-rose-500/8 backdrop-blur-xl">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-300/22 bg-rose-400/12 text-3xl">
+            🔒
+          </div>
+          <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-amber-300">{t(featureName)}</p>
+          <h3 className="mb-2 text-2xl font-black text-white">{t("Pro members only")}</h3>
+          <p className="mb-3 text-sm font-bold leading-relaxed text-rose-100">
+            {t("You have to be a Pro member to access this feature.")}
+          </p>
+          <p className="mb-5 text-sm font-black text-amber-300">{t("Contact C/Abdelrahman")}</p>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-50 shadow-lg shadow-emerald-500/10 backdrop-blur-xl transition hover:bg-emerald-400/25 hover:border-emerald-200/40 active:scale-95"
+          >
+            <img src={whatsappLogo} alt="" className="h-9 w-9 rounded-full object-cover drop-shadow-[0_0_12px_rgba(34,197,94,0.28)]" />
+            {t("WhatsApp")}
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function GyroCard({ image, label, delay }) {
   const { t } = useTranslation();
   const cardRef = useRef(null)
@@ -1598,7 +1659,7 @@ function GroceryListModal({ plan, onClose }) {
 // ═══════════════════════════════════════════════════════════════
 // EDUCATE VIEW — Client-Facing Educational Resources
 // ═══════════════════════════════════════════════════════════════
-function EducateView() {
+function EducateView({ isProMember = false }) {
   const { t } = useTranslation();
   const [resources, setResources] = useState([])
   const [loading, setLoading] = useState(true)
@@ -1661,17 +1722,19 @@ function EducateView() {
       {resources.map((res, i) => {
         const isExpanded = expandedId === res.id
         const embedUrl = res.type === 'video' ? getEmbedUrl(res.url) : null
+        const isProResource = (res.accessLevel || 'free') === 'pro'
+        const isLocked = isProResource && !isProMember
 
         return (
           <div
             key={res.id}
-            className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden animate-slide-up"
+            className={`rounded-2xl border overflow-hidden animate-slide-up relative ${isLocked ? 'bg-red-950/40 border-red-500/30' : 'bg-zinc-900 border-white/6'}`}
             style={{ animationFillMode: 'both', animationDelay: `${i * 0.06}s` }}
           >
             {/* Header — always visible, click to expand */}
             <button
-              onClick={() => setExpandedId(isExpanded ? null : res.id)}
-              className="w-full px-5 py-4 flex items-center gap-3 text-left hover:bg-white/3 transition"
+              onClick={() => !isLocked && setExpandedId(isExpanded ? null : res.id)}
+              className={`w-full px-5 py-4 flex items-center gap-3 text-left transition ${isLocked ? 'cursor-not-allowed bg-red-500/5' : 'hover:bg-white/3'}`}
             >
               <div
                 className="w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center text-lg"
@@ -1690,13 +1753,39 @@ function EducateView() {
                   {res.type === 'paragraph' ? 'Article' : res.type === 'pdf' ? 'PDF Document' : 'Video'} · {formatDate(res.date)}
                 </p>
               </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase border ${isProResource ? 'text-amber-300 border-amber-400/30 bg-amber-500/10' : 'text-emerald-300 border-emerald-400/30 bg-emerald-500/10'}`}>
+                  {isProResource ? t('Pro') : t('Free')}
+                </span>
+                {isProResource && (
+                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase border text-red-300 border-red-400/30 bg-red-500/10">
+                    {isLocked ? t('Locked') : t('Unlocked')}
+                  </span>
+                )}
+              </div>
               <span className={`text-zinc-500 text-sm transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
                 ▼
               </span>
             </button>
 
+            {isLocked && (
+              <div className="mx-5 mb-5 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 backdrop-blur-md">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-400/30 flex items-center justify-center text-xl">
+                    🔒
+                  </div>
+                  <div>
+                    <p className="text-sm font-black text-red-200">{t("Pro members only")}</p>
+                    <p className="text-xs text-red-300/80 mt-1">
+                      {t("This resource is unlocked only for subscribed Pro members. Contact your coach to upgrade.")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Expanded content */}
-            {isExpanded && (
+            {isExpanded && !isLocked && (
               <div className="px-5 pb-5 border-t border-white/4 pt-4 animate-fade-in">
                 {res.type === 'paragraph' && res.content && (
                   <div

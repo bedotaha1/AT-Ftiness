@@ -4555,6 +4555,16 @@ export function ProgressionChartModal({ open, onClose, exerciseName, history: in
 // ═══════════════════════════════════════════════════════════════
 export function ExerciseView({ plan, user }) {
   const { t } = useTranslation();
+  const MOTIVATIONAL_SENTENCES = [
+    "That is what discipline looks like. Stack another win on the month.",
+    "Clean work. You showed up, finished the job, and moved the needle.",
+    "Every logged set is proof. Keep building the version of you that does not quit.",
+    "Strong finish. Your future self is going to thank you for this one.",
+    "You did the full work today. Carry that standard into the next session.",
+    "Another session banked. Momentum is earned exactly like this.",
+    "No shortcuts, no skipped work. That is real progress.",
+    "You closed the loop today. Stay consistent and the results have no choice."
+  ]
   const WEEK_DEF = useMemo(() => [
     { id: 'sat', label: 'Sat', full: 'Saturday' },
     { id: 'sun', label: 'Sun', full: 'Sunday' },
@@ -4678,6 +4688,7 @@ export function ExerciseView({ plan, user }) {
   })
   const [unlockedExId, setUnlockedExId] = useState(null)
   const sessionTimerRef = useRef(null)
+  const autoFinishInFlightRef = useRef(false)
 
   const [inputs, setInputs] = useState(() => {
     if (!plan?.id) return {}
@@ -4695,6 +4706,7 @@ export function ExerciseView({ plan, user }) {
   const timerRef = useRef(null)
   const [chartEx, setChartEx] = useState(null)
   const [videoEx, setVideoEx] = useState(null)
+  const [completionSummary, setCompletionSummary] = useState(null)
 
   const playBeep = () => {
     try {
@@ -4808,6 +4820,36 @@ export function ExerciseView({ plan, user }) {
     const m = Math.floor(secs / 60)
     const s = secs % 60
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+  }
+
+  const getMonthlyWorkoutCount = async () => {
+    const now = new Date()
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+    const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+
+    try {
+      const { data, error } = await supabase.rpc('get_leaderboard')
+      if (!error && Array.isArray(data)) {
+        const self = data.find(row => row.id === plan.id)
+        if (self) return self.monthly_sessions || 0
+      }
+    } catch (e) {
+      console.error('Leaderboard monthly count failed:', e)
+    }
+
+    const { count, error } = await supabase
+      .from('training_sessions')
+      .select('id', { count: 'exact', head: true })
+      .eq('client_id', plan.id)
+      .not('completed_at', 'is', null)
+      .gte('completed_at', monthStart.toISOString())
+      .lt('completed_at', nextMonthStart.toISOString())
+
+    if (error) {
+      console.error('Monthly workout count fallback failed:', error)
+      return null
+    }
+    return count || 0
   }
 
   // Timer interval for rest
@@ -4940,6 +4982,8 @@ export function ExerciseView({ plan, user }) {
 
   // --- Session Control Handlers ---
   const handleStartSession = async () => {
+    autoFinishInFlightRef.current = false
+    setCompletionSummary(null)
     // 12-hour cooldown check
     try {
       // Bypass cooldown for testing
@@ -4984,6 +5028,8 @@ export function ExerciseView({ plan, user }) {
   }
 
   const handleResumeSession = async (session) => {
+    autoFinishInFlightRef.current = false
+    setCompletionSummary(null)
     setActiveDayId(session.day_of_week)
     setViewingCompletedDay(null)
     const now = new Date()
@@ -5006,13 +5052,13 @@ export function ExerciseView({ plan, user }) {
   // Gate: check completion before finishing
   const handleFinishClick = () => {
     if (allCompleted) {
-      doFinishSession()
+      doFinishSession(false, { celebrate: true })
     } else {
       setShowFinishConfirm(true)
     }
   }
 
-  const doFinishSession = async (isAutoClose = false) => {
+  const doFinishSession = async (isAutoClose = false, options = {}) => {
     setShowFinishConfirm(false)
     const startTimeISO = activeSession.startTime instanceof Date ? activeSession.startTime.toISOString() : activeSession.startTime
     
@@ -5039,6 +5085,10 @@ export function ExerciseView({ plan, user }) {
         .update(updatePayload)
         .eq('client_id', plan.id)
         .eq('started_at', startTimeISO)
+
+      if (skippedExercises.length === 0) {
+        await supabase.from('users').update({ last_workout_date: new Date().toISOString() }).eq('id', plan.id)
+      }
     } catch (e) { console.error('Session finalize failed', e) }
     
     // Retry any pending exercise logs before closing
@@ -5046,6 +5096,22 @@ export function ExerciseView({ plan, user }) {
     
     if (isAutoClose) {
       alert(t('Session ended automatically after 4 hours. Great effort! 💪'))
+    } else if (options.celebrate) {
+      confetti({
+        particleCount: 220,
+        spread: 100,
+        origin: { y: 0.62 },
+        colors: ['#F59E0B', '#10B981', '#22D3EE', '#FFFFFF']
+      })
+
+      const monthlyWorkouts = await getMonthlyWorkoutCount()
+      const motivation = MOTIVATIONAL_SENTENCES[Math.floor(Math.random() * MOTIVATIONAL_SENTENCES.length)]
+      setCompletionSummary({
+        duration: formatTime(sessionTimer),
+        monthlyWorkouts,
+        monthName: new Date().toLocaleDateString('en-US', { month: 'long' }),
+        motivation
+      })
     } else {
       alert(`Great job! Session completed in ${formatTime(sessionTimer)}.`)
     }
@@ -5235,6 +5301,15 @@ export function ExerciseView({ plan, user }) {
   }).length
 
   const allCompleted = exercises.length > 0 && doneCount === exercises.length
+
+  useEffect(() => {
+    if (!activeSession || !allCompleted || autoFinishInFlightRef.current) return
+    autoFinishInFlightRef.current = true
+    setTimer(null)
+    doFinishSession(false, { celebrate: true }).finally(() => {
+      autoFinishInFlightRef.current = false
+    })
+  }, [activeSession, allCompleted])
 
   return (
     <div className={`space-y-4 ${activeSession ? 'pb-32' : 'pb-8'}`}>
@@ -5634,6 +5709,43 @@ export function ExerciseView({ plan, user }) {
                  {t("■ Finish Workout")}
               </Btn>
            </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Automatic Workout Completion Celebration */}
+      {completionSummary && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setCompletionSummary(null)}>
+          <div className="w-full max-w-sm bg-zinc-900 border border-emerald-500/30 rounded-3xl p-6 shadow-2xl shadow-emerald-500/10 text-center" onClick={e => e.stopPropagation()}>
+            <div className="w-20 h-20 mx-auto rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-4">
+              <span className="text-4xl">🏆</span>
+            </div>
+            <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-2">{t("Workout Complete")}</p>
+            <h3 className="text-2xl font-black text-white mb-2">{t("All required sets logged")}</h3>
+            <p className="text-sm text-zinc-400 mb-5">
+              {t("Finished in")} <span className="text-white font-black">{completionSummary.duration}</span>
+            </p>
+
+            <div className="bg-black/40 rounded-2xl border border-white/6 p-4 mb-4">
+              <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest mb-1">
+                {completionSummary.monthName} {t("Leaderboard Count")}
+              </p>
+              <div className="flex items-baseline justify-center gap-2">
+                <span className="text-5xl font-black text-emerald-400" style={{ textShadow: '0 0 18px rgba(16,185,129,0.45)' }}>
+                  {completionSummary.monthlyWorkouts ?? '—'}
+                </span>
+                <span className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t("workouts")}</span>
+              </div>
+            </div>
+
+            <p className="text-sm text-amber-300 font-bold leading-relaxed mb-6">
+              “{completionSummary.motivation}”
+            </p>
+
+            <Btn full onClick={() => setCompletionSummary(null)}>
+              {t("Let's go")}
+            </Btn>
+          </div>
         </div>,
         document.body
       )}
@@ -6649,5 +6761,3 @@ function ATSplash({ userName, role, onComplete }) {
     </div>
   )
 }
-
-

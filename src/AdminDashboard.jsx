@@ -357,6 +357,24 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                         {/* Subscription Editor */}
                         <div className="mt-1 bg-white/3 p-2.5 rounded-xl border border-white/6">
                           <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">{t('Access:')}</label>
+                            {['free', 'pro'].map(tier => (
+                              <button
+                                key={tier}
+                                className={`px-3 py-1 text-[10px] font-black rounded-lg border transition-all uppercase ${
+                                  (c.membership_tier || (c.subscription_end && new Date(c.subscription_end) >= new Date() ? 'pro' : 'free')) === tier
+                                    ? tier === 'pro'
+                                      ? 'bg-amber-500 text-zinc-950 border-amber-400'
+                                      : 'bg-zinc-700 text-white border-zinc-500'
+                                    : 'bg-zinc-900 border-white/6 text-zinc-400 hover:border-amber-400'
+                                }`}
+                                onClick={() => onUpdateUser(c.id, { membership_tier: tier })}
+                              >
+                                {tier}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
                             <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider">{t('Start:')}</label>
                             <input 
                               type="date" 
@@ -1432,6 +1450,7 @@ export function AdminInboxTab({ user, clients }) {
   const [msgText, setMsgText] = useState('')
   const [broadcastText, setBroadcastText] = useState('')
   const [broadcasts, setBroadcasts] = useState([])
+  const [deletingBroadcastId, setDeletingBroadcastId] = useState(null)
   const [subView, setSubView] = useState('chats') // 'chats' | 'broadcast'
   const chatEndRef = useRef(null)
 
@@ -1516,6 +1535,28 @@ export function AdminInboxTab({ user, clients }) {
     const updated = [...broadcasts, newMsg]
     await supabase.from('system').update({ data: { messages: updated } }).eq('id', 'broadcasts')
     setBroadcastText("")
+  }
+
+  async function deleteBroadcast(broadcastId) {
+    if (!broadcastId || deletingBroadcastId) return
+    if (!window.confirm(t('Delete this broadcast?'))) return
+
+    const previousBroadcasts = broadcasts
+    const updated = broadcasts.filter(b => b.id !== broadcastId)
+    setDeletingBroadcastId(broadcastId)
+    setBroadcasts(updated)
+
+    const { error } = await supabase
+      .from('system')
+      .update({ data: { messages: updated } })
+      .eq('id', 'broadcasts')
+
+    setDeletingBroadcastId(null)
+
+    if (error) {
+      setBroadcasts(previousBroadcasts)
+      alert(t('Failed to delete broadcast. Please try again.'))
+    }
   }
 
   // Sort clients by most recent message
@@ -1610,8 +1651,22 @@ export function AdminInboxTab({ user, clients }) {
             )}
             {[...broadcasts].reverse().map(b => (
               <div key={b.id} className="bg-zinc-900 rounded-xl border border-white/6 p-3">
-                <p className="text-sm text-zinc-100 font-semibold">{b.text}</p>
-                <p className="text-[10px] text-zinc-500 mt-1 font-bold">{formatTime(b.date)} · To all clients</p>
+                <div className="flex items-start gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-zinc-100 font-semibold break-words">{b.text}</p>
+                    <p className="text-[10px] text-zinc-500 mt-1 font-bold">{formatTime(b.date)} · To all clients</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteBroadcast(b.id)}
+                    disabled={deletingBroadcastId === b.id}
+                    className="w-8 h-8 flex-shrink-0 rounded-lg flex items-center justify-center text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                    title={t('Delete broadcast')}
+                    aria-label={t('Delete broadcast')}
+                  >
+                    {deletingBroadcastId === b.id ? '...' : '✕'}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -2224,6 +2279,7 @@ function AdminEducateTab() {
   const [formUrl, setFormUrl] = useState('')
   const [formFileData, setFormFileData] = useState('')
   const [formFileName, setFormFileName] = useState('')
+  const [formAccessLevel, setFormAccessLevel] = useState('free')
 
   // Load resources from Supabase
   useEffect(() => {
@@ -2260,6 +2316,7 @@ function AdminEducateTab() {
     setFormUrl('')
     setFormFileData('')
     setFormFileName('')
+    setFormAccessLevel('free')
     setEditingId(null)
     setShowForm(false)
   }
@@ -2272,6 +2329,7 @@ function AdminEducateTab() {
     setFormUrl(res.url || '')
     setFormFileData(res.fileData || '')
     setFormFileName(res.fileName || '')
+    setFormAccessLevel(res.accessLevel || 'free')
     setShowForm(true)
   }
 
@@ -2285,6 +2343,7 @@ function AdminEducateTab() {
       url: formType === 'video' ? formUrl : t(''),
       fileData: formType === 'pdf' ? formFileData : t(''),
       fileName: formType === 'pdf' ? formFileName : t(''),
+      accessLevel: formAccessLevel,
       date: new Date().toISOString(),
     }
 
@@ -2383,6 +2442,33 @@ function AdminEducateTab() {
                 {t.icon} {t.label}
               </button>
             ))}
+          </div>
+
+          {/* Access selector */}
+          <div className="mb-4">
+            <label className="text-xs font-bold text-zinc-500 uppercase tracking-widest block mb-1.5">{t("Access Level")}</label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: 'free', label: 'Free', desc: 'Visible to free and pro clients' },
+                { id: 'pro', label: 'Pro', desc: 'Locked for free clients' },
+              ].map(level => (
+                <button
+                  key={level.id}
+                  type="button"
+                  onClick={() => setFormAccessLevel(level.id)}
+                  className={`text-left p-3 rounded-xl border transition-all ${
+                    formAccessLevel === level.id
+                      ? level.id === 'pro'
+                        ? 'bg-amber-500/15 border-amber-400 text-amber-300'
+                        : 'bg-emerald-500/10 border-emerald-400 text-emerald-300'
+                      : 'bg-zinc-900 border-white/6 text-zinc-400 hover:border-white/20'
+                  }`}
+                >
+                  <span className="block text-sm font-black uppercase">{t(level.label)}</span>
+                  <span className="block text-[10px] font-bold mt-0.5 opacity-75">{t(level.desc)}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Title */}
@@ -2484,6 +2570,9 @@ function AdminEducateTab() {
                     <div className="flex items-center gap-2 mt-1">
                       <Tag color={res.type === 'paragraph' ? 'amber' : res.type === 'pdf' ? t('red') : t('blue')}>
                         {res.type === 'paragraph' ? 'Article' : res.type === 'pdf' ? t('PDF') : t('Video')}
+                      </Tag>
+                      <Tag color={(res.accessLevel || 'free') === 'pro' ? 'amber' : 'green'}>
+                        {(res.accessLevel || 'free') === 'pro' ? t('Pro') : t('Free')}
                       </Tag>
                       <span className="text-xs text-zinc-500">{formatDate(res.date)}</span>
                     </div>
