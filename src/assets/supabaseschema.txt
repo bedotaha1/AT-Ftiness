@@ -415,6 +415,7 @@ ALTER TABLE public.messages ADD CONSTRAINT messages_client_id_unique UNIQUE (cli
 -- Phase 8 Fix: Add engagement tracking columns
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS whatsapp TEXT;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS last_workout_date TIMESTAMP WITH TIME ZONE;
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS last_sign_in_at TIMESTAMP WITH TIME ZONE;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS membership_tier TEXT DEFAULT 'free' CHECK (membership_tier IN ('free', 'pro'));
 
 -- 11. Nutrition Engine: Ingredient Database

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { S, Field, Btn } from './App'
 import { supabase } from './supabaseClient'
+import { syncLastSignInAt } from './authActivity'
 
 // ═══════════════════════════════════════════════════════════════
 // LOGIN PAGE
@@ -25,6 +26,7 @@ export function LoginPage({ users, onLogin, onNavigateSignup }) {
         password: pw,
       })
       if (error) throw error
+      const lastSignInAt = await syncLastSignInAt(data.user, new Date().toISOString())
       
       const { data: profile, error: profileErr } = await supabase
         .from('users')
@@ -34,7 +36,7 @@ export function LoginPage({ users, onLogin, onNavigateSignup }) {
         
       if (profileErr) throw profileErr
       
-      onLogin(profile)
+      onLogin({ ...profile, last_sign_in_at: lastSignInAt })
     } catch (err) {
       setErr('Invalid email or password.')
       console.error(err)

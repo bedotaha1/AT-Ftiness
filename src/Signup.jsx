@@ -53,12 +53,14 @@ export function SignupPage({ onNavigateLogin, onSignup }) {
       const newUser = {
         id: data.user.id,
         email: email,
-        ...data.user.user_metadata
+        ...data.user.user_metadata,
+        last_sign_in_at: data.user.last_sign_in_at || now.toISOString()
       }
       
       // Force update the public.users table immediately to ensure whatsapp is set regardless of trigger state
       await supabase.from('users').update({ 
         whatsapp: '+2' + phone.replace(/\D/g, ''),
+        last_sign_in_at: data.user.last_sign_in_at || now.toISOString(),
         last_workout_date: now.toISOString()
       }).eq('id', data.user.id);
       

@@ -5,6 +5,30 @@ import { useTranslation } from './translations';
 import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
 import { AdminAITab } from './AdminAITab';
+
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+function parseDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function getLastSignInDate(client) {
+  return parseDate(client.last_sign_in_at || client.created_at);
+}
+
+function getDaysSince(date) {
+  if (!date) return null;
+  return Math.max(0, Math.floor((new Date() - date) / DAY_MS));
+}
+
+function formatLastSignIn(date) {
+  if (!date) return 'No sign-in yet';
+  const daysSince = getDaysSince(date);
+  if (daysSince === 0) return 'Signed in today';
+  return `Last sign-in: ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+}
 // ═══════════════════════════════════════════════════════════════
 // ADMIN DASHBOARD — Root
 // ═══════════════════════════════════════════════════════════════
@@ -463,17 +487,15 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                           {plans.find(p => p.id === c.id)?.training?.length || 0} {t('exercises')}
                         </Tag>
                         {(() => {
-                          const lastWorkout = c.last_workout_date ? new Date(c.last_workout_date) : new Date(c.created_at || new Date());
-                          const inactiveDays = Math.floor((new Date() - lastWorkout) / (1000 * 60 * 60 * 24));
-                          if (inactiveDays >= 4) {
-                            return (
-                              <Tag color={inactiveDays >= 7 ? "red" : "amber"}>
-                                {inactiveDays} {t("days inactive")}
-                              </Tag>
-                            );
+                          const lastSignIn = getLastSignInDate(c);
+                          const inactiveDays = getDaysSince(lastSignIn);
+                          if (inactiveDays === null) {
+                            return <Tag color="slate">{t("No sign-in yet")}</Tag>;
                           }
                           return (
-                            <Tag color="green">{t("Active")}</Tag>
+                            <Tag color={inactiveDays >= 7 ? "red" : inactiveDays >= 1 ? "amber" : "green"}>
+                              {t(formatLastSignIn(lastSignIn))}
+                            </Tag>
                           );
                         })()}
                       </div>
@@ -499,8 +521,8 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                           {t("Training")}
                         </Btn>
                         {(() => {
-                          const lastWorkout = c.last_workout_date ? new Date(c.last_workout_date) : new Date(c.created_at || new Date());
-                          const inactiveDays = Math.floor((new Date() - lastWorkout) / (1000 * 60 * 60 * 24));
+                          const lastSignIn = getLastSignInDate(c);
+                          const inactiveDays = getDaysSince(lastSignIn);
                           const needsNudge = inactiveDays >= 4;
                           
                           return c.whatsapp && (
@@ -510,7 +532,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                               className={needsNudge ? "animate-pulse-soft inline-flex items-center gap-1 shadow-lg shadow-amber-500/20" : ""}
                               onClick={() => {
                                 const defaultMsg = `Hi ${c.name}! 💪 Your coach has an update for you on AT Fitness. Check your portal!`;
-                                const nudgeMsg = `Hey ${c.name}! We noticed you haven't been to the gym in ${inactiveDays} days. Everything okay? Let's get back on track! 💪`;
+                                const nudgeMsg = `Hey ${c.name}! We noticed you haven't signed in to AT Fitness in ${inactiveDays} days. Everything okay? Let's get back on track! 💪`;
                                 const msg = encodeURIComponent(needsNudge ? nudgeMsg : defaultMsg)
                                 window.open(`https://wa.me/${c.whatsapp.replace(/[^\d]/g, '')}?text=${msg}`, '_blank')
                               }}

@@ -10,6 +10,7 @@ import { SignupPage } from './Signup'
 import { supabase } from './supabaseClient'
 import { ClientPortal } from './clientPortal'
 import { AdminDashboard } from './AdminDashboard'
+import { syncLastSignInAt } from './authActivity'
 import { generateDietPlan } from './deepseekService'
 import {
   DndContext,
@@ -4596,7 +4597,17 @@ export function ExerciseView({ plan, user }) {
   const [completedDaysThisWeek, setCompletedDaysThisWeek] = useState({})
   const [viewingCompletedDay, setViewingCompletedDay] = useState(null) // { dayId, logs, session }
   
-  // Get week boundaries (Saturday to Friday)
+  // Refresh trigger — increments when app becomes visible so we re-fetch completion data
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  useEffect(() => {
+    const handleVis = () => {
+      if (document.visibilityState === 'visible') setRefreshTrigger(k => k + 1)
+    }
+    document.addEventListener('visibilitychange', handleVis)
+    return () => document.removeEventListener('visibilitychange', handleVis)
+  }, [])
+
+  // Get week boundaries (Saturday 00:00 to next Saturday 00:00 — resets Friday midnight)
   const getWeekBounds = () => {
     const now = new Date()
     const dayOfWeek = now.getDay() // 0=Sun, 6=Sat
@@ -4607,6 +4618,12 @@ export function ExerciseView({ plan, user }) {
     const weekEnd = new Date(weekStart)
     weekEnd.setDate(weekStart.getDate() + 7)
     return { weekStart, weekEnd }
+  }
+
+  // Helper: get today as local YYYY-MM-DD (avoids UTC mismatch for Egypt timezone)
+  const getLocalDateStr = (d) => {
+    const dt = d || new Date()
+    return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`
   }
 
   // Fetch completed sessions this week for day-based mode
@@ -4632,7 +4649,7 @@ export function ExerciseView({ plan, user }) {
       setCompletedDaysThisWeek(map)
     }
     fetchCompleted()
-  }, [isDayBased, plan?.id])
+  }, [isDayBased, plan?.id, refreshTrigger])
 
   const [activeDayId, setActiveDayId] = useState(() => {
     if (isDayBased) {
@@ -4944,13 +4961,16 @@ export function ExerciseView({ plan, user }) {
   useEffect(() => {
     if (!exercises.length) return
     const newInputs = { ...inputs }
+    const todayStr = getLocalDateStr()
     exercises.forEach(ex => {
-      if (!newInputs[ex.id]) {
-        const prescribedSets = parseInt(ex.sets) || 1
+      const prescribedSets = parseInt(ex.sets) || 1
+      const todayHistory = exerciseHistory[ex.id]?.[todayStr]
+      const hasTodayLogs = Array.isArray(todayHistory) && todayHistory.some(s => s && s.done)
+
+      if (!newInputs[ex.id] || (!hasTodayLogs && newInputs[ex.id]?.some(s => s.done))) {
+        // (Re)initialize: either first time, or stale done flags from a previous day/week
         newInputs[ex.id] = Array.from({ length: prescribedSets }).map(() => ({ weight: '', reps: '', unit: 'kg', done: false }))
         
-        const todayStr = new Date().toISOString().split("T")[0]
-        const todayHistory = exerciseHistory[ex.id]?.[todayStr]
         if (Array.isArray(todayHistory)) {
           todayHistory.forEach((h, idx) => {
             if (newInputs[ex.id][idx]) newInputs[ex.id][idx] = { ...newInputs[ex.id][idx], ...h, done: true }
@@ -4959,16 +4979,17 @@ export function ExerciseView({ plan, user }) {
       }
     })
     setInputs(newInputs)
-  }, [activeDayId, exercises.length, exerciseHistory])
+  }, [activeDayId, exercises.length, exerciseHistory, refreshTrigger])
 
   const getPreviousBest = (exId) => {
     const hist = exerciseHistory[exId]
     if (!hist) return null
-    const todayStr = new Date().toISOString().split("T")[0]
+    const todayStr = getLocalDateStr()
     const pastDates = Object.keys(hist).filter(d => d !== todayStr).sort((a,b) => new Date(b) - new Date(a))
     if (pastDates.length > 0) {
       const bestDaySets = hist[pastDates[0]]
-      return bestDaySets.reduce((prev, curr) => (Number(curr.weight) > Number(prev.weight) ? curr : prev), bestDaySets[0])
+      const best = bestDaySets.reduce((prev, curr) => (Number(curr.weight) > Number(prev.weight) ? curr : prev), bestDaySets[0])
+      return { ...best, date: pastDates[0] }
     }
     return null
   }
@@ -5064,7 +5085,7 @@ export function ExerciseView({ plan, user }) {
     
     // Calculate skipped exercises for coach notification
     const skippedExercises = exercises.filter(ex => {
-      const todayStr = new Date().toISOString().split('T')[0]
+      const todayStr = getLocalDateStr()
       const hist = exerciseHistory[ex.id]?.[todayStr]
       const prescribedSets = parseInt(ex.sets) || 1
       return !(Array.isArray(hist) && hist.filter(s => s && s.done).length >= prescribedSets)
@@ -5152,7 +5173,7 @@ export function ExerciseView({ plan, user }) {
 
     setSavingEx(`${exId}_${setIdx}`)
     setSaveError(null)
-    const todayStr = new Date().toISOString().split("T")[0]
+    const todayStr = getLocalDateStr()
     
     const logPayload = {
       client_id: plan.id,
@@ -5294,7 +5315,7 @@ export function ExerciseView({ plan, user }) {
   }
 
   const doneCount = exercises.filter(ex => {
-    const todayStr = new Date().toISOString().split("T")[0]
+    const todayStr = getLocalDateStr()
     const hist = exerciseHistory[ex.id]?.[todayStr]
     const prescribedSets = parseInt(ex.sets) || 1
     return Array.isArray(hist) && hist.filter(s => s && s.done).length >= prescribedSets
@@ -5464,7 +5485,7 @@ export function ExerciseView({ plan, user }) {
                   {sessionExercises.map((ex, i) => {
                     const vidSrc = ex.videoUrl || ex.video || ex.url;
                     const hasVideo = !!getEmbedUrl(vidSrc)
-                    const todayStr = new Date().toISOString().split("T")[0]
+                    const todayStr = getLocalDateStr()
                     const todayHist = exerciseHistory[ex.id]?.[todayStr]
                     const prescribedSets = parseInt(ex.sets) || 1
                     const isDone = Array.isArray(todayHist) && todayHist.filter(s => s && s.done).length >= prescribedSets
@@ -5556,9 +5577,11 @@ export function ExerciseView({ plan, user }) {
                                  {(() => {
                                     const prev = getPreviousBest(ex.id)
                                     if (!prev) return <span className="text-[10px] text-zinc-500">{t("No previous history")}</span>
+                                    const daysDiff = Math.floor((new Date(getLocalDateStr()) - new Date(prev.date)) / (1000*60*60*24))
+                                    const dateLabel = daysDiff <= 7 ? t('Last week') : new Date(prev.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
                                     return (
                                       <span className="text-[10px] text-zinc-400 font-medium">
-                                        {t("Prev Best:")} <strong className="text-zinc-300">{prev.weight}{prev.unit || 'kg'} × {prev.reps}</strong>
+                                        {t("Best")} <span className="text-zinc-500">({dateLabel})</span>: <strong className="text-zinc-300">{prev.weight}{prev.unit || 'kg'} × {prev.reps}</strong>
                                       </span>
                                     )
                                  })()}
@@ -5570,14 +5593,16 @@ export function ExerciseView({ plan, user }) {
                                 const isRowLocked = (!isPrevSetDone || setData.done) && !isDone
                                 const canSave = isPrevSetDone && !setData.done && setData.weight && setData.reps
                                 
-                                // Get previous workout's set data
+                                // Get previous workout's set data + date
                                 let prevSessionSet = null
+                                let prevSetDate = null
                                 const hist = exerciseHistory[ex.id]
                                 if (hist) {
-                                  const todayStr = new Date().toISOString().split('T')[0]
-                                  const pastDates = Object.keys(hist).filter(d => d !== todayStr).sort((a,b) => new Date(b) - new Date(a))
+                                  const curDateStr = getLocalDateStr()
+                                  const pastDates = Object.keys(hist).filter(d => d !== curDateStr).sort((a,b) => new Date(b) - new Date(a))
                                   if (pastDates.length > 0) {
                                     prevSessionSet = hist[pastDates[0]][sIdx]
+                                    prevSetDate = pastDates[0]
                                   }
                                 }
 
@@ -5591,6 +5616,18 @@ export function ExerciseView({ plan, user }) {
                                       
                                       {/* Inputs Container */}
                                       <div className="flex-1 flex flex-col gap-2">
+                                        {/* Per-set previous history — always visible */}
+                                        {prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (() => {
+                                          const daysDiff = Math.floor((new Date(getLocalDateStr()) - new Date(prevSetDate)) / (1000*60*60*24))
+                                          const dateLabel = daysDiff <= 7 ? t('Last week') : new Date(prevSetDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                                          return (
+                                            <div className="text-[11px] text-zinc-400 font-medium px-1 flex items-center gap-1.5">
+                                              <span className="text-zinc-500">({dateLabel})</span>
+                                              <strong className="text-zinc-300">{prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}</strong>
+                                            </div>
+                                          )
+                                        })()}
+
                                         <div className="flex gap-3">
                                           {/* Weight 50% */}
                                           <div className="flex-1 flex flex-col gap-1.5">
@@ -5651,13 +5688,6 @@ export function ExerciseView({ plan, user }) {
                                             />
                                           </div>
                                         </div>
-
-                                        {/* Previous History */}
-                                        {isPrevSetDone && !setData.done && prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (
-                                          <div className="text-[11px] text-zinc-400 font-medium px-1 mt-1">
-                                            {t("Prev:")} <strong className="text-zinc-300">{prevSessionSet.weight}{prevSessionSet.unit || 'kg'} × {prevSessionSet.reps}</strong>
-                                          </div>
-                                        )}
                                       </div>
                                     </div>
                                     
@@ -5822,7 +5852,7 @@ export function ExerciseView({ plan, user }) {
               {/* Incomplete exercises list */}
               <div className="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
                 {exercises.map(ex => {
-                  const todayStr = new Date().toISOString().split('T')[0]
+                  const todayStr = getLocalDateStr()
                   const hist = exerciseHistory[ex.id]?.[todayStr]
                   const prescribedSets = parseInt(ex.sets) || 1
                   const completedSets = Array.isArray(hist) ? hist.filter(s => s && s.done).length : 0
@@ -6392,9 +6422,10 @@ export default function App() {
   useEffect(() => {
     const fetchProfile = async (sessionUser) => {
       try {
+        const lastSignInAt = await syncLastSignInAt(sessionUser)
         const { data, error } = await supabase.from('users').select("*").eq('id', sessionUser.id).single()
         if (data && !error) {
-          setUser(data)
+          setUser({ ...data, last_sign_in_at: lastSignInAt || data.last_sign_in_at })
           // Don't show splash on session restore — go straight to portal
           setSplashDone(true)
         }
@@ -6429,7 +6460,7 @@ export default function App() {
 
   // Fetch admin/client global arrays only after authenticated
   useEffect(() => {
-    if (!user) return
+    if (!user?.id) return
     const fetchData = async () => {
       try {
         const [
@@ -6453,7 +6484,25 @@ export default function App() {
       }
     }
     fetchData()
-  }, [user])
+
+    const usersChannel = supabase
+      .channel('public_users_live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, payload => {
+        if (payload.eventType === 'INSERT') {
+          setUsers(prev => prev.some(u => u.id === payload.new.id) ? prev : [...prev, payload.new])
+        } else if (payload.eventType === 'UPDATE') {
+          setUsers(prev => prev.map(u => u.id === payload.new.id ? payload.new : u))
+          setUser(prev => prev?.id === payload.new.id ? payload.new : prev)
+        } else if (payload.eventType === 'DELETE') {
+          setUsers(prev => prev.filter(u => u.id !== payload.old.id))
+        }
+      })
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(usersChannel)
+    }
+  }, [user?.id])
 
   useEffect(() => {
     if (!user) return
