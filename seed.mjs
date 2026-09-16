@@ -1,8 +1,12 @@
 import fs from 'fs';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://ykuukkxgfmkcabasxmob.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlrdXVra3hnZm1rY2FiYXN4bW9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMzQ5MTMsImV4cCI6MjA4ODYxMDkxM30.UFJemHxNpyi1atIl-Xf4yCVOk8l38HBmY4_7C6TPSQw';
+const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseKey = process.env.VITE_SUPABASE_KEY;
+if (!supabaseUrl || !supabaseKey) {
+  console.error('Missing VITE_SUPABASE_URL / VITE_SUPABASE_KEY. Copy .env.example to .env and fill it in.');
+  process.exit(1);
+}
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 const txt1 = fs.readFileSync('src/assets/ingredients.csv', 'utf-8');
@@ -38,8 +42,8 @@ async function seed() {
   console.log(`Parsed ${data.length} ingredients to seed.`);
   
   const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-    email: 'bedotaha11@gmail.com',
-    password: 'admin123'
+    email: process.env.SEED_ADMIN_EMAIL,
+    password: process.env.SEED_ADMIN_PASSWORD
   });
   if (authErr) {
     console.error('Login failed:', authErr.message);

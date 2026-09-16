@@ -1,9 +1,9 @@
 import './App.css'
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from './translations.jsx';
 import { createPortal } from 'react-dom'
 import confetti from 'canvas-confetti'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ReferenceLine, Cell } from 'recharts'
 import logoPremium from './assets/Neon _AT_ Fitness logo design.png'
 import { LoginPage } from './Login'
 import { SignupPage } from './Signup'
@@ -12,6 +12,7 @@ import { ClientPortal } from './clientPortal'
 import { AdminDashboard } from './AdminDashboard'
 import { syncLastSignInAt } from './authActivity'
 import { generateDietPlan } from './deepseekService'
+import { hydratePlans, saveDiet, saveTraining, saveDietForClient } from './planStore'
 import {
   DndContext,
   closestCenter,
@@ -1096,14 +1097,7 @@ export function AdminDietTab({ clientId, clientName, plans, setPlans, isTemplate
           .upsert({ id: 'diet_library', data: { diet: nextDietPayload } }, { onConflict: 'id' })
         if (error) throw error
       } else {
-        const { data: existing } = await supabase.from('plans').select("id").eq('id', clientId).maybeSingle()
-        if (existing) {
-          const { error } = await supabase.from('plans').update({ diet: newWeekly }).eq('id', clientId)
-          if (error) throw error
-        } else {
-          const { error } = await supabase.from('plans').insert({ id: clientId, diet: newWeekly, training: [] })
-          if (error) throw error
-        }
+        await saveDiet(clientId, newWeekly)
       }
     } catch (err) {
       console.error('Error updating diet:', err)
@@ -2563,14 +2557,8 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
           .upsert({ id: 'training_library', data: { training: nextTrainingPayload } }, { onConflict: 'id' })
         if (error) throw error
       } else {
-        const { data: existing } = await supabase.from('plans').select("id").eq('id', clientId).maybeSingle()
-        if (existing) {
-          const { error } = await supabase.from('plans').update({ training: newSplits, updated_at: new Date().toISOString() }).eq('id', clientId)
-          if (error) throw error
-        } else {
-          const { error } = await supabase.from('plans').insert({ id: clientId, training: newSplits, diet: [], updated_at: new Date().toISOString() })
-          if (error) throw error
-        }
+        const currentSplitId = plans.find(p => p.id === clientId)?.active_split_id || null
+        await saveTraining(clientId, newSplits, currentSplitId)
       }
     } catch (err) { console.error('Error updating splits:', err) }
   }
@@ -2661,10 +2649,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
     // Link this client to the master split for future cascading updates
     if (!isTemplateView && clientId) {
       try {
-        await supabase.from('plans').upsert(
-          { id: clientId, active_split_id: splitObj.id, training: splitObj.blocks, updated_at: new Date().toISOString() },
-          { onConflict: 'id' }
-        );
+        await saveTraining(clientId, splitObj.blocks, splitObj.id);
         setPlans(prev => prev.map(p => p.id === clientId ? { ...p, active_split_id: splitObj.id } : p));
       } catch (err) { console.error('Failed to link split:', err); }
     }
@@ -4143,7 +4128,11 @@ export function IngredientSwapModal({ open, itemToSwap, weeklyDiet, clientId, on
     }
     
     if (found) {
-      await supabase.from('plans').update({ diet: newDiet }).eq('id', clientId)
+      try {
+        await saveDietForClient(clientId, newDiet)
+      } catch (err) {
+        console.error('Error saving swap:', err)
+      }
       onConfirmSwap(itemToSwap.mealId, itemToSwap.itemData.id, itemToSwap.itemData.grams, selectedAlt, previewGrams.toString(), previewMacros)
     }
     setSaving(false)
@@ -6066,7 +6055,6 @@ export function ChecklistView({ user }) {
   }
 
   const [water, setWater] = useState(() => getInitialState('water', 0))
-  const [steps, setSteps] = useState(0)
   const [supps, setSupps] = useState(() => getInitialState('supps', {}))
 
   useEffect(() => {
@@ -6079,76 +6067,149 @@ export function ChecklistView({ user }) {
     }));
   }, [water, supps, user]);
   
-  const [stepsHistory, setStepsHistory] = useState({})
+  const STEP_GOAL = 8000
+  const STEP_RANGES = [
+    { label: t('7 Days'), days: 7 },
+    { label: t('30 Days'), days: 30 },
+    { label: t('90 Days'), days: 90 },
+  ]
+
+  const [stepRange, setStepRange] = useState(7)
+  const [stepLogs, setStepLogs] = useState([])
+  const [todaySteps, setTodaySteps] = useState('')
   const [isSavingSteps, setIsSavingSteps] = useState(false)
+  const [stepsError, setStepsError] = useState(null)
+
+  const todayStr = new Date().toISOString().split('T')[0]
+
+  const fetchStepLogs = useCallback(async (rangeDays) => {
+    if (!user) return
+    try {
+      const start = new Date()
+      start.setUTCDate(start.getUTCDate() - (rangeDays - 1))
+      const startISO = start.toISOString().split('T')[0]
+      const { data, error } = await supabase
+        .from('step_logs')
+        .select('log_date, step_count, goal_target, is_goal_met')
+        .eq('user_id', user.id)
+        .gte('log_date', startISO)
+        .order('log_date', { ascending: true })
+      if (error) throw error
+      const logs = data || []
+      setStepLogs(logs)
+      const row = logs.find(l => l.log_date === todayStr)
+      setTodaySteps(row ? String(row.step_count) : '')
+    } catch (e) {
+      console.error('Error fetching steps', e)
+      setStepsError(e.message || 'Failed to load steps')
+    }
+  }, [user, todayStr])
 
   useEffect(() => {
-    if (!user) return
-    const fetchHistory = async () => {
-      try {
-        const { data, error } = await supabase.from('users').select("steps_history").eq('id', user.id).maybeSingle()
-        if (data && data.steps_history) {
-          setStepsHistory(data.steps_history)
-          const todayStr = new Date().toISOString().split("T")[0]
-          if (data.steps_history[todayStr]) {
-            setSteps(data.steps_history[todayStr])
-          }
-        }
-      } catch (e) {
-        console.error("Error fetching steps", e)
-      }
-    }
-    fetchHistory()
-  }, [user])
+    fetchStepLogs(stepRange)
+  }, [stepRange, fetchStepLogs])
 
+  // Build the chart dataset for the selected range (fills gaps with 0s)
+  const stepChartData = useMemo(() => {
+    const byDate = {}
+    stepLogs.forEach(l => { byDate[l.log_date] = l })
+    const arr = []
+    const start = new Date()
+    start.setUTCDate(start.getUTCDate() - (stepRange - 1))
+    for (let i = 0; i < stepRange; i++) {
+      const d = new Date(start)
+      d.setUTCDate(d.getUTCDate() + i)
+      const iso = d.toISOString().split('T')[0]
+      const row = byDate[iso]
+      arr.push({
+        date: iso,
+        label: iso.substring(5).replace('-', '/'),
+        steps: row ? row.step_count : 0,
+        goal: row?.goal_target || STEP_GOAL,
+        met: row ? !!row.is_goal_met : false,
+        logged: !!row,
+      })
+    }
+    return arr
+  }, [stepLogs, stepRange])
+
+  const stepGoal = stepLogs.find(l => l.goal_target)?.goal_target || STEP_GOAL
+
+  // Analytics over the logged days within the selected range
+  const stepMetrics = useMemo(() => {
+    const logged = stepChartData.filter(d => d.logged)
+    const count = logged.length
+    const avg = count ? Math.round(logged.reduce((s, d) => s + d.steps, 0) / count) : 0
+    const metCount = logged.filter(d => d.met).length
+    const completionRate = count ? Math.round((metCount / count) * 100) : 0
+    let streak = 0
+    const metByDate = {}
+    stepChartData.forEach(d => { metByDate[d.date] = d.met })
+    const cur = new Date()
+    cur.setUTCDate(cur.getUTCDate())
+    if (!metByDate[todayStr]) cur.setUTCDate(cur.getUTCDate() - 1)
+    while (metByDate[cur.toISOString().split('T')[0]] === true) {
+      streak++
+      cur.setUTCDate(cur.getUTCDate() - 1)
+    }
+    return { avg, completionRate, streak }
+  }, [stepChartData, todayStr])
+
+  const todayStepsNum = parseInt(todaySteps, 10) || 0
+
+  // Upsert today's steps (ON CONFLICT user_id, log_date) with optimistic UI
   const saveTodaySteps = async () => {
     if (!user) return
+    const value = parseInt(todaySteps, 10)
+    if (isNaN(value) || value < 0) return
     setIsSavingSteps(true)
+    setStepsError(null)
+    const prevLogs = stepLogs
+    const optimisticRow = { log_date: todayStr, step_count: value, goal_target: stepGoal, is_goal_met: value >= stepGoal }
+    setStepLogs(prev => {
+      const rest = prev.filter(l => l.log_date !== todayStr)
+      return [...rest, optimisticRow].sort((a, b) => a.log_date.localeCompare(b.log_date))
+    })
     try {
-      const todayStr = new Date().toISOString().split("T")[0]
-      const newHistory = { ...stepsHistory, [todayStr]: steps }
-      
-      const { error } = await supabase.from('users').update({ steps_history: newHistory }).eq('id', user.id)
+      const { data, error } = await supabase
+        .from('step_logs')
+        .upsert({
+          user_id: user.id,
+          log_date: todayStr,
+          step_count: value,
+          goal_target: stepGoal,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id, log_date' })
+        .select('log_date, step_count, goal_target, is_goal_met')
+        .single()
       if (error) throw error
-      
-      setStepsHistory(newHistory)
+      if (data) {
+        setStepLogs(prev => {
+          const rest = prev.filter(l => l.log_date !== data.log_date)
+          return [...rest, data].sort((a, b) => a.log_date.localeCompare(b.log_date))
+        })
+      }
     } catch (e) {
-      console.error("Error saving steps", e)
+      console.error('Error saving steps', e)
+      setStepsError(e.message || 'Failed to save steps')
+      setStepLogs(prevLogs)
     }
     setIsSavingSteps(false)
   }
 
-  // Determine the number of days to show — use earliest known date
-  const todayDtStr = new Date().toISOString().split("T")[0]
-  const historyDates = Object.keys(stepsHistory).sort()
-  const startDtStr = historyDates.length > 0 ? historyDates[0] : (user.created_at ? user.created_at.split("T")[0] : todayDtStr)
-
-  // Calculate days active (1-indexed) in a timezone-safe way
-  const [sy, sm, sd] = startDtStr.split("-").map(Number)
-  const [ty, tm, td] = todayDtStr.split("-").map(Number)
-  
-  const startDt = new Date(Date.UTC(sy, sm - 1, sd))
-  const todayDt = new Date(Date.UTC(ty, tm - 1, td))
-  
-  let diffDays = Math.round((todayDt - startDt) / (1000 * 60 * 60 * 24)) + 1
-  if (diffDays < 1) diffDays = 1
-  
-  // Remove cap to allow infinite historical tracking
-  const chartLength = diffDays
-
-  const activeDays = Array.from({ length: chartLength }).map((_, i) => {
-    const d = new Date(Date.UTC(ty, tm - 1, td))
-    d.setUTCDate(d.getUTCDate() - (chartLength - 1 - i))
-    return d.toISOString().split("T")[0]
-  })
-
-  // Calculate a reasonable max graph ceiling (min 10k)
-  const maxSteps = Math.max(10000, 
-    ...activeDays.reduce((acc, dateStr) => {
-      if (stepsHistory[dateStr]) acc.push(stepsHistory[dateStr])
-      return acc
-    }, [])
-  )
+  const renderStepTooltip = ({ active, payload }) => {
+    if (!active || !payload || !payload.length) return null
+    const d = payload[0].payload
+    return (
+      <div className="rounded-xl px-3 py-2 text-xs font-bold" style={{ background: '#18181B', border: '1px solid rgba(255,255,255,0.1)' }}>
+        <p className="text-zinc-400">{d.date}</p>
+        <p className="text-white">{d.steps >= 1000 ? `${(d.steps / 1000).toFixed(1)}k` : d.steps} {t('steps')}</p>
+        <p style={{ color: d.met ? S.green : d.logged ? '#F59E0B' : '#71717A' }}>
+          {d.logged ? (d.met ? `✓ ${t('Goal met')}` : t('Goal not met')) : t('No log')}
+        </p>
+      </div>
+    )
+  }
 
   const SUPPLEMENTS = [
     'Creatine Monohydrate (5g)',
@@ -6230,71 +6291,82 @@ export function ChecklistView({ user }) {
           <div className="text-right">
             <span
               className="text-3xl font-black neon-text-cyan"
-              style={{ color: steps >= 8000 ? S.green : '#22D3EE' }}
+              style={{ color: todayStepsNum >= stepGoal ? S.green : '#22D3EE' }}
             >
-              {steps >= 1000 ? `${(steps / 1000).toFixed(1)}k` : steps}
+              {todayStepsNum >= 1000 ? `${(todayStepsNum / 1000).toFixed(1)}k` : todayStepsNum}
             </span>
           </div>
         </div>
 
-        {/* Infinite Scroll Line Chart View */}
-        <div className="w-full h-40 mb-6 mt-2 relative z-10 overflow-x-auto overflow-y-hidden custom-scrollbar -mx-2 px-2 pb-2">
-           <div style={{ minWidth: '100%', width: `${Math.max(100, activeDays.length * 45)}px`, height: '140px', position: 'relative' }}>
-              
-              {/* Chart Y-Axis ref lines */}
-              <div className="absolute inset-x-0 bottom-[20px] border-b border-white/5" />
-              <div className="absolute inset-x-0 top-[20px] border-b border-white/5" />
-              <div className="sticky left-0 top-[4px] text-[10px] text-zinc-600 font-bold z-20 mix-blend-difference">
-                Max {maxSteps >= 1000 ? `${(maxSteps/1000).toFixed(1)}k` : maxSteps}
-              </div>
-
-              <svg width="100%" height="100%" className="absolute inset-0 overflow-visible">
-                 {/* The Line connecting all points */}
-                 <path 
-                   d={activeDays.map((dateStr, idx) => {
-                     const daySteps = stepsHistory[dateStr] || 0
-                     const x = (idx + 0.5) * 45
-                     const y = 120 - ((daySteps / maxSteps) * 100) // 120 is lowest, 20 is highest (inverted Y)
-                     return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`
-                   }).join(' ')}
-                   fill="none"
-                   stroke="rgba(34, 211, 238, 0.3)"
-                   strokeWidth="3"
-                   strokeLinecap="round"
-                   strokeLinejoin="round" 
-                 />
-
-                 {/* The Data Points */}
-                 {activeDays.map((dateStr, idx) => {
-                    const daySteps = stepsHistory[dateStr] || 0
-                    const x = (idx + 0.5) * 45
-                    const y = 120 - ((daySteps / maxSteps) * 100)
-                    const reachedGoal = daySteps >= 8000
-                    const hasData = daySteps > 0
-                    const color = reachedGoal ? '#10B981' : hasData ? '#F59E0B' : 'rgba(255,255,255,0.1)'
-
-                    return (
-                      <g key={dateStr} className="group cursor-pointer">
-                        <circle cx={x} cy={y} r="5" fill="#111113" stroke={color} strokeWidth="2.5" className="transition-all hover:r-[6]" />
-                        
-                        {/* Steps Text (Top) */}
-                        <text x={x} y={y - 12} fill={hasData ? '#FFF' : '#666'} fontSize="10" fontWeight="900" textAnchor="middle" className="pointer-events-none opacity-80 transition-opacity" style={{ fontFamily: "'Outfit',sans-serif" }}>
-                          {daySteps >= 1000 ? `${(daySteps/1000).toFixed(1)}k` : daySteps}
-                        </text>
-                        
-                        {/* Date Text (Bottom) */}
-                        <text x={x} y="137" fill="#666" fontSize="10" fontWeight="700" textAnchor="middle" className="pointer-events-none" style={{ fontFamily: "'Outfit',sans-serif" }}>
-                          {dateStr.substring(5).replace('-', '/')}
-                        </text>
-
-                        {/* Hover interaction area (makes pointing easier) */}
-                        <rect x={x - 22} y="0" width="45" height="140" fill="transparent" className="hover:bg-white/5" />
-                      </g>
-                    )
-                 })}
-              </svg>
-           </div>
+        {/* Range Selector */}
+        <div className="flex items-center gap-2 mb-4 relative z-10">
+          {STEP_RANGES.map(r => (
+            <button
+              key={r.days}
+              onClick={() => setStepRange(r.days)}
+              className="px-3 py-1.5 rounded-lg text-xs font-black transition-all"
+              style={stepRange === r.days
+                ? { background: 'rgba(34,211,238,0.15)', color: '#22D3EE', border: '1px solid rgba(34,211,238,0.35)' }
+                : { background: 'rgba(255,255,255,0.04)', color: '#71717A', border: '1px solid rgba(255,255,255,0.08)' }}
+            >
+              {r.label}
+            </button>
+          ))}
         </div>
+
+        {/* Summary Metrics */}
+        <div className="grid grid-cols-3 gap-2 mb-4 relative z-10">
+          <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <p className="text-lg font-black text-white">{stepMetrics.avg >= 1000 ? `${(stepMetrics.avg / 1000).toFixed(1)}k` : stepMetrics.avg}</p>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t('Daily Average')}</p>
+          </div>
+          <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <p className="text-lg font-black" style={{ color: S.green }}>{stepMetrics.completionRate}%</p>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t('Goal Completion Rate')}</p>
+          </div>
+          <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <p className="text-lg font-black" style={{ color: S.amber }}>{stepMetrics.streak} <span className="text-xs text-zinc-500 font-bold">{t('days')}</span></p>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{t('Current Streak')}</p>
+          </div>
+        </div>
+
+        {/* Steps Chart */}
+        <div className="w-full h-[220px] mb-4 relative z-10">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={stepChartData} margin={{ top: 6, right: 4, left: -18, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+              <XAxis
+                dataKey="label"
+                tick={{ fill: '#71717A', fontSize: 10, fontWeight: 700 }}
+                axisLine={false}
+                tickLine={false}
+                interval={stepRange > 30 ? 'preserveStartEnd' : 0}
+              />
+              <YAxis
+                tick={{ fill: '#71717A', fontSize: 10, fontWeight: 700 }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={v => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v)}
+              />
+              <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} content={renderStepTooltip} />
+              <ReferenceLine
+                y={stepGoal}
+                stroke={S.amber}
+                strokeDasharray="6 4"
+                label={{ value: t('Goal'), fill: S.amber, fontSize: 10, fontWeight: 900, position: 'insideTopRight' }}
+              />
+              <Bar dataKey="steps" radius={[4, 4, 0, 0]} maxBarSize={26}>
+                {stepChartData.map((d, i) => (
+                  <Cell key={i} fill={d.met ? '#10B981' : d.logged ? '#22D3EE' : 'rgba(255,255,255,0.06)'} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {stepsError && (
+          <p className="mb-3 text-xs font-bold text-red-400 relative z-10">{stepsError}</p>
+        )}
 
         <div className="flex items-center gap-3 relative z-10">
           <input
@@ -6302,9 +6374,9 @@ export function ChecklistView({ user }) {
             min={0}
             max={50000}
             step={100}
-            value={steps || ''}
-            onChange={e => setSteps(Number(e.target.value))}
-            placeholder="Today's steps..."
+            value={todaySteps || ''}
+            onChange={e => setTodaySteps(e.target.value)}
+            placeholder={t("Today's steps...")}
             className="flex-1 px-4 py-3 rounded-xl border border-white/6 text-sm focus:outline-none focus:border-cyan-400 font-bold bg-white/3 text-white transition-colors"
           />
           <button 
@@ -6313,13 +6385,13 @@ export function ChecklistView({ user }) {
             className="px-6 py-3 rounded-xl font-black text-zinc-900 transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
             style={{ background: S.amber }}
           >
-            {isSavingSteps ? '...' : 'Save'}
+            {isSavingSteps ? '...' : t('Save')}
           </button>
         </div>
         
-        {steps >= 8000 && (
+        {todayStepsNum >= stepGoal && (
           <p className="mt-3 text-xs font-bold text-cyan-400 relative z-10 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">
-            {t("✓ Awesome job hitting your 8k step goal today!")}
+            {t("✓ Awesome job hitting your step goal today!")}
           </p>
         )}
       </div>
@@ -6478,7 +6550,8 @@ export default function App() {
         if (sErr) throw sErr
 
         setUsers(userList || [])
-        setPlans(mergeSystemTemplatePlan(planList || [], systemRows))
+        const hydrated = await hydratePlans(planList || [])
+        setPlans(mergeSystemTemplatePlan(hydrated, systemRows))
       } catch (err) {
         console.error('Error fetching data: ', err)
       }

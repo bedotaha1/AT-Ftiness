@@ -5,6 +5,7 @@ import { useTranslation } from './translations';
 import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
 import { AdminAITab } from './AdminAITab';
+import { saveDiet, saveTraining } from './planStore';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -72,10 +73,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
       newBlocks[0] = { ...newBlocks[0], splitName: split.name };
     }
 
-    await supabase.from('plans').upsert(
-      { id: client.id, training: newBlocks, active_split_id: split.id, updated_at: new Date().toISOString() },
-      { onConflict: 'id' }
-    );
+    await saveTraining(client.id, newBlocks, split.id);
     setPlans(prev => prev.map(p => p.id === client.id ? { ...p, training: newBlocks, active_split_id: split.id } : p));
     setPendingAssign(null);
   }
@@ -622,8 +620,9 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                                   onBlur={() => {
                                     if (tempDietName !== displayDietName) {
                                       const updatedDiet = Array.isArray(rawDiet) ? { everyday: rawDiet, planName: tempDietName } : { ...(rawDiet || {}), planName: tempDietName };
-                                      supabase.from('plans').update({ diet: updatedDiet, updated_at: new Date().toISOString() }).eq('id', c.id)
-                                        .then(({error}) => { if(error) console.error('Error saving diet name:', error) });
+                                      saveDiet(c.id, updatedDiet)
+                                        .then(() => {})
+                                        .catch(err => console.error('Error saving diet name:', err));
                                       setPlans(plans.map(p => p.id === c.id ? { ...p, diet: updatedDiet, updated_at: new Date().toISOString() } : p))
                                     }
                                     setEditingDietId(null)
@@ -632,8 +631,9 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                                     if (e.key === 'Enter') {
                                       if (tempDietName !== displayDietName) {
                                         const updatedDiet = Array.isArray(rawDiet) ? { everyday: rawDiet, planName: tempDietName } : { ...(rawDiet || {}), planName: tempDietName };
-                                        supabase.from('plans').update({ diet: updatedDiet, updated_at: new Date().toISOString() }).eq('id', c.id)
-                                          .then(({error}) => { if(error) console.error('Error saving diet name:', error) });
+                                        saveDiet(c.id, updatedDiet)
+                                          .then(() => {})
+                                          .catch(err => console.error('Error saving diet name:', err));
                                         setPlans(plans.map(p => p.id === c.id ? { ...p, diet: updatedDiet, updated_at: new Date().toISOString() } : p))
                                       }
                                       setEditingDietId(null)
@@ -800,7 +800,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                                           const updatedTraining = [...(clientPlan.training || [])];
                                           if (updatedTraining.length === 0) updatedTraining.push({ id: 'b1', isBlock: true, name: 'Block 1', days: [], splitName: tempSplitName });
                                           else updatedTraining[0] = { ...updatedTraining[0], splitName: tempSplitName };
-                                          supabase.from('plans').update({ training: updatedTraining, updated_at: new Date().toISOString() }).eq('id', c.id);
+                                          saveTraining(c.id, updatedTraining, clientPlan?.active_split_id || null).catch(err => console.error('Error saving split name:', err));
                                           setPlans(plans.map(p => p.id === c.id ? { ...p, training: updatedTraining } : p));
                                         }
                                         setEditingSplitId(null);
@@ -811,7 +811,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                                             const updatedTraining = [...(clientPlan.training || [])];
                                             if (updatedTraining.length === 0) updatedTraining.push({ id: 'b1', isBlock: true, name: 'Block 1', days: [], splitName: tempSplitName });
                                             else updatedTraining[0] = { ...updatedTraining[0], splitName: tempSplitName };
-                                            supabase.from('plans').update({ training: updatedTraining, updated_at: new Date().toISOString() }).eq('id', c.id);
+                                            saveTraining(c.id, updatedTraining, clientPlan?.active_split_id || null).catch(err => console.error('Error saving split name:', err));
                                             setPlans(plans.map(p => p.id === c.id ? { ...p, training: updatedTraining } : p));
                                           }
                                           setEditingSplitId(null);
@@ -1200,7 +1200,7 @@ export function TemplateLibraryTab({ plans, setPlans, clients = [] }) {
           newBlock.days = [...newBlock.days, ...extraSessions];
         });
 
-        await supabase.from('plans').update({ training: newBlocks, active_split_id: editingSplit.id, updated_at: new Date().toISOString() }).eq('id', client.id);
+        await saveTraining(client.id, newBlocks, editingSplit.id);
         setPlans(prev => prev.map(p => p.id === client.id ? { ...p, training: newBlocks } : p));
       }
 
