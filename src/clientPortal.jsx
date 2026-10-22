@@ -36,12 +36,46 @@ export function AvatarCircle({ user, size = 36, onClick, className = '' }) {
   )
 }
 
+const CLIENT_TAB_ALIASES = {
+  nutrition: 'diet',
+  diet: 'diet',
+  training: 'training',
+  daily: 'checklist',
+  checkin: 'checklist',
+  'daily-checkin': 'checklist',
+  checklist: 'checklist',
+  educate: 'educate',
+  leaderboard: 'leaderboard',
+  photos: 'photos',
+  checkups: 'photos',
+}
+
+function getUrlTabRequest() {
+  if (typeof window === 'undefined') return ''
+  const params = new URLSearchParams(window.location.search)
+  return (params.get('tab') || window.location.hash.replace(/^#/, '') || '').toLowerCase()
+}
+
+function getInitialClientTab() {
+  return CLIENT_TAB_ALIASES[getUrlTabRequest()] || 'diet'
+}
+
 // ═══════════════════════════════════════════════════════════════
 // CLIENT PORTAL — Root
 // ═══════════════════════════════════════════════════════════════
 export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState('diet')
+  const [tab, setTab] = useState(getInitialClientTab)
+  const focusCheckinOnMount = useRef(['daily', 'daily-checkin', 'checkin', 'checklist'].includes(getUrlTabRequest()))
+
+  useEffect(() => {
+    if (!focusCheckinOnMount.current) return
+    const timer = setTimeout(() => {
+      document.getElementById('daily-checkin')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [tab])
+
   const [user, setUser] = useState(initialUser)
   const plan = plans.find(plan => plan.id === user.id)
   const [profileOpen, setProfileOpen] = useState(false)

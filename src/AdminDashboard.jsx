@@ -6,6 +6,14 @@ import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
 import { AdminAITab } from './AdminAITab';
 import { saveDiet, saveTraining } from './planStore';
+import {
+  DAILY_CHECKIN_QUESTIONS,
+  getCheckinOption,
+  getCheckinAnswerTone,
+  checkinNeedsAttention,
+  getYesterdayLocalDateString,
+  formatCheckinDate,
+} from './dailyCheckin';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
@@ -88,6 +96,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
 
   const NAV = [
     { id: t('overview'), icon: t('▦'), label: t("Overview") },
+    { id: 'checkins', icon: '✅', label: t("Daily Check-ins") },
     { id: t('diet'), icon: t('🥗'), label: t("Diet Plans") },
     { id: t('training'), icon: t('💪'), label: t("Training") },
     { id: t('sessions'), icon: t('🟢'), label: t("Live Sessions") },
@@ -260,7 +269,9 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
               <h1 className="text-xl font-black text-white -mt-0.5">
                 {tab === 'overview'
                   ? 'Client Roster'
-                  : tab === 'diet'
+                  : tab === 'checkins'
+                    ? 'Daily Check-ins'
+                    : tab === 'diet'
                     ? 'Diet Plan Builder'
                     : tab === 'training'
                       ? 'Training Plan Builder'
@@ -567,6 +578,13 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                   ))}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* DAILY CHECK-INS */}
+          {tab === 'checkins' && (
+            <div className="animate-fade-in">
+              <AdminDailyCheckinsTab clients={clients} />
             </div>
           )}
 
@@ -2038,6 +2056,308 @@ export function AdminPhotoProgressionTab({ clients }) {
             </button>
           </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — Daily Check-ins Tab
+// ═══════════════════════════════════════════════════════════════
+function buildCheckinLink() {
+  if (typeof window === 'undefined') return ''
+  const url = new URL(window.location.origin + window.location.pathname)
+  url.searchParams.set('tab', 'daily')
+  url.hash = 'daily-checkin'
+  return url.toString()
+}
+
+function AdminDailyCheckinsTab({ clients }) {
+  const { t } = useTranslation()
+  const checkinToneColors = {
+    green: S.green,
+    amber: S.amber,
+    red: S.red,
+    slate: '#A1A1AA',
+  }
+  const [date, setDate] = useState(() => getYesterdayLocalDateString())
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [clientFilter, setClientFilter] = useState('all')
+  const [attentionOnly, setAttentionOnly] = useState(false)
+  const [reloadTick, setReloadTick] = useState(0)
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError(null)
+
+    const loadCheckins = async () => {
+      try {
+        const { data, error: fetchError } = await supabase
+          .from('daily_checkins')
+          .select('*')
+          .eq('checkin_date', date)
+          .order('submitted_at', { ascending: false })
+
+        if (fetchError) throw fetchError
+        if (active) setRows(data || [])
+      } catch (fetchError) {
+        if (active) setError(fetchError.message || 'Failed to load check-ins')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadCheckins()
+    return () => { active = false }
+  }, [date, reloadTick])
+
+  const checkinsByClient = {}
+  rows.forEach(row => { checkinsByClient[row.client_id] = row })
+
+  const clientIds = new Set(clients.map(client => client.id))
+  const dateRows = rows.filter(row => clientIds.has(row.client_id))
+  const submittedCount = dateRows.length
+  const missingCount = Math.max(0, clients.length - submittedCount)
+  const difficultCount = dateRows.filter(row => row.day_rating === 'difficult').length
+  const poorRecoveryCount = dateRows.filter(row => row.recovery === 'poor').length
+  const offPlanCount = dateRows.filter(row => row.nutrition_adherence === 'off_plan').length
+
+  const filteredEntries = clients
+    .filter(client => clientFilter === 'all' || client.id === clientFilter)
+    .map(client => ({ client, checkin: checkinsByClient[client.id] }))
+    .filter(({ checkin }) => !attentionOnly || (checkin && checkinNeedsAttention(checkin)))
+
+  const submittedEntries = filteredEntries.filter(entry => entry.checkin)
+  const missingEntries = filteredEntries.filter(entry => !entry.checkin)
+
+  async function copyCheckinLink() {
+    const link = buildCheckinLink()
+    if (!link) return
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (copyError) {
+      console.error('Failed to copy check-in link', copyError)
+      setError(copyError.message || 'Failed to copy link')
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="text-center py-20 text-zinc-500">
+        <p className="text-4xl mb-4 animate-pulse-soft">✅</p>
+        <p className="font-bold">{t('Loading check-ins...')}</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-black text-white">{t('Daily Check-ins')}</h2>
+          <p className="text-sm text-zinc-500 mt-1">
+            {formatCheckinDate(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            value={date}
+            onChange={event => {
+              if (event.target.value) setDate(event.target.value)
+            }}
+            className="px-3 py-2 rounded-xl border border-white/6 bg-zinc-900 text-white text-sm focus:outline-none focus:border-amber-400 transition"
+          />
+          <button
+            type="button"
+            onClick={() => setDate(getYesterdayLocalDateString())}
+            className="px-3 py-2 rounded-xl text-xs font-black border border-white/8 bg-white/3 text-zinc-300 hover:text-white hover:border-white/15 transition"
+          >
+            {t('Yesterday')}
+          </button>
+          <button
+            type="button"
+            onClick={copyCheckinLink}
+            className="px-3 py-2 rounded-xl text-xs font-black border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/15 transition"
+          >
+            {copied ? `✓ ${t('Copied')}` : `🔗 ${t('Copy client link')}`}
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        {[
+          { label: t('Submitted'), value: submittedCount, color: S.green },
+          { label: t('Missing'), value: missingCount, color: '#A1A1AA' },
+          { label: t('Difficult day'), value: difficultCount, color: S.red },
+          { label: t('Poor recovery'), value: poorRecoveryCount, color: S.amber },
+          { label: t('Off plan'), value: offPlanCount, color: S.red },
+        ].map((stat, index) => (
+          <div
+            key={stat.label}
+            className="bg-zinc-900 rounded-2xl border border-white/6 p-4 animate-slide-up"
+            style={{ animationFillMode: 'both', animationDelay: `${index * 0.05}s` }}
+          >
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1">{stat.label}</p>
+            <p className="text-2xl font-black" style={{ color: stat.color }}>{stat.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-zinc-900 rounded-2xl border border-white/6 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <select
+          value={clientFilter}
+          onChange={event => setClientFilter(event.target.value)}
+          className="px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-900 text-white text-sm focus:outline-none focus:border-amber-400 transition"
+        >
+          <option value="all">{t('All Clients')}</option>
+          {clients.map(client => (
+            <option key={client.id} value={client.id}>{client.name || client.email}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setAttentionOnly(value => !value)}
+          aria-pressed={attentionOnly}
+          className={`px-3 py-2.5 rounded-xl text-xs font-black border transition ${
+            attentionOnly
+              ? 'bg-red-500/15 border-red-500/30 text-red-400'
+              : 'bg-white/3 border-white/6 text-zinc-400 hover:text-white'
+          }`}
+        >
+          ⚠ {t('Needs attention')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setReloadTick(value => value + 1)}
+          className="sm:ml-auto px-3 py-2.5 rounded-xl text-xs font-black border border-white/6 bg-white/3 text-zinc-400 hover:text-white transition"
+        >
+          {t('Refresh')}
+        </button>
+      </div>
+
+      {error && (
+        <div className="flex items-start gap-2 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-sm font-bold">
+          <span>⚠</span>
+          <span>{error}</span>
+        </div>
+      )}
+
+      {clients.length === 0 ? (
+        <div className="bg-zinc-900 rounded-2xl border-2 border-dashed border-white/6 text-center py-16 text-zinc-500">
+          <p className="text-4xl mb-3">👥</p>
+          <p className="font-black text-lg text-white">{t('No clients yet')}</p>
+        </div>
+      ) : filteredEntries.length === 0 && attentionOnly ? (
+        <div className="bg-zinc-900 rounded-2xl border-2 border-dashed border-white/6 text-center py-16 text-zinc-500">
+          <p className="text-4xl mb-3">✅</p>
+          <p className="font-black text-lg text-white">{t('No clients match this filter.')}</p>
+        </div>
+      ) : (
+        <>
+          {submittedEntries.length === 0 && (
+            <div className="bg-zinc-900 rounded-2xl border-2 border-dashed border-white/6 text-center py-12 text-zinc-500">
+              <p className="text-4xl mb-3">✅</p>
+              <p className="font-black text-lg text-white">{t('No check-ins for this date')}</p>
+              <p className="text-sm mt-1">{t('Clients who complete their check-in will appear here.')}</p>
+            </div>
+          )}
+
+          {submittedEntries.map(({ client, checkin }, index) => {
+            const needsAttention = checkinNeedsAttention(checkin)
+            return (
+              <div
+                key={client.id}
+                className="bg-zinc-900 rounded-2xl border overflow-hidden animate-slide-up"
+                style={{
+                  borderColor: needsAttention ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.06)',
+                  animationFillMode: 'both',
+                  animationDelay: `${index * 0.05}s`,
+                }}
+              >
+                <div className="px-5 py-4 border-b border-white/5 flex flex-wrap items-center gap-3" style={{ background: S.dark }}>
+                  <AvatarCircle user={client} size={40} />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-black text-white truncate">{client.name}</p>
+                    <p className="text-xs text-zinc-500 truncate">{client.email}</p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <Tag color={needsAttention ? 'red' : 'green'}>
+                      {needsAttention ? t('Needs attention') : t('On track')}
+                    </Tag>
+                    <span className="text-[10px] text-zinc-500 font-bold">
+                      {new Date(checkin.submitted_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                </div>
+                <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {DAILY_CHECKIN_QUESTIONS.map(question => {
+                    const option = getCheckinOption(question.key, checkin[question.key])
+                    const tone = getCheckinAnswerTone(question.key, checkin[question.key])
+                    return (
+                      <div key={question.key} className="rounded-xl border border-white/5 bg-white/3 px-3 py-2">
+                        <p className="text-[9px] uppercase tracking-wider text-zinc-500 font-bold leading-tight">
+                          {t(question.question)}
+                        </p>
+                        <p className="text-xs font-black mt-0.5" style={{ color: checkinToneColors[tone] }}>
+                          {option ? t(option.label) : '—'}
+                        </p>
+                      </div>
+                    )
+                  })}
+                </div>
+                {checkin.notes && (
+                  <div className="px-4 pb-4">
+                    <div className="rounded-xl border border-amber-500/15 bg-amber-500/5 px-3 py-2.5">
+                      <p className="text-[9px] uppercase tracking-wider font-bold text-amber-500/80">{t('Additional notes')}</p>
+                      <p className="text-sm text-zinc-200 font-semibold whitespace-pre-wrap mt-1">{checkin.notes}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+
+          {missingEntries.length > 0 && (
+            <div className="bg-zinc-900 rounded-2xl border border-white/6 p-5">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <p className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t('Not submitted')}</p>
+                <Tag color="slate">{missingEntries.length}</Tag>
+              </div>
+              <div className="space-y-2">
+                {missingEntries.map(({ client }) => {
+                  const link = buildCheckinLink()
+                  const message = encodeURIComponent(`Hi ${client.name}, please complete your daily check-in: ${link}`)
+                  return (
+                    <div key={client.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/3 px-3 py-2">
+                      <AvatarCircle user={client} size={28} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-zinc-300 truncate">{client.name}</p>
+                        <p className="text-[10px] text-zinc-500 truncate">{client.email}</p>
+                      </div>
+                      {client.whatsapp && (
+                        <a
+                          href={`https://wa.me/${client.whatsapp.replace(/[^\d]/g, '')}?text=${message}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400 text-[10px] font-black hover:bg-emerald-500/15 transition"
+                        >
+                          {t('Remind')}
+                        </a>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   )

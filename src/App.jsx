@@ -14,6 +14,12 @@ import { syncLastSignInAt } from './authActivity'
 import { generateDietPlan } from './deepseekService'
 import { hydratePlans, saveDiet, saveTraining, saveDietForClient } from './planStore'
 import {
+  DAILY_CHECKIN_QUESTIONS,
+  DAILY_CHECKIN_NOTES_MAX,
+  getYesterdayLocalDateString,
+  formatCheckinDate,
+} from './dailyCheckin'
+import {
   DndContext,
   closestCenter,
   KeyboardSensor,
@@ -6035,38 +6041,324 @@ export function ExerciseView({ plan, user }) {
 }
 
 // ═══════════════════════════════════════════════════════════════
+// CLIENT — Daily Check-in
+// ═══════════════════════════════════════════════════════════════
+function DailyCheckinSection({ user }) {
+  const { t } = useTranslation()
+  const checkinDate = getYesterdayLocalDateString()
+  const emptyForm = useMemo(() => ({
+    day_rating: '',
+    nutrition_adherence: '',
+    training_adherence: '',
+    recovery: '',
+    obstacle: '',
+    notes: '',
+  }), [])
+
+  const [form, setForm] = useState(emptyForm)
+  const [savedCheckin, setSavedCheckin] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(null)
+  const [saveSuccess, setSaveSuccess] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const [reloadTick, setReloadTick] = useState(0)
+  const savingRef = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    if (!user?.id) {
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
+    setLoadError(null)
+
+    const loadCheckin = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('daily_checkins')
+          .select('*')
+          .eq('client_id', user.id)
+          .eq('checkin_date', checkinDate)
+          .maybeSingle()
+
+        if (error) throw error
+        if (!active) return
+
+        if (data) {
+          setSavedCheckin(data)
+          setForm({
+            day_rating: data.day_rating || '',
+            nutrition_adherence: data.nutrition_adherence || '',
+            training_adherence: data.training_adherence || '',
+            recovery: data.recovery || '',
+            obstacle: data.obstacle || '',
+            notes: data.notes || '',
+          })
+          setNotesOpen(!!data.notes)
+        } else {
+          setSavedCheckin(null)
+          setForm(emptyForm)
+          setNotesOpen(false)
+        }
+        setDirty(false)
+      } catch (error) {
+        if (active) setLoadError(error.message || 'Failed to load check-in')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadCheckin()
+    return () => { active = false }
+  }, [user?.id, checkinDate, emptyForm, reloadTick])
+
+  const answered = DAILY_CHECKIN_QUESTIONS.filter(question => !!form[question.key]).length
+  const allAnswered = answered === DAILY_CHECKIN_QUESTIONS.length
+  const notesLength = form.notes.length
+
+  function updateAnswer(key, value) {
+    if (form[key] === value) return
+    setForm(prev => ({ ...prev, [key]: value }))
+    setSaveError(null)
+    setSaveSuccess(false)
+    if (savedCheckin) setDirty(true)
+  }
+
+  function updateNotes(value) {
+    setForm(prev => ({ ...prev, notes: value }))
+    setSaveError(null)
+    setSaveSuccess(false)
+    if (savedCheckin) setDirty(true)
+  }
+
+  async function submitCheckin() {
+    if (savingRef.current || !user?.id) return
+
+    if (!allAnswered) {
+      setSaveError(t('Please answer all five questions.'))
+      return
+    }
+
+    if (notesLength > DAILY_CHECKIN_NOTES_MAX) {
+      setSaveError(t('Your note is too long. Please keep it under 500 characters.'))
+      return
+    }
+
+    savingRef.current = true
+    setSaving(true)
+    setSaveError(null)
+    setSaveSuccess(false)
+
+    try {
+      const { data, error } = await supabase
+        .from('daily_checkins')
+        .upsert({
+          client_id: user.id,
+          checkin_date: checkinDate,
+          day_rating: form.day_rating,
+          nutrition_adherence: form.nutrition_adherence,
+          training_adherence: form.training_adherence,
+          recovery: form.recovery,
+          obstacle: form.obstacle,
+          notes: form.notes.trim() || null,
+        }, { onConflict: 'client_id, checkin_date' })
+        .select('*')
+        .single()
+
+      if (error) throw error
+      setSavedCheckin(data)
+      setForm(prev => ({ ...prev, notes: data?.notes || '' }))
+      setDirty(false)
+      setSaveSuccess(true)
+    } catch (error) {
+      console.error('Error saving daily check-in', error)
+      setSaveError(error.message || t('Failed to save check-in'))
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div id="daily-checkin" className="glass-panel rounded-3xl p-5 relative overflow-hidden scroll-mt-24">
+      <div className="flex items-start justify-between gap-3 mb-4 relative z-10">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
+            {t('Yesterday')}
+          </p>
+          <h3 className="text-xl font-black text-white">{t('Daily Check-in')}</h3>
+          <p className="text-[11px] text-zinc-500 mt-1">
+            {formatCheckinDate(checkinDate)} · {t('Takes under a minute')}
+          </p>
+        </div>
+        <div className="text-right flex-shrink-0">
+          {savedCheckin ? (
+            dirty ? (
+              <span
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black"
+                style={{ background: S.amberBg, color: S.amber, border: `1px solid ${S.amberBdr}` }}
+              >
+                ● {t('Unsaved changes')}
+              </span>
+            ) : (
+              <span
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black"
+                style={{ background: S.greenBg, color: S.green, border: `1px solid ${S.greenBdr}` }}
+              >
+                ✓ {t('Saved')}
+              </span>
+            )
+          ) : (
+            <span className="text-[10px] font-bold text-zinc-500">
+              {answered}/5 {t('answered')}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="py-10 text-center relative z-10">
+          <span className="inline-block w-5 h-5 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+          <p className="mt-2 text-xs font-bold text-zinc-500">{t("Loading yesterday's check-in...")}</p>
+        </div>
+      ) : loadError ? (
+        <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-3 relative z-10">
+          <p className="text-xs font-bold text-red-400">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => setReloadTick(value => value + 1)}
+            className="mt-2 text-[11px] font-black text-amber-400 hover:text-amber-300 transition"
+          >
+            {t('Try again')}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="space-y-3.5 relative z-10">
+            {DAILY_CHECKIN_QUESTIONS.map((question, questionIndex) => (
+              <div key={question.key}>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <p className="text-xs font-bold text-zinc-300">
+                    {questionIndex + 1}. {t(question.question)}
+                  </p>
+                  {form[question.key] && (
+                    <span className="text-[10px] font-black" style={{ color: S.green }}>✓</span>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {question.options.map(option => {
+                    const isActive = form[question.key] === option.value
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => updateAnswer(question.key, option.value)}
+                        disabled={saving}
+                        aria-pressed={isActive}
+                        className={`min-h-[46px] rounded-xl border px-1.5 py-2 text-[10px] sm:text-xs font-black leading-tight transition-all active:scale-95 disabled:cursor-wait ${isActive ? 'text-zinc-950' : 'text-zinc-400 hover:text-white'}`}
+                        style={isActive
+                          ? { background: S.amber, borderColor: S.amber, boxShadow: S.amberGlow }
+                          : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}
+                      >
+                        {t(option.label)}
+                      </button>
+                    )
+                  })}
+                </div>
+                {question.key === 'training_adherence' && (
+                  <p className="mt-1.5 text-[10px] leading-snug text-zinc-500">
+                    {t('A planned rest day counts as following your plan.')}
+                  </p>
+                )}
+              </div>
+            ))}
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotesOpen(open => !open)
+                  setSaveError(null)
+                }}
+                className="text-[11px] font-black text-amber-400 hover:text-amber-300 transition"
+              >
+                {notesOpen ? `− ${t('Hide note')}` : `+ ${t('Add a note (optional)')}`}
+              </button>
+              {notesOpen && (
+                <div className="mt-2">
+                  <textarea
+                    value={form.notes}
+                    onChange={event => updateNotes(event.target.value)}
+                    maxLength={DAILY_CHECKIN_NOTES_MAX}
+                    rows={3}
+                    disabled={saving}
+                    placeholder={t('Anything that needs more explanation?')}
+                    className="w-full px-3.5 py-3 rounded-xl border border-white/10 text-sm focus:outline-none focus:border-amber-400 font-semibold bg-white/5 text-white placeholder-zinc-600 transition-colors resize-none disabled:opacity-60"
+                  />
+                  <div className="mt-1 flex items-center justify-between">
+                    <p className="text-[10px] text-zinc-500">{t('Optional')}</p>
+                    <p
+                      className="text-[10px] font-bold"
+                      style={{ color: notesLength > DAILY_CHECKIN_NOTES_MAX - 50 ? S.amber : S.muted }}
+                    >
+                      {notesLength}/{DAILY_CHECKIN_NOTES_MAX}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {saveError && (
+            <div className="mt-3 flex items-start gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-bold relative z-10">
+              <span>⚠</span>
+              <span>{saveError}</span>
+            </div>
+          )}
+          {saveSuccess && (
+            <div className="mt-3 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold relative z-10">
+              <span>✓</span>
+              <span>{t('Check-in saved for yesterday.')}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={submitCheckin}
+            disabled={saving || !allAnswered}
+            className="mt-3 w-full py-3 rounded-xl font-black text-zinc-950 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed relative z-10"
+            style={{ background: S.amber, boxShadow: '0 4px 20px rgba(245,158,11,0.2)' }}
+          >
+            {saving ? t('Saving...') : savedCheckin ? t('Update check-in') : t('Save check-in')}
+          </button>
+
+          {!allAnswered && (
+            <p className="mt-2 text-[10px] text-zinc-500 relative z-10">
+              {t('Answer all five questions to save your check-in.')}
+            </p>
+          )}
+          {savedCheckin?.submitted_at && !saveSuccess && (
+            <p className="mt-2 text-[10px] text-zinc-500 relative z-10">
+              {t('Last saved')} {new Date(savedCheckin.submitted_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
 // CLIENT — Daily Checklist
 // ═══════════════════════════════════════════════════════════════
 export function ChecklistView({ user }) {
   const { t } = useTranslation();
-  const getInitialState = (key, defaultVal) => {
-    if (!user) return defaultVal;
-    const stored = localStorage.getItem(`atf_checklist_${user.id}`);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        const todayStr = new Date().toISOString().split("T")[0];
-        if (parsed.date === todayStr && parsed[key] !== undefined) {
-          return parsed[key];
-        }
-      } catch (e) {}
-    }
-    return defaultVal;
-  }
 
-  const [water, setWater] = useState(() => getInitialState('water', 0))
-  const [supps, setSupps] = useState(() => getInitialState('supps', {}))
-
-  useEffect(() => {
-    if (!user) return;
-    const todayStr = new Date().toISOString().split("T")[0];
-    localStorage.setItem(`atf_checklist_${user.id}`, JSON.stringify({
-      date: todayStr,
-      water,
-      supps
-    }));
-  }, [water, supps, user]);
-  
   const STEP_GOAL = 8000
   const STEP_RANGES = [
     { label: t('7 Days'), days: 7 },
@@ -6211,73 +6503,9 @@ export function ChecklistView({ user }) {
     )
   }
 
-  const SUPPLEMENTS = [
-    'Creatine Monohydrate (5g)',
-    'Whey Protein (post-workout)',
-    'Multivitamin',
-    'Omega-3 (2–3g)',
-    'Vitamin D3 (2000IU)',
-    'Magnesium Glycinate',
-  ]
-  const suppDone = Object.values(supps).filter(Boolean).length
-
   return (
     <div className="space-y-4">
-      {/* Water */}
-      <div className="glass-panel rounded-3xl p-5 relative overflow-hidden">
-        <div className="flex items-center justify-between mb-4 relative z-10">
-          <div>
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
-              {t("Hydration")}
-            </p>
-            <h3 className="text-xl font-black text-white">{t("Water Intake")}</h3>
-          </div>
-          <div className="text-right">
-            <span
-              className="text-3xl font-black neon-text-cyan"
-              style={{ color: water >= 8 ? S.green : '#22D3EE' }}
-            >
-              {water}
-            </span>
-            <span className="text-zinc-500 font-bold text-lg"> / 8</span>
-          </div>
-        </div>
-        <div className="flex gap-2 mb-3 relative z-10">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setWater(prev => (prev === i + 1 ? i : i + 1))}
-              className="flex-1 h-11 rounded-xl border transition-all duration-150 flex items-center justify-center text-sm"
-              style={
-                i < water
-                  ? {
-                      background: 'rgba(34, 211, 238, 0.2)',
-                      borderColor: 'rgba(34, 211, 238, 0.4)',
-                      color: 'white',
-                      boxShadow: '0 0 15px rgba(34, 211, 238, 0.2)'
-                    }
-                  : { background: 'rgba(255, 255, 255, 0.03)', borderColor: 'rgba(255, 255, 255, 0.08)' }
-              }
-            >
-              {i < water ? (
-                <span className="drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]">💧</span>
-              ) : (
-                <span className="text-zinc-700 text-[10px] font-black">
-                  {i + 1}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs text-zinc-500 relative z-10">
-          {t("Target: 3–4 liters (8 glasses). Tap to track each glass consumed.")}
-        </p>
-        {water >= 8 && (
-          <p className="mt-1 text-xs font-bold text-emerald-400 relative z-10">
-            {t("✓ Hydration goal reached!")}
-          </p>
-        )}
-      </div>
+      <DailyCheckinSection user={user} />
 
       {/* Steps with Chart */}
       <div className="glass-panel rounded-3xl p-5 relative overflow-hidden">
@@ -6393,72 +6621,6 @@ export function ChecklistView({ user }) {
           <p className="mt-3 text-xs font-bold text-cyan-400 relative z-10 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">
             {t("✓ Awesome job hitting your step goal today!")}
           </p>
-        )}
-      </div>
-
-      {/* Supplements */}
-      <div className="glass-panel rounded-3xl p-5 relative overflow-hidden">
-        <div className="flex items-center justify-between mb-4 relative z-10">
-          <div>
-            <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">
-              {t("Daily Protocol")}
-            </p>
-            <h3 className="text-xl font-black text-white">{t("Supplements")}</h3>
-          </div>
-          <span
-            className="text-xl font-black neon-text-cyan"
-            style={{
-              color: suppDone === SUPPLEMENTS.length ? S.green : '#22D3EE',
-            }}
-          >
-            {suppDone}/{SUPPLEMENTS.length}
-          </span>
-        </div>
-        <div className="space-y-2 relative z-10">
-          {SUPPLEMENTS.map(s => {
-            const isDone = !!supps[s]
-            return (
-              <label
-                key={s}
-                className="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all border-white/5 hover:border-white/20"
-                style={{ background: isDone ? 'rgba(34, 211, 238, 0.1)' : 'rgba(255, 255, 255, 0.03)' }}
-                onClick={() => setSupps(p => ({ ...p, [s]: !p[s] }))}
-              >
-                <div
-                  className="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all"
-                  style={
-                    isDone
-                      ? { background: '#22D3EE', borderColor: '#22D3EE' }
-                      : { borderColor: 'rgba(255, 255, 255, 0.1)' }
-                  }
-                >
-                  {isDone && (
-                    <span className="text-zinc-900 text-[10px] font-black">✓</span>
-                  )}
-                </div>
-                <span
-                  className={`text-xs font-bold flex-1 ${isDone ? 'line-through text-cyan-400/60' : 'text-zinc-200'}`}
-                >
-                  {s}
-                </span>
-              </label>
-            )
-          })}
-        </div>
-        {suppDone > 0 && (
-          <div className="mt-4 pt-4 border-t border-white/4 relative z-10">
-            <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${(suppDone / SUPPLEMENTS.length) * 100}%`,
-                  background:
-                    suppDone === SUPPLEMENTS.length ? `linear-gradient(90deg, ${S.green}, #34D399)` : `linear-gradient(90deg, #22D3EE, #06B6D4) `,
-                  boxShadow: suppDone === SUPPLEMENTS.length ? '0 0 10px rgba(16,185,129,0.3)' : '0 0 10px rgba(34,211,238,0.3)'
-                }}
-              />
-            </div>
-          </div>
         )}
       </div>
     </div>
