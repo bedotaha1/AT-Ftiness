@@ -42,6 +42,9 @@ export function SignupPage({ onNavigateLogin, onSignup }) {
             whatsapp: '+2' + phone.replace(/\D/g, ''),
             role: 'client',
             avatar: `${firstName[0] || ''}${secondName[0] || ''}`.toUpperCase(),
+            // snake_case is the schema contract; camelCase kept for legacy readers
+            subscription_start: now.toISOString(),
+            subscription_end: end.toISOString(),
             subscriptionStart: now.toISOString(),
             subscriptionEnd: end.toISOString()
           }
@@ -54,12 +57,19 @@ export function SignupPage({ onNavigateLogin, onSignup }) {
         id: data.user.id,
         email: email,
         ...data.user.user_metadata,
+        subscription_start: now.toISOString(),
+        subscription_end: end.toISOString(),
+        membership_tier: 'pro',
         last_sign_in_at: data.user.last_sign_in_at || now.toISOString()
       }
       
-      // Force update the public.users table immediately to ensure whatsapp is set regardless of trigger state
+      // Force update the public.users table immediately to ensure subscription
+      // + whatsapp are set regardless of trigger state
       await supabase.from('users').update({ 
         whatsapp: '+2' + phone.replace(/\D/g, ''),
+        subscription_start: now.toISOString(),
+        subscription_end: end.toISOString(),
+        membership_tier: 'pro',
         last_sign_in_at: data.user.last_sign_in_at || now.toISOString(),
         last_workout_date: now.toISOString()
       }).eq('id', data.user.id);
@@ -79,7 +89,18 @@ export function SignupPage({ onNavigateLogin, onSignup }) {
       onSignup(newUser)
     } catch (error) {
       console.error('Error creating user: ', error)
-      setErr('Failed to create account. Please try again.')
+      const msg = String(error?.message || '')
+      if (/already (registered|exists)/i.test(msg) || error?.status === 422) {
+        setErr('An account with this email already exists. Try signing in instead.')
+      } else if (/password/i.test(msg)) {
+        setErr('Password is too weak. Use at least 6 characters.')
+      } else if (/email/i.test(msg)) {
+        setErr('That email address looks invalid. Please check it.')
+      } else if (!navigator.onLine) {
+        setErr('You appear to be offline. Check your connection and try again.')
+      } else {
+        setErr('Failed to create account. Please try again.')
+      }
       setLoading(false)
     }
   }

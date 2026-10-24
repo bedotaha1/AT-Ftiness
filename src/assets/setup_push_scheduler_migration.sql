@@ -64,8 +64,14 @@ exception
 end;
 $$;
 
+-- NOTE: the job runs every minute on purpose. The Edge Function compares the
+-- configured reminder time with the current time in the coach's timezone and
+-- only sends once the time has been reached; the dedupe_key on
+-- push_delivery_log guarantees a single send per client per day. (A coarse
+-- schedule like every 15 minutes combined with an exact minute match would
+-- silently skip most configured reminder times.)
 select cron.schedule(
   'daily-checkin-push',
-  '*/15 * * * *',
+  '* * * * *',
   $$select public.run_daily_push();$$
 );

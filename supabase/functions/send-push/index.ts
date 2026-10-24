@@ -168,13 +168,17 @@ Deno.serve(async (req) => {
         return json({ ok: true, skipped: 'disabled' })
       }
       const reminderTime = typeof settings.reminderTime === 'string' ? settings.reminderTime : ''
-      if (!body.force && (!/^\d{2}:\d{2}$/.test(reminderTime) || reminderTime !== localTime)) {
+      // The cron runs every minute. Send once the configured time has been
+      // reached today; the dedupe_key upsert below guarantees a single send
+      // per client per day (an exact-minute match would silently miss most
+      // configured times when the cron ran on a coarse schedule).
+      if (!body.force && (!/^\d{2}:\d{2}$/.test(reminderTime) || reminderTime > localTime)) {
         return json({ ok: true, skipped: 'not_time', localTime })
       }
     }
 
     const audience = isScheduled ? 'missing' : String(body.audience || '')
-    if (!['all', 'missing', 'client'].includes(audience)) {
+    if (!['all', 'missing', 'client', 'me'].includes(audience)) {
       return json({ error: 'Invalid audience' }, 400)
     }
 
@@ -201,17 +205,25 @@ Deno.serve(async (req) => {
       return json({ error: 'Invalid client id' }, 400)
     }
 
-    const { data: clients, error: clientsError } = await admin
-      .from('users')
-      .select('id, name')
-      .eq('role', 'client')
-    if (clientsError) throw clientsError
+    let targets: { id: string; name: string | null }[] = []
 
-    let targets = (clients || []) as { id: string; name: string | null }[]
+    if (audience === 'me') {
+      // "Send me a test notification" — target the requesting admin's own
+      // subscriptions so the whole pipeline can be verified in one click.
+      targets = [{ id: body._adminUserId as string, name: 'Coach' }]
+    } else {
+      const { data: clients, error: clientsError } = await admin
+        .from('users')
+        .select('id, name')
+        .eq('role', 'client')
+      if (clientsError) throw clientsError
 
-    if (audience === 'client') {
-      targets = targets.filter(client => client.id === clientId)
-      if (!targets.length) return json({ error: 'Client not found' }, 404)
+      targets = (clients || []) as { id: string; name: string | null }[]
+
+      if (audience === 'client') {
+        targets = targets.filter(client => client.id === clientId)
+        if (!targets.length) return json({ error: 'Client not found' }, 404)
+      }
     }
 
     if (audience === 'missing') {
@@ -264,7 +276,7 @@ Deno.serve(async (req) => {
 
     const logRows = eligibleTargets.map(client => ({
       client_id: client.id,
-      kind: isScheduled ? 'daily_checkin' : 'manual',
+      kind: isScheduled ? 'daily_checkin' : audience === 'me' ? 'test' : 'manual',
       target_date: audience === 'missing' || isScheduled ? targetDate : null,
       title: isScheduled ? titleEn : title,
       body: isScheduled ? bodyEn : messageBody,

@@ -1691,6 +1691,22 @@ export function AdminInboxTab({ user, clients }) {
       })
     }
     setMsgText("")
+
+    // Notify the client's devices — fire and forget
+    try {
+      await supabase.functions.invoke('send-push', {
+        body: {
+          mode: 'manual',
+          audience: 'client',
+          clientId: activeChat,
+          title: `💬 ${t('New message from your coach')}`,
+          body: newMsg.text.length > 120 ? `${newMsg.text.slice(0, 117)}...` : newMsg.text,
+          url: '/',
+        },
+      })
+    } catch (pushError) {
+      console.warn('Unable to push chat notification:', pushError)
+    }
   }
 
   async function sendBroadcast() {
@@ -2565,10 +2581,6 @@ function AdminPushNotificationsTab({ clients }) {
       setSettingsNotice({ kind: 'error', text: t('Choose a valid reminder time.') })
       return
     }
-    if (Number(timeMatch[2]) % 15 !== 0) {
-      setSettingsNotice({ kind: 'error', text: t('Choose a reminder time in 15-minute increments.') })
-      return
-    }
 
     setSettingsSaving(true)
     setSettingsNotice(null)
@@ -2632,6 +2644,43 @@ function AdminPushNotificationsTab({ clients }) {
     }
   }
 
+  // End-to-end test: pushes a notification to this coach's own browser so the
+  // whole pipeline (permission → subscription → Edge Function → delivery) can
+  // be verified in one click.
+  const [testing, setTesting] = useState(false)
+  const [testResult, setTestResult] = useState(null)
+
+  async function sendTestToMe() {
+    setTesting(true)
+    setTestResult(null)
+    try {
+      const { data, error } = await supabase.functions.invoke('send-push', {
+        body: {
+          mode: 'manual',
+          audience: 'me',
+          title: '🔔 AT Fitness test',
+          body: 'Notifications are working! You will receive client reminders at the configured time.',
+          url: '/?tab=daily#daily-checkin',
+        },
+      })
+      if (error) throw error
+      if (data?.error) throw new Error(data.error)
+      if (!data?.sent) {
+        setTestResult({
+          ok: false,
+          text: t('Nothing was delivered — enable push notifications in your browser for this site first (click the bell in the client portal), then try again.'),
+        })
+      } else {
+        setTestResult({ ok: true, text: t('Test notification sent — check your device!') })
+      }
+      await refreshLogs()
+    } catch (error) {
+      setTestResult({ ok: false, text: error.message || t('Could not send the test notification.') })
+    } finally {
+      setTesting(false)
+    }
+  }
+
   const selectedClient = clients.find(client => client.id === sendForm.clientId)
 
   return (
@@ -2674,7 +2723,7 @@ function AdminPushNotificationsTab({ clients }) {
               </label>
               <input
                 type="time"
-                step="900"
+                step="60"
                 value={settings.reminderTime}
                 onChange={event => setSettings(previous => ({ ...previous, reminderTime: event.target.value }))}
                 className="w-full px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-950 text-white text-sm focus:outline-none focus:border-amber-400 transition"
@@ -2723,12 +2772,15 @@ function AdminPushNotificationsTab({ clients }) {
           </div>
 
           <p className="mt-3 text-[10px] text-zinc-500 leading-relaxed">
-            {t('The reminder runs every 15 minutes and sends only when the configured Cairo time matches. It goes only to clients who have not submitted the previous day check-in.')}
+            {t('The scheduler checks every minute and sends the reminder once the configured Cairo time is reached (once per client per day). It goes only to clients who have not submitted the previous day check-in.')}
           </p>
 
-          <div className="mt-4 flex items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <Btn onClick={saveSettings} disabled={settingsSaving}>
               {settingsSaving ? t('Saving...') : t('Save settings')}
+            </Btn>
+            <Btn variant="outline" onClick={sendTestToMe} disabled={testing}>
+              {testing ? t('Sending...') : `🔔 ${t('Send me a test')}`}
             </Btn>
             {settingsNotice && (
               <span
@@ -2739,6 +2791,18 @@ function AdminPushNotificationsTab({ clients }) {
               </span>
             )}
           </div>
+          {testResult && (
+            <div
+              className="mt-3 px-3 py-2 rounded-xl text-xs font-bold"
+              style={{
+                color: testResult.ok ? S.green : S.red,
+                background: testResult.ok ? S.greenBg : S.redBg,
+                border: `1px solid ${testResult.ok ? S.greenBdr : 'rgba(239,68,68,0.3)'}`,
+              }}
+            >
+              {testResult.ok ? '✅ ' : '⚠️ '}{testResult.text}
+            </div>
+          )}
         </div>
 
         <div className="bg-zinc-900 rounded-2xl border border-white/6 p-6">

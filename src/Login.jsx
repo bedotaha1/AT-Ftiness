@@ -12,6 +12,11 @@ export function LoginPage({ users, onLogin, onNavigateSignup }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
+  const [view, setView] = useState('login') // 'login' | 'reset'
+  const [resetSent, setResetSent] = useState(false)
+  const [resetLoading, setResetLoading] = useState(false)
+  const [resetErr, setResetErr] = useState('')
+
   async function submit() {
     if (!email || !pw) {
       setErr('Please enter your credentials.')
@@ -38,10 +43,45 @@ export function LoginPage({ users, onLogin, onNavigateSignup }) {
       
       onLogin({ ...profile, last_sign_in_at: lastSignInAt })
     } catch (err) {
-      setErr('Invalid email or password.')
+      const msg = String(err?.message || '')
+      if (err?.status === 400 || /invalid login credentials/i.test(msg)) {
+        setErr('Invalid email or password.')
+      } else if (/email not confirmed/i.test(msg)) {
+        setErr('Please confirm your email address first (check your inbox).')
+      } else if (!navigator.onLine || /failed to fetch|network/i.test(msg)) {
+        setErr('You appear to be offline. Check your connection and try again.')
+      } else {
+        setErr('Sign in failed. Please try again in a moment.')
+      }
       console.error(err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function sendReset() {
+    if (!email) {
+      setResetErr('Enter your email address first.')
+      return
+    }
+    setResetLoading(true)
+    setResetErr('')
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      })
+      if (error) throw error
+      setResetSent(true)
+    } catch (err) {
+      const msg = String(err?.message || '')
+      if (!navigator.onLine || /failed to fetch|network/i.test(msg)) {
+        setResetErr('You appear to be offline. Check your connection and try again.')
+      } else {
+        setResetErr('Could not send the reset email. Please try again.')
+      }
+      console.error(err)
+    } finally {
+      setResetLoading(false)
     }
   }
 
@@ -122,12 +162,57 @@ export function LoginPage({ users, onLogin, onNavigateSignup }) {
           style={{ border: '1px solid rgba(255,255,255,0.06)', boxShadow: '0 8px 50px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03)' }}
         >
           <h2 className="text-2xl font-black text-white mb-1">
-            Welcome back
+            {view === 'reset' ? 'Reset password' : 'Welcome back'}
           </h2>
           <p className="text-zinc-500 text-sm mb-7">
-            Sign in to access your dashboard
+            {view === 'reset'
+              ? 'We will email you a link to choose a new password'
+              : 'Sign in to access your dashboard'}
           </p>
 
+          {view === 'reset' ? (
+            resetSent ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-semibold">
+                  <span>✓</span> Reset link sent to <span className="font-bold">{email}</span>. Check your inbox.
+                </div>
+                <Btn full size="lg" variant="outline" onClick={() => { setView('login'); setResetSent(false) }}>
+                  ← Back to sign in
+                </Btn>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <Field
+                  label="Email Address"
+                  type="email"
+                  value={email}
+                  onChange={setEmail}
+                  placeholder="you@example.com"
+                />
+                {resetErr && (
+                  <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold">
+                    <span>⚠</span> {resetErr}
+                  </div>
+                )}
+                <Btn full size="lg" onClick={sendReset} disabled={resetLoading}>
+                  {resetLoading ? (
+                    <span className="flex items-center gap-2">
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Sending…
+                    </span>
+                  ) : (
+                    'Send reset link →'
+                  )}
+                </Btn>
+                <button
+                  onClick={() => { setView('login'); setResetErr('') }}
+                  className="w-full py-2 text-xs font-bold text-zinc-500 hover:text-amber-400 transition"
+                >
+                  ← Back to sign in
+                </button>
+              </div>
+            )
+          ) : (
           <div className="space-y-4">
             <Field
               label="Email Address"
@@ -143,30 +228,41 @@ export function LoginPage({ users, onLogin, onNavigateSignup }) {
               onChange={setPw}
               placeholder="••••••••"
             />
+            <div className="flex justify-end">
+              <button
+                onClick={() => { setView('reset'); setErr(''); setResetErr('') }}
+                className="text-xs font-bold text-zinc-500 hover:text-amber-400 transition"
+              >
+                Forgot password?
+              </button>
+            </div>
           </div>
+          )}
           <div className="mt-6">
-            {err && (
+            {err && view === 'login' && (
               <div className="mt-4 flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold">
                 <span>⚠</span> {err}
               </div>
             )}
 
-            <Btn
-              onClick={submit}
-              disabled={loading}
-              size="lg"
-              full
-              className="mt-6"
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Authenticating…
-                </span>
-              ) : (
-                'Sign In →'
-              )}
-            </Btn>
+            {view === 'login' && (
+              <Btn
+                onClick={submit}
+                disabled={loading}
+                size="lg"
+                full
+                className="mt-6"
+              >
+                {loading ? (
+                  <span className="flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Authenticating…
+                  </span>
+                ) : (
+                  'Sign In →'
+                )}
+              </Btn>
+            )}
           </div>
 
 

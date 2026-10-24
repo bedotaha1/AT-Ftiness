@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { S, DietView, ExerciseView, ChecklistView, Btn } from './App'
 import { useTranslation } from './translations.jsx'
 import { supabase } from './supabaseClient'
+import { getMembership, getSubscriptionDates } from './subscription'
+import { LoadingView, EmptyState, ErrorBanner, useToast, useEscape } from './ui'
 import {
   claimExistingPushSubscription,
   detachPushSubscription,
@@ -12,10 +14,19 @@ import sideImg from './assets/side.png'
 import backImg from './assets/back.png'
 import logoPremium from './assets/Neon _AT_ Fitness logo design.png'
 import whatsappLogo from './assets/WhatsappLogoPNG.png'
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+} from 'recharts'
 
 // ═══════════════════════════════════════════════════════════════
 // AVATAR HELPER
 // ═══════════════════════════════════════════════════════════════
+// Shared date formatter (components that define their own local
+// version simply shadow this one).
+function formatDate(iso) {
+  if (!iso) return ''
+  return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+}
 export function getInitials(name) {
   if (!name) return '?'
   const parts = name.trim().split(/\s+/)
@@ -67,9 +78,29 @@ function getInitialClientTab() {
 // ═══════════════════════════════════════════════════════════════
 // CLIENT PORTAL — Root
 // ═══════════════════════════════════════════════════════════════
-export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
+export function ClientPortal({ user: initialUser, users, plans, plansLoading = false, onLogout }) {
   const { t, lang } = useTranslation()
-  const [tab, setTab] = useState(getInitialClientTab)
+  const { toast } = useToast()
+  useEscape(() => setNotifOpen(false))
+  const [tab, setTabState] = useState(getInitialClientTab)
+  // Tab changes push a history entry so the browser Back button walks tabs
+  // instead of leaving the app, and the URL always reflects the active tab.
+  const setTab = useCallback((next) => {
+    try {
+      const url = new URL(window.location.href)
+      if (url.searchParams.get('tab') !== next) {
+        url.searchParams.set('tab', next)
+        window.history.pushState({ tab: next }, '', url)
+      }
+    } catch { /* ignore */ }
+    setTabState(next)
+  }, [])
+
+  useEffect(() => {
+    const onPopState = () => setTabState(getInitialClientTab())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
   const focusCheckinOnMount = useRef(['daily', 'daily-checkin', 'checkin', 'checklist'].includes(getUrlTabRequest()))
 
   useEffect(() => {
@@ -83,9 +114,9 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
   const [user, setUser] = useState(initialUser)
   const plan = plans.find(plan => plan.id === user.id)
   const [profileOpen, setProfileOpen] = useState(false)
-  const hasActiveSubscription = user?.subscription_end && new Date(user.subscription_end) >= new Date()
-  const membershipTier = user?.membership_tier || (hasActiveSubscription ? 'pro' : 'free')
-  const isProMember = membershipTier === 'pro'
+  // Resolves both snake_case (schema) and camelCase (legacy metadata) fields
+  const membership = getMembership(user)
+  const isProMember = membership.isPro
 
   // ─── Grocery List State ─────────────────────────────────────
   const [groceryOpen, setGroceryOpen] = useState(false)
@@ -252,10 +283,11 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
 
   async function sendChatMsg() {
     if (!chatMsg.trim() || !user?.id) return
+    const text = chatMsg.trim()
     const newMsg = {
       senderId: user.id,
       senderName: user.name || 'Client',
-      text: chatMsg.trim(),
+      text,
       timestamp: new Date().toISOString()
     }
     
@@ -266,13 +298,18 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
     
     // Upsert into Supabase (if row is missing, creates it. If it exists, overwrites history)
     try {
-      await supabase.from('messages').upsert({
+      const { error } = await supabase.from('messages').upsert({
         client_id: user.id,
         history: updatedHistory,
         last_updated: new Date().toISOString()
       }, { onConflict: 'client_id' })
+      if (error) throw error
     } catch (err) {
       console.error('Failed to send message:', err)
+      // Roll back the optimistic bubble and restore the draft so it can be retried
+      setChatHistory(prev => prev.filter(m => m.timestamp !== newMsg.timestamp))
+      setChatMsg(text)
+      toast(t('Message not sent. Check your connection and press send to retry.'), 'error')
     }
   }
 
@@ -309,7 +346,20 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
     onLogout()
   }
 
-  const unreadCount = chatHistory.filter(m => m.senderId !== user?.id).length
+  // Chat unread tracking — persisted per user in localStorage
+  const chatReadKey = user?.id ? `atf_chat_read_${user.id}` : null
+  const [lastReadTs, setLastReadTs] = useState(() => {
+    try { return chatReadKey ? (localStorage.getItem(chatReadKey) || '') : '' } catch { return '' }
+  })
+  const unreadCount = chatHistory.filter(m =>
+    m.senderId !== user?.id && (!lastReadTs || new Date(m.timestamp) > new Date(lastReadTs))
+  ).length
+
+  function markChatRead() {
+    const now = new Date().toISOString()
+    setLastReadTs(now)
+    try { if (chatReadKey) localStorage.setItem(chatReadKey, now) } catch { /* storage full */ }
+  }
 
   // ─── Photo Progression Logic ───────────────────────────────
   const hasAnyCheckins = checkinEntries.length > 0
@@ -318,8 +368,97 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
   const canUpload = !hasAnyCheckins || daysSinceLastUpload >= 7
   const isOverdue = daysSinceLastUpload !== null && daysSinceLastUpload >= 7
   const daysUntilNextUpload = hasAnyCheckins && daysSinceLastUpload < 7 ? (7 - daysSinceLastUpload) : 0
-  // For the new client flow — show onboarding ONLY if no plan AND no checkins
-  const isNewClient = (!plan || (!plan.diet?.length && !plan.training?.length)) && !hasAnyCheckins && !checkinLoading
+  // For the new client flow — show onboarding ONLY if no plan AND no checkins.
+  // Diet can be a weekly object keyed by day, so check content, not .length.
+  const hasDietContent = (diet) => {
+    if (!diet) return false
+    if (Array.isArray(diet)) return diet.length > 0
+    return Object.values(diet).some(d => Array.isArray(d) && d.length > 0)
+  }
+  const hasTrainingContent = (training) => Array.isArray(training) && training.length > 0
+  const isNewClient = !plansLoading && (!plan || (!hasDietContent(plan.diet) && !hasTrainingContent(plan.training))) && !hasAnyCheckins && !checkinLoading
+
+  // ─── Notification Center — collapses the old banner stack ────
+  const [notifOpen, setNotifOpen] = useState(false)
+  const notifSeenKey = user?.id ? `atf_notif_seen_${user.id}` : null
+  const [seenNotifKeys, setSeenNotifKeys] = useState(() => {
+    try { return notifSeenKey ? JSON.parse(localStorage.getItem(notifSeenKey) || '[]') : [] } catch { return [] }
+  })
+
+  // Derived notifications (check-up due, inactivity, coach AI tip)
+  const lastWorkoutDate = user.last_workout_date ? new Date(user.last_workout_date) : new Date(user.created_at || new Date())
+  const inactiveDays = Math.floor((new Date() - lastWorkoutDate) / (1000 * 60 * 60 * 24))
+  const checkupDue = hasAnyCheckins && daysSinceLastUpload >= 7
+
+  const aiTip = (() => {
+    if (!checkinEntries || checkinEntries.length === 0) return null
+    const latest = checkinEntries[checkinEntries.length - 1]
+    if (!latest.habits) return null
+    const daysSinceLogs = Math.floor((new Date() - new Date(latest.date)) / (1000 * 60 * 60 * 24))
+    if (daysSinceLogs > 3) return null
+    const { sleep, stress, diet } = latest.habits
+    if (stress >= 8 || sleep <= 4) {
+      return {
+        key: 'recovery',
+        icon: '🤖',
+        tone: 'red',
+        text: t("Coach AI: Your recent check-in indicates high stress or poor sleep. Consider a lighter session today to prioritize recovery."),
+      }
+    }
+    if (diet >= 8 && sleep >= 7 && stress <= 4) {
+      return {
+        key: 'optimal',
+        icon: '⚡',
+        tone: 'green',
+        text: t("Coach AI: Optimal recovery stats! You are primed to push hard and crush some personal records today! 🔥"),
+      }
+    }
+    return null
+  })()
+
+  const notifItems = [
+    ...unreadBroadcasts.map(bc => ({
+      key: `bc_${bc.id}`,
+      icon: '📢',
+      title: bc.text,
+      meta: `Coach · ${formatTime(bc.date)}`,
+      onDismiss: () => dismissBroadcast(bc.id),
+    })),
+    ...trainingNotices.filter(n => !readNoticeIds.includes(n.id)).map(n => ({
+      key: `notice_${n.id}`,
+      icon: '🏋️',
+      title: t('Your training plan has been updated'),
+      body: n.message,
+      action: { label: t('View Training →'), onClick: () => { setTab('training'); dismissTrainingNotice(n.id); setNotifOpen(false) } },
+      onDismiss: () => dismissTrainingNotice(n.id),
+    })),
+    checkupDue ? {
+      key: 'checkup',
+      icon: '📸',
+      title: t('Your weekly check-up is ready now.'),
+      action: { label: t('Open Check Ups'), onClick: () => { setTab('photos'); setNotifOpen(false) } },
+    } : null,
+    (inactiveDays >= 4 && !isNewClient) ? {
+      key: 'inactive',
+      icon: '⚠️',
+      title: t(`Whoops! You haven't logged a workout in ${inactiveDays} days. Time to crush it! 💪`),
+      action: { label: t('Resume Training'), onClick: () => { setTab('training'); setNotifOpen(false) } },
+    } : null,
+    aiTip ? {
+      key: `ai_${aiTip.key}`,
+      icon: aiTip.icon,
+      tone: aiTip.tone,
+      title: aiTip.text,
+    } : null,
+  ].filter(Boolean)
+
+  const notifCount = notifItems.filter(item => !seenNotifKeys.includes(item.key)).length
+
+  function markNotifsSeen() {
+    const keys = notifItems.map(i => i.key)
+    setSeenNotifKeys(keys)
+    try { if (notifSeenKey) localStorage.setItem(notifSeenKey, JSON.stringify(keys)) } catch { /* storage full */ }
+  }
 
   const TABS = [
     { id: 'diet', icon: '🥗', label: 'Nutrition' },
@@ -384,14 +523,50 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
             </div>
           </div>
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => { setNotifOpen(true); markNotifsSeen() }}
+              className="relative w-9 h-9 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 transition"
+              aria-label={t("Notifications")}
+            >
+              <span className="text-base">🔔</span>
+              {notifCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg">
+                  {notifCount > 9 ? '9+' : notifCount}
+                </span>
+              )}
+            </button>
             <AvatarCircle user={user} size={32} onClick={() => setProfileOpen(true)} />
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-xs font-bold text-zinc-500">
-                  {t("Plan Active")}
+              <button
+                onClick={() => setProfileOpen(true)}
+                className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 transition ${
+                  membership.status === 'expired' ? 'border border-red-500/40'
+                    : membership.status === 'expiring' ? 'border border-amber-500/40'
+                    : membership.status === 'active' ? 'border border-emerald-500/30'
+                    : 'border border-white/10'
+                }`}
+                title={t('View subscription details')}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    membership.status === 'expired' ? 'bg-red-400'
+                      : membership.status === 'expiring' ? 'bg-amber-400 animate-pulse'
+                      : membership.status === 'active' ? 'bg-green-400'
+                      : 'bg-zinc-500'
+                  }`}
+                />
+                <span className={`text-xs font-bold ${
+                  membership.status === 'expired' ? 'text-red-400'
+                    : membership.status === 'expiring' ? 'text-amber-400'
+                    : membership.status === 'active' ? 'text-emerald-400'
+                    : 'text-zinc-500'
+                }`}>
+                  {membership.status === 'active' && `${t("Pro")} · ${membership.daysLeft} ${t("days left")}`}
+                  {membership.status === 'expiring' && `${t("Pro")} · ${membership.daysLeft} ${t("days left")}`}
+                  {membership.status === 'expired' && t("Expired")}
+                  {membership.status === 'none' && (membership.isPro ? t("Pro Member") : t("Free plan"))}
                 </span>
-              </div>
+              </button>
               <button
                 onClick={handleLogout}
                 className="text-zinc-400 hover:text-red-400 text-xs font-bold transition"
@@ -408,179 +583,110 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
         <ProfileModal user={user} onClose={() => setProfileOpen(false)} onUpdate={(updated) => setUser(prev => ({ ...prev, ...updated }))} />
       )}
 
-      {/* Broadcast Banners */}
-      {unreadBroadcasts.map(bc => (
+      {/* Notification Center Panel */}
+      {notifOpen && (
         <div
-          key={bc.id}
-          className="flex-shrink-0 animate-slide-down"
-          style={{ background: 'linear-gradient(135deg, #0F172A, #1E293B)' }}
+          className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+          onClick={() => setNotifOpen(false)}
         >
-          <div className="max-w-xl mx-auto px-5 py-3 flex items-start gap-3">
-            <span className="text-lg flex-shrink-0 mt-0.5">📢</span>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-white">{bc.text}</p>
-              <p className="text-[10px] text-zinc-500 mt-1 font-bold">
-                Coach · {formatTime(bc.date)}
-              </p>
-            </div>
-            <button
-              onClick={() => dismissBroadcast(bc.id)}
-              className="text-zinc-500 hover:text-white text-sm font-black flex-shrink-0 transition p-1"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      ))}
-
-      {/* Training Change Notice Banners */}
-      {trainingNotices.filter(n => !readNoticeIds.includes(n.id)).map(notice => (
-        <div key={notice.id} className="flex-shrink-0 z-20 animate-slide-down">
-          <div className="mx-4 mt-3 px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3 shadow-[0_0_24px_rgba(245,158,11,0.08)]">
-            <span className="text-xl flex-shrink-0">🏋️</span>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-black text-white leading-snug">Your training plan has been updated</p>
-              <p className="text-xs text-amber-400/90 mt-0.5 leading-snug">{notice.message}</p>
+          <div
+            className="w-full max-w-md bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden animate-slide-up max-h-[75vh] flex flex-col"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/6 flex-shrink-0">
+              <h3 className="font-black text-white">🔔 {t("Notifications")}</h3>
               <button
-                onClick={() => { setTab('training'); dismissTrainingNotice(notice.id); }}
-                className="mt-2 text-[10px] font-black text-amber-500 uppercase tracking-wider hover:text-amber-400 transition"
+                onClick={() => setNotifOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition"
               >
-                View Training →
+                ✕
               </button>
             </div>
-            <button
-              onClick={() => dismissTrainingNotice(notice.id)}
-              className="text-zinc-500 hover:text-white transition p-1 flex-shrink-0 text-sm font-black"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      ))}
-
-      {/* Weekly Check-Up Reminder Banner */}
-      {hasAnyCheckins && daysSinceLastUpload >= 7 && (
-        <div
-          className="flex-shrink-0 animate-slide-down"
-          style={{ background: isOverdue ? '#EF4444' : S.amber }}
-        >
-          <div className="max-w-xl mx-auto px-5 py-2.5 flex items-center justify-center gap-2 text-xs font-bold text-center">
-            <span>📸</span>
-            <span style={{ color: isOverdue ? 'white' : S.dark }}>
-              {isOverdue
-                ? 'Your weekly check-up is ready now.'
-                : `Your next weekly check-up opens in ${Math.max(0, 7 - daysSinceLastUpload)} day(s).`}
-            </span>
-            <button
-              onClick={() => setTab('photos')}
-              className="ml-2 px-3 py-1 rounded-lg text-[10px] font-black bg-zinc-900/20 hover:bg-zinc-900/30 transition"
-              style={{ color: isOverdue ? 'white' : S.dark }}
-            >
-              {t("Open Check Ups")}
-            </button>
+            <div className="flex-1 overflow-y-auto p-4 space-y-2">
+              {notifItems.length === 0 ? (
+                <EmptyState
+                  icon="🎉"
+                  title={t("You're all caught up!")}
+                  subtitle={t("Coach updates, reminders and tips will appear here.")}
+                />
+              ) : (
+                notifItems.map(item => {
+                  const isNew = !seenNotifKeys.includes(item.key)
+                  return (
+                    <div
+                      key={item.key}
+                      className={`rounded-xl border p-3.5 ${isNew ? 'bg-white/5 border-white/10' : 'bg-white/2 border-white/5'}`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="text-lg flex-shrink-0 mt-0.5">{item.icon}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className={`text-sm font-bold leading-snug ${item.tone === 'red' ? 'text-red-400' : item.tone === 'green' ? 'text-emerald-400' : 'text-white'}`}>
+                            {item.title}
+                          </p>
+                          {item.body && <p className="text-xs text-amber-400/90 mt-1 leading-snug">{item.body}</p>}
+                          {item.meta && <p className="text-[10px] text-zinc-500 mt-1 font-bold">{item.meta}</p>}
+                          {item.action && (
+                            <button
+                              onClick={item.action.onClick}
+                              className="mt-2 text-[10px] font-black text-amber-500 uppercase tracking-wider hover:text-amber-400 transition"
+                            >
+                              {item.action.label}
+                            </button>
+                          )}
+                        </div>
+                        {isNew && <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0 mt-1.5" />}
+                        {item.onDismiss && (
+                          <button
+                            onClick={item.onDismiss}
+                            className="text-zinc-500 hover:text-white text-sm font-black flex-shrink-0 transition p-1"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+            {notifItems.some(i => i.onDismiss) && (
+              <div className="px-5 py-3 border-t border-white/6 flex-shrink-0">
+                <button
+                  onClick={() => {
+                    unreadBroadcasts.forEach(bc => dismissBroadcast(bc.id))
+                    trainingNotices.filter(n => !readNoticeIds.includes(n.id)).forEach(n => dismissTrainingNotice(n.id))
+                  }}
+                  className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition"
+                >
+                  {t("Clear all")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Inactivity Nudge Banner */}
+      {/* Subscription Disclaimer — only when action is needed (expiring/expired) */}
       {(() => {
-        const lastWorkout = user.last_workout_date ? new Date(user.last_workout_date) : new Date(user.created_at || new Date());
-        const inactiveDays = Math.floor((new Date() - lastWorkout) / (1000 * 60 * 60 * 24));
-        if (inactiveDays >= 4 && !isNewClient) {
-          return (
-            <div
-              className="flex-shrink-0 animate-slide-down relative overflow-hidden"
-              style={{ background: 'rgba(245, 158, 11, 0.15)', borderBottom: '1px solid rgba(245, 158, 11, 0.3)' }}
-            >
-              <div className="max-w-xl mx-auto px-5 py-3 flex items-center justify-center gap-3 text-xs font-bold text-center">
-                <span className="text-xl">⚠️</span>
-                <span className="text-amber-500">
-                  {t(`Whoops! You haven't logged a workout in ${inactiveDays} days. Time to crush it! 💪`)}
-                </span>
-                <button
-                  onClick={() => setTab('training')}
-                  className="ml-2 px-3 py-1.5 rounded-lg text-[10px] font-black bg-amber-500/20 hover:bg-amber-500/30 text-amber-500 transition active:scale-95 uppercase tracking-widest whitespace-nowrap"
-                >
-                  {t("Resume Training")}
-                </button>
-              </div>
-            </div>
-          );
-        }
-        return null;
-      })()}
-
-      {/* Dynamic Coach AI Banner based on Habits */}
-      {(() => {
-        if (!checkinEntries || checkinEntries.length === 0) return null;
-        const latestCheckin = checkinEntries[checkinEntries.length - 1];
-        if (!latestCheckin.habits) return null;
-        
-        const daysSinceLogs = Math.floor((new Date() - new Date(latestCheckin.date)) / (1000 * 60 * 60 * 24));
-        if (daysSinceLogs > 3) return null; // Old checkin data shouldn't drive current day readiness
-        
-        const { sleep, stress, diet } = latestCheckin.habits;
-        
-        if (stress >= 8 || sleep <= 4) {
-          return (
-            <div className="flex-shrink-0 animate-slide-down relative overflow-hidden" style={{ background: 'rgba(239, 68, 68, 0.15)', borderBottom: '1px solid rgba(239, 68, 68, 0.3)' }}>
-              <div className="max-w-xl mx-auto px-5 py-3 flex items-center gap-3 text-xs font-bold">
-                <span className="text-xl">🤖</span>
-                <span className="text-red-400 leading-tight">
-                  {t("Coach AI: Your recent check-in indicates high stress or poor sleep. Consider a lighter session today to prioritize recovery.")}
-                </span>
-              </div>
-            </div>
-          );
-        } else if (diet >= 8 && sleep >= 7 && stress <= 4) {
-          return (
-            <div className="flex-shrink-0 animate-slide-down relative overflow-hidden" style={{ background: 'rgba(16, 185, 129, 0.15)', borderBottom: '1px solid rgba(16, 185, 129, 0.3)' }}>
-              <div className="max-w-xl mx-auto px-5 py-3 flex items-center gap-3 text-xs font-bold">
-                <span className="text-xl">⚡</span>
-                <span className="text-emerald-400 leading-tight">
-                  {t("Coach AI: Optimal recovery stats! You are primed to push hard and crush some personal records today! 🔥")}
-                </span>
-              </div>
-            </div>
-          );
-        }
-        return null;
-      })()}
-
-      {/* Subscription Disclaimer */}
-      {(() => {
-        if (!user.subscriptionEnd) return null;
-        const endDt = new Date(user.subscriptionEnd);
-        const nowDt = new Date();
-        const diffTime = endDt - nowDt;
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        const isExpiring = diffDays <= 3;
-        const isExpired = diffDays < 0;
+        const { status, daysLeft } = membership;
+        if (status !== 'expiring' && status !== 'expired') return null;
+        const isExpired = status === 'expired';
 
         return (
           <div 
             className="flex-shrink-0 animate-slide-down overflow-hidden relative"
             style={{ 
-              background: isExpired ? S.red : isExpiring ? S.amber : 'rgba(34, 211, 238, 0.1)', 
-              color: isExpired || isExpiring ? 'white' : '#22D3EE',
-              borderBottom: isExpired || isExpiring ? 'none' : '1px solid rgba(34, 211, 238, 0.2)'
+              background: isExpired ? S.red : S.amber, 
+              color: 'white',
+              borderBottom: 'none'
             }}
           >
-            {!isExpired && !isExpiring && (
-              <div
-                className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent skew-x-12"
-                style={{
-                  animation: 'slide-in-left-full 3s linear infinite',
-                  opacity: 0.5
-                }}
-              />
-            )}
             <div className="max-w-xl mx-auto px-5 py-2.5 flex items-center justify-center gap-2 text-xs font-bold text-center relative z-10">
               <span>{isExpired ? '⚠️' : '📅'}</span>
-              <span className={!isExpired && !isExpiring ? "drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]" : ""}>
+              <span>
                 {isExpired 
-                  ? 'Your subscription has expired. Please contact your coach to renew.' 
-                  : `Subscription Disclaimer: You have ${diffDays} day${diffDays === 1 ? '' : 's'} remaining on your plan.`}
+                  ? t('Your subscription has expired. Please contact your coach to renew.') 
+                  : `${t('Subscription disclaimer:')} ${t('You have')} ${daysLeft} ${t('day')}${daysLeft === 1 ? '' : t('s')} ${t('remaining on your plan.')}`}
               </span>
             </div>
           </div>
@@ -610,11 +716,15 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
               className="glass-panel rounded-3xl overflow-hidden animate-fade-in"
             >
               <div className="p-1">
-                {isProMember && tab === 'diet' && <DietView plan={plan} />}
-                {isProMember && tab === 'training' && <ExerciseView plan={plan} user={user} />}
+                {isProMember && tab === 'diet' && (plansLoading
+                  ? <LoadingView label={t("Loading your nutrition plan…")} rows={3} />
+                  : <DietView plan={plan} />)}
+                {isProMember && tab === 'training' && (plansLoading
+                  ? <LoadingView label={t("Loading your training plan…")} rows={3} />
+                  : <ExerciseView plan={plan} user={user} />)}
                 {isProMember && tab === 'checklist' && <ChecklistView user={user} />}
                 {tab === 'educate' && <EducateView isProMember={isProMember} />}
-                {isProMember && tab === 'leaderboard' && <LeaderboardView />}
+                {isProMember && tab === 'leaderboard' && <LeaderboardView userId={user.id} />}
                 {isProMember && tab === 'photos' && (
                   <PhotoProgressionTab
                     userId={user.id}
@@ -659,7 +769,11 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
 
       {/* Floating Chat Bubble */}
       {isProMember && <button
-        onClick={() => setChatOpen(!chatOpen)}
+        onClick={() => {
+          const next = !chatOpen
+          setChatOpen(next)
+          if (next) markChatRead()
+        }}
         className={`fixed bottom-24 right-5 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all active:scale-95 ${!chatOpen ? 'chat-fab-pulse' : ''}`}
         style={{ 
           background: chatOpen ? '#EF4444' : S.dark, 
@@ -667,6 +781,11 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
         }}
       >
         <span className="text-2xl text-white">{chatOpen ? '✕' : '💬'}</span>
+        {!chatOpen && unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center shadow-lg animate-scale-in">
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
       </button>}
 
       {/* Chat Drawer */}
@@ -841,12 +960,12 @@ function GyroCard({ image, label, delay }) {
   const { t } = useTranslation();
   const cardRef = useRef(null)
 
-  function handleMouseMove(e) {
+  function tiltTo(clientX, clientY) {
     const el = cardRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
+    const x = clientX - rect.left
+    const y = clientY - rect.top
     const centerX = rect.width / 2
     const centerY = rect.height / 2
     // Max rotation of 25 degrees for obvious effect
@@ -854,6 +973,15 @@ function GyroCard({ image, label, delay }) {
     const rotateX = ((centerY - y) / centerY) * 25
     el.querySelector('.gyro-card-inner').style.setProperty('--ry', `${rotateY}deg`)
     el.querySelector('.gyro-card-inner').style.setProperty('--rx', `${rotateX}deg`)
+  }
+
+  function handleMouseMove(e) {
+    tiltTo(e.clientX, e.clientY)
+  }
+
+  function handleTouchMove(e) {
+    const touch = e.touches?.[0]
+    if (touch) tiltTo(touch.clientX, touch.clientY)
   }
 
   function handleMouseLeave() {
@@ -870,6 +998,9 @@ function GyroCard({ image, label, delay }) {
       style={{ animationFillMode: 'both', animationDelay: `${delay}s` }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleMouseLeave}
+      onTouchCancel={handleMouseLeave}
     >
       <div className="gyro-card-inner rounded-3xl overflow-hidden border border-white/6 glass-panel relative">
         <div className="gyro-shine rounded-3xl" />
@@ -891,6 +1022,7 @@ function GyroCard({ image, label, delay }) {
 // PHOTO ONBOARDING — New client upload flow
 // ═══════════════════════════════════════════════════════════════
 function PhotoOnboarding({ userId, userName }) {
+  const { toast } = useToast()
   const { t } = useTranslation();
   const [photos, setPhotos] = useState({ front: null, side: null, back: null })
   const [previews, setPreviews] = useState({ front: null, side: null, back: null })
@@ -935,11 +1067,11 @@ function PhotoOnboarding({ userId, userName }) {
         },
         weight: Number(weight),
         measurements: {
-          chest: Number(chest),
-          waist: Number(waist),
-          hips: Number(hips),
-          arms: Number(arms),
-          thighs: Number(thighs)
+          chest: Number(chest) || null,
+          waist: Number(waist) || null,
+          hips: Number(hips) || null,
+          arms: Number(arms) || null,
+          thighs: Number(thighs) || null
         },
         type: 'initial'
       }
@@ -954,7 +1086,7 @@ function PhotoOnboarding({ userId, userName }) {
       setSubmitted(true)
     } catch (err) {
       console.error('Error submitting photos:', err)
-      alert("Failed to upload photos.")
+      toast(t("Failed to upload photos. Check your connection and try again."), 'error')
     }
     setUploading(false)
   }
@@ -987,7 +1119,7 @@ function PhotoOnboarding({ userId, userName }) {
   ]
 
   const allUploaded = previews.front && previews.side && previews.back
-  const canSubmit = allUploaded && Number(weight) > 0 && Number(chest) > 0 && Number(waist) > 0 && Number(hips) > 0 && Number(arms) > 0 && Number(thighs) > 0
+  const canSubmit = allUploaded && Number(weight) > 0
 
   return (
     <div className="space-y-8">
@@ -1101,7 +1233,7 @@ function PhotoOnboarding({ userId, userName }) {
         </button>
         {!canSubmit && (
           <p className="text-[10px] text-zinc-500 mt-2 font-bold">
-            {t("Provide weight, measurements, and all 3 photos to continue")}
+            {t("Add all 3 photos and your weight to continue (measurements are optional)")}
           </p>
         )}
       </div>
@@ -1112,7 +1244,248 @@ function PhotoOnboarding({ userId, userName }) {
 // ═══════════════════════════════════════════════════════════════
 // PHOTO PROGRESSION TAB — Monthly upload cycle
 // ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// BODY TRENDS — weight & measurement charts from check-up entries
+// ═══════════════════════════════════════════════════════════════
+function BodyTrends({ entries }) {
+  const { t } = useTranslation()
+  const points = [...(entries || [])]
+    .filter(e => e && e.date)
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .map(e => ({
+      date: new Date(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      weight: Number(e.weight) || null,
+      chest: Number(e.measurements?.chest) || null,
+      waist: Number(e.measurements?.waist) || null,
+      hips: Number(e.measurements?.hips) || null,
+      arms: Number(e.measurements?.arms) || null,
+      thighs: Number(e.measurements?.thighs) || null,
+    }))
+
+  if (points.length < 2) return null
+
+  const first = points[0]
+  const last = points[points.length - 1]
+  const diff = (a, b) => (a && b ? (b - a) : null)
+  const fmt = (v, unit) => (v === null ? '—' : `${v > 0 ? '+' : ''}${Number(v.toFixed(1))}${unit}`)
+  const weightChange = diff(first.weight, last.weight)
+  const waistChange = diff(first.waist, last.waist)
+  const armsChange = diff(first.arms, last.arms)
+
+  const chartTip = {
+    background: '#18181B',
+    border: '1px solid rgba(255,255,255,0.1)',
+    borderRadius: 12,
+    color: '#FAFAFA',
+    fontSize: 12,
+  }
+
+  return (
+    <div className="bg-zinc-900 rounded-2xl border border-white/6 p-5 space-y-5 animate-fade-in">
+      <div className="flex items-center justify-between">
+        <h3 className="font-black text-white">📈 {t("Your Trends")}</h3>
+        <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
+          {points.length} {t("check-ups")}
+        </span>
+      </div>
+
+      {/* Stat tiles */}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { label: t("Weight"), value: last.weight ? `${last.weight} kg` : '—', change: fmt(weightChange, ' kg'), good: weightChange === null ? null : weightChange <= 0 },
+          { label: t("Waist"), value: last.waist ? `${last.waist} cm` : '—', change: fmt(waistChange, ' cm'), good: waistChange === null ? null : waistChange <= 0 },
+          { label: t("Arms"), value: last.arms ? `${last.arms} cm` : '—', change: fmt(armsChange, ' cm'), good: armsChange === null ? null : armsChange >= 0 },
+        ].map((tile, i) => (
+          <div key={i} className="bg-white/3 border border-white/6 rounded-xl p-3 text-center">
+            <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">{tile.label}</p>
+            <p className="text-white font-black text-sm mt-1">{tile.value}</p>
+            {tile.change !== '—' && (
+              <p className={`text-[10px] font-bold mt-0.5 ${tile.good ? 'text-emerald-400' : 'text-red-400'}`}>
+                {tile.change} {t("since start")}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Weight chart */}
+      <div>
+        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-2">{t("Body weight (kg)")}</p>
+        <div className="h-44">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={points} margin={{ top: 5, right: 8, bottom: 0, left: -18 }}>
+              <XAxis dataKey="date" tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={chartTip} />
+              <Line type="monotone" dataKey="weight" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3, fill: '#F59E0B' }} connectNulls name={t("Weight")} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Measurements chart */}
+      <div>
+        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-2">{t("Measurements (cm)")}</p>
+        <div className="h-52">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={points} margin={{ top: 5, right: 8, bottom: 0, left: -18 }}>
+              <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+              <XAxis dataKey="date" tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <YAxis domain={['dataMin - 2', 'dataMax + 2']} tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={chartTip} />
+              <Legend wrapperStyle={{ fontSize: 10 }} />
+              <Line type="monotone" dataKey="waist" stroke="#22D3EE" strokeWidth={2} dot={false} connectNulls />
+              <Line type="monotone" dataKey="chest" stroke="#10B981" strokeWidth={2} dot={false} connectNulls />
+              <Line type="monotone" dataKey="hips" stroke="#F472B6" strokeWidth={2} dot={false} connectNulls />
+              <Line type="monotone" dataKey="arms" stroke="#F59E0B" strokeWidth={2} dot={false} connectNulls />
+              <Line type="monotone" dataKey="thighs" stroke="#A78BFA" strokeWidth={2} dot={false} connectNulls />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PHOTO VIEWER — fullscreen view + side-by-side comparison
+// ═══════════════════════════════════════════════════════════════
+function PhotoViewerModal({ entries, index, onClose, onNavigate }) {
+  const { t } = useTranslation()
+  useEscape(onClose)
+  const [view, setView] = useState('front')
+  const [compare, setCompare] = useState(false)
+  const [compareIndex, setCompareIndex] = useState(Math.max(0, index - 1))
+
+  const list = [...(entries || [])].reverse() // newest first, same order as the timeline
+  const entry = list[index]
+  if (!entry) return null
+
+  const VIEWS = [
+    { id: 'front', label: t("Front") },
+    { id: 'side', label: t("Side") },
+    { id: 'back', label: t("Back") },
+  ]
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[250] flex flex-col bg-black/95 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-4 flex-shrink-0" onClick={e => e.stopPropagation()}>
+        <div>
+          <p className="text-white font-black">{formatDate(entry.date)}</p>
+          <p className="text-zinc-500 text-xs font-bold">
+            {entry.type === 'initial' ? t("Initial Photos") : t("Weekly Check-Up")}
+            {entry.weight ? ` · ${entry.weight} kg` : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setCompare(c => !c)}
+            className={`px-3 py-2 rounded-xl text-xs font-bold transition ${compare ? 'bg-amber-500 text-slate-900' : 'bg-white/10 text-white hover:bg-white/20'}`}
+          >
+            ⇄ {t("Compare")}
+          </button>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      {/* View toggle */}
+      {!compare && (
+        <div className="flex justify-center gap-2 pb-3 flex-shrink-0" onClick={e => e.stopPropagation()}>
+          {VIEWS.map(v => (
+            <button
+              key={v.id}
+              onClick={() => setView(v.id)}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition ${view === v.id ? 'bg-amber-500 text-slate-900' : 'bg-white/10 text-zinc-300 hover:bg-white/20'}`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Image area */}
+      <div className="flex-1 flex items-center justify-center px-4 pb-4 min-h-0" onClick={e => e.stopPropagation()}>
+        {compare ? (
+          <div className="w-full max-w-4xl grid grid-cols-2 gap-3 h-full">
+            {[index, compareIndex].map((idx, col) => {
+              const e = list[idx]
+              return (
+                <div key={col} className="flex flex-col min-h-0">
+                  <select
+                    value={idx}
+                    onChange={ev => {
+                      const next = Number(ev.target.value)
+                      if (col === 0) onNavigate(next)
+                      else setCompareIndex(next)
+                    }}
+                    className="mb-2 px-3 py-2 rounded-xl bg-zinc-900 border border-white/10 text-white text-xs font-bold focus:outline-none"
+                  >
+                    {list.map((en, i) => (
+                      <option key={i} value={i}>
+                        {formatDate(en.date)}{en.weight ? ` · ${en.weight} kg` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex-1 rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 flex items-center justify-center min-h-0">
+                    {e?.photos?.[view] ? (
+                      <img src={e.photos[view]} alt="" className="max-w-full max-h-full object-contain" />
+                    ) : (
+                      <div className="text-zinc-600 text-sm">—</div>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="max-w-lg w-full">
+            <div className="rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 flex items-center justify-center" style={{ maxHeight: '65vh' }}>
+              {entry.photos?.[view] ? (
+                <img src={entry.photos[view]} alt={view} className="max-w-full max-h-[65vh] object-contain" />
+              ) : (
+                <div className="text-zinc-600 text-sm py-20">{t("No photo for this angle")}</div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Navigation */}
+      {!compare && (
+        <div className="flex items-center justify-center gap-4 pb-6 flex-shrink-0" onClick={e => e.stopPropagation()}>
+          <button
+            onClick={() => onNavigate(Math.min(list.length - 1, index + 1))}
+            disabled={index >= list.length - 1}
+            className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition disabled:opacity-30"
+          >
+            ← {t("Older")}
+          </button>
+          <span className="text-zinc-500 text-xs font-bold">{index + 1} / {list.length}</span>
+          <button
+            onClick={() => onNavigate(Math.max(0, index - 1))}
+            disabled={index <= 0}
+            className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition disabled:opacity-30"
+          >
+            {t("Newer")} →
+          </button>
+        </div>
+      )}
+    </div>,
+    document.body
+  )
+}
+
 function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, daysSinceLastUpload, daysUntilNextUpload }) {
+  const { toast } = useToast()
   const { t } = useTranslation();
   const [photos, setPhotos] = useState({ front: null, side: null, back: null })
   const [previews, setPreviews] = useState({ front: null, side: null, back: null })
@@ -1127,6 +1500,7 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
   const [diet, setDiet] = useState(5)
   const [uploading, setUploading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [viewerIndex, setViewerIndex] = useState(null)
 
   function handleFile(key, e) {
     const file = e.target.files[0]
@@ -1160,11 +1534,11 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
         },
         weight: Number(weight),
         measurements: {
-          chest: Number(chest),
-          waist: Number(waist),
-          hips: Number(hips),
-          arms: Number(arms),
-          thighs: Number(thighs)
+          chest: Number(chest) || null,
+          waist: Number(waist) || null,
+          hips: Number(hips) || null,
+          arms: Number(arms) || null,
+          thighs: Number(thighs) || null
         },
         habits: {
           sleep: Number(sleep),
@@ -1190,7 +1564,7 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
       setThighs('')
     } catch (err) {
       console.error('Error submitting photos:', err)
-      alert("Failed to upload your weekly check-up")
+      toast(t("Failed to upload your weekly check-up. Check your connection and try again."), 'error')
     }
     setUploading(false)
   }
@@ -1208,7 +1582,7 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
   ]
 
   const allUploaded = previews.front && previews.side && previews.back
-  const canSubmit = allUploaded && Number(weight) > 0 && Number(chest) > 0 && Number(waist) > 0 && Number(hips) > 0 && Number(arms) > 0 && Number(thighs) > 0
+  const canSubmit = allUploaded && Number(weight) > 0
 
   if (submitted) {
     return (
@@ -1381,17 +1755,20 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
             </button>
             {!canSubmit && (
               <p className="text-[10px] text-zinc-500 mt-2 font-bold">
-                {t("Provide weight, measurements, and all 3 photos to continue")}
+                {t("Add all 3 photos and your weight to continue (measurements are optional)")}
               </p>
             )}
           </div>
         </div>
       )}
 
+      {/* Body trends (weight & measurement charts) */}
+      <BodyTrends entries={entries} />
+
       {/* Past Uploads Timeline */}
       {entries.length > 0 && (
         <div className="space-y-3">
-          <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold text-center">{t("Your Check-Up History")}</p>
+          <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold text-center">{t("Your Check-Up History")} · {t("Tap a photo to view full screen")}</p>
           {[...entries].reverse().map((entry, i) => (
             <div key={i} className="bg-zinc-900 rounded-2xl border border-white/6 p-4 animate-slide-up" style={{ animationFillMode: 'both', animationDelay: `${i * 0.05}s` }}>
               <div className="flex items-center gap-2 mb-3">
@@ -1404,12 +1781,23 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
                     {entry.weight} kg
                   </span>
                 ) : null}
+                <button
+                  onClick={() => setViewerIndex(i)}
+                  className="ml-auto px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white transition"
+                >
+                  🔍 {t("View")}
+                </button>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {['front', 'side', 'back'].map(view => (
                   <div key={view}>
                     {entry.photos?.[view] ? (
-                      <img src={entry.photos[view]} alt={view} className="w-full h-32 object-cover rounded-xl border border-white/4" />
+                      <img
+                        src={entry.photos[view]}
+                        alt={view}
+                        onClick={() => setViewerIndex(i)}
+                        className="w-full h-32 object-cover rounded-xl border border-white/4 cursor-pointer hover:opacity-80 transition"
+                      />
                     ) : (
                       <div className="w-full h-32 rounded-xl border-2 border-dashed border-white/6 flex items-center justify-center text-zinc-600 text-xs">—</div>
                     )}
@@ -1421,6 +1809,16 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
           ))}
         </div>
       )}
+
+      {/* Fullscreen photo viewer / comparison */}
+      {viewerIndex !== null && (
+        <PhotoViewerModal
+          entries={entries}
+          index={viewerIndex}
+          onClose={() => setViewerIndex(null)}
+          onNavigate={setViewerIndex}
+        />
+      )}
     </div>
   )
 }
@@ -1430,9 +1828,41 @@ function PhotoProgressionTab({ userId, userName, entries, canUpload, isOverdue, 
 // ═══════════════════════════════════════════════════════════════
 function GroceryListModal({ plan, onClose }) {
   const { t } = useTranslation();
+  useEscape(onClose)
   const [prices, setPrices] = useState({})
   const [loadingPrices, setLoadingPrices] = useState(true)
   const [duration, setDuration] = useState(7)
+  // Tick-off state, persisted per client & duration so a shopping trip survives refresh
+  const [checkedItems, setCheckedItems] = useState({})
+  const checkedStorageKey = `atf_grocery_${plan?.id || 'anon'}_${duration}`
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(checkedStorageKey)
+      setCheckedItems(raw ? JSON.parse(raw) : {})
+    } catch {
+      setCheckedItems({})
+    }
+  }, [checkedStorageKey])
+
+  function toggleItem(name) {
+    setCheckedItems(prev => {
+      const next = { ...prev, [name]: !prev[name] }
+      try { localStorage.setItem(checkedStorageKey, JSON.stringify(next)) } catch { /* storage full */ }
+      return next
+    })
+  }
+
+  function shareOnWhatsApp() {
+    const lines = groceryItems.map(item =>
+      `${checkedItems[item.name] ? '☑' : '☐'} ${item.name} — ${item.roundedKg} kg`
+    )
+    const text =
+      `🛒 ${t('Grocery list')} (${duration} ${t('days')})\n\n` +
+      lines.join('\n') +
+      `\n\n💰 ${t('Estimated Total')}: ${grandTotal.toFixed(0)} EGP`
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
+  }
 
   // Load grocery prices from Supabase
   useEffect(() => {
@@ -1561,6 +1991,14 @@ function GroceryListModal({ plan, onClose }) {
               <option value={30}>{t("1 Month")}</option>
             </select>
             <button
+              onClick={shareOnWhatsApp}
+              className="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95 grocery-no-print"
+              style={{ background: '#25D366', color: 'white' }}
+            >
+              <span className="hidden sm:inline">💬 {t("Share")}</span>
+              <span className="sm:hidden">💬</span>
+            </button>
+            <button
               onClick={handlePrint}
               className="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-black transition-all hover:scale-105 active:scale-95"
               style={{ background: S.green, color: 'white' }}
@@ -1604,10 +2042,38 @@ function GroceryListModal({ plan, onClose }) {
             </div>
           ) : (
             <div className="overflow-x-auto overflow-y-auto max-h-[55vh] pb-4">
+              {/* Tick-off progress */}
+              {groceryItems.length > 0 && (
+                <div className="flex items-center justify-between px-2 pb-3 grocery-no-print">
+                  <div className="flex items-center gap-2">
+                    <div className="w-32 h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{ width: `${Math.round((groceryItems.filter(i => checkedItems[i.name]).length / groceryItems.length) * 100)}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-bold text-zinc-400">
+                      ✓ {groceryItems.filter(i => checkedItems[i.name]).length}/{groceryItems.length} {t("in cart")}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setCheckedItems({})
+                      try { localStorage.removeItem(checkedStorageKey) } catch { /* ignore */ }
+                    }}
+                    className="text-[10px] font-bold text-zinc-500 hover:text-white transition uppercase tracking-widest"
+                  >
+                    {t("Reset")}
+                  </button>
+                </div>
+              )}
               {/* Table */}
               <table className="w-full grocery-table min-w-[500px]" style={{ borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid rgba(255,255,255,0.1)' }}>
+                    <th className="text-center py-3 px-2 text-xs font-black text-zinc-500 uppercase tracking-widest grocery-no-print" style={{ fontFamily: "'Outfit',sans-serif", width: 36 }}>
+                      ✓
+                    </th>
                     <th className="text-left py-3 px-2 text-xs font-black text-zinc-500 uppercase tracking-widest" style={{ fontFamily: "'Outfit',sans-serif" }}>
                       {t("Ingredient")}
                     </th>
@@ -1623,16 +2089,36 @@ function GroceryListModal({ plan, onClose }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {groceryItems.map((item, i) => (
+                  {groceryItems.map((item, i) => {
+                    const isChecked = !!checkedItems[item.name]
+                    return (
                     <tr
                       key={item.name}
+                      onClick={() => toggleItem(item.name)}
+                      className="cursor-pointer"
                       style={{
                         borderBottom: '1px solid rgba(255,255,255,0.05)',
-                        background: i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.05)',
+                        background: isChecked
+                          ? 'rgba(16,185,129,0.06)'
+                          : i % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.05)',
+                        opacity: isChecked ? 0.6 : 1,
                       }}
                     >
+                      <td className="py-3 px-2 text-center grocery-no-print">
+                        <span
+                          className="inline-flex items-center justify-center w-5 h-5 rounded-md border transition"
+                          style={{
+                            background: isChecked ? '#10B981' : 'transparent',
+                            borderColor: isChecked ? '#10B981' : 'rgba(255,255,255,0.2)',
+                            color: 'white',
+                            fontSize: 11,
+                          }}
+                        >
+                          {isChecked ? '✓' : ''}
+                        </span>
+                      </td>
                       <td className="py-3 px-2">
-                        <span className="text-sm font-bold text-zinc-100 capitalize" style={{ fontFamily: "'Outfit',sans-serif" }}>
+                        <span className={`text-sm font-bold capitalize ${isChecked ? 'line-through text-zinc-500' : 'text-zinc-100'}`} style={{ fontFamily: "'Outfit',sans-serif" }}>
                           {item.name}
                         </span>
                         <span className="text-xs text-zinc-500 ml-2">
@@ -1654,7 +2140,8 @@ function GroceryListModal({ plan, onClose }) {
                         {item.pricePerKg > 0 ? `${item.cost.toFixed(0)} EGP` : 'Not calculated'}
                       </td>
                     </tr>
-                  ))}
+                    )
+                  })}
                 </tbody>
               </table>
 
@@ -1914,6 +2401,7 @@ function EducateView({ isProMember = false }) {
 // ═══════════════════════════════════════════════════════════════
 function ProfileModal({ user, onClose, onUpdate }) {
   const { lang, changeLanguage, t } = useTranslation();
+  useEscape(onClose)
   const [uploading, setUploading] = useState(false)
   const [previewUrl, setPreviewUrl] = useState(user?.avatar_url || null)
   const [selectedFile, setSelectedFile] = useState(null)
@@ -1924,9 +2412,16 @@ function ProfileModal({ user, onClose, onUpdate }) {
   const [passErr, setPassErr] = useState('')
   const [passSuccess, setPassSuccess] = useState(false)
   const [updatingPass, setUpdatingPass] = useState(false)
+  const [profile, setProfile] = useState({
+    name: user?.name || '',
+    goal: user?.goal || '',
+    whatsapp: user?.whatsapp || '',
+  })
+  const [profileErr, setProfileErr] = useState('')
   const fileRef = useRef(null)
 
   const initials = getInitials(user?.name)
+  const membership = getMembership(user)
 
   function handleFileSelect(e) {
     const file = e.target.files?.[0]
@@ -1937,9 +2432,20 @@ function ProfileModal({ user, onClose, onUpdate }) {
 
   async function handleSave() {
     setSaving(true)
+    setProfileErr('')
     let finalUrl = previewUrl;
 
     try {
+      if (!profile.name.trim()) {
+        throw new Error('NAME_REQUIRED')
+      }
+
+      const updates = {
+        name: profile.name.trim(),
+        goal: profile.goal.trim(),
+        whatsapp: profile.whatsapp.trim(),
+      }
+
       if (selectedFile) {
         const fileExt = selectedFile.name.split(".").pop()
         const filePath = `avatars/${user.id}.${fileExt}`
@@ -1949,17 +2455,24 @@ function ProfileModal({ user, onClose, onUpdate }) {
 
         const { data: urlData } = supabase.storage.from('checkin-photos').getPublicUrl(filePath)
         finalUrl = urlData.publicUrl + '?t=' + Date.now() // cache bust
-        
-        const { error: dbErr } = await supabase.from('users').update({ avatar_url: finalUrl }).eq('id', user.id)
-        if (dbErr) throw dbErr
+        updates.avatar_url = finalUrl
       }
-      
+
+      const { error: dbErr } = await supabase.from('users').update(updates).eq('id', user.id)
+      if (dbErr) throw dbErr
+
       changeLanguage(selectedLang);
-      onUpdate({ avatar_url: finalUrl });
+      onUpdate(updates);
       onClose();
     } catch (err) {
       console.error('Error saving profile:', err)
-      alert("Failed to save settings. Please try again.")
+      if (err?.message === 'NAME_REQUIRED') {
+        setProfileErr(t('Name cannot be empty.'))
+      } else if (!navigator.onLine) {
+        setProfileErr(t('You appear to be offline. Changes were not saved.'))
+      } else {
+        setProfileErr(t('Failed to save settings. Please try again.'))
+      }
     }
     setSaving(false)
   }
@@ -2059,6 +2572,40 @@ function ProfileModal({ user, onClose, onUpdate }) {
           <p className="text-xs text-zinc-500 mt-0.5">{user?.email}</p>
         </div>
         
+        {/* Profile Details */}
+        <div className="px-6 pb-2 space-y-2">
+          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+            {t("My Details")}
+          </label>
+          <div>
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">{t("Name")}</label>
+            <input
+              value={profile.name}
+              onChange={e => setProfile(p => ({ ...p, name: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400"
+              placeholder={t("Your name")}
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">{t("Goal")}</label>
+            <input
+              value={profile.goal}
+              onChange={e => setProfile(p => ({ ...p, goal: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400"
+              placeholder={t("e.g. Lose fat, build muscle")}
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold text-zinc-500 mb-1">{t("WhatsApp")}</label>
+            <input
+              value={profile.whatsapp}
+              onChange={e => setProfile(p => ({ ...p, whatsapp: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400"
+              placeholder="+201XXXXXXXXX"
+            />
+          </div>
+        </div>
+
         {/* Language Selection */}
         <div className="px-6 pb-2">
           <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2 text-center">
@@ -2084,14 +2631,39 @@ function ProfileModal({ user, onClose, onUpdate }) {
         <div className="px-6 pb-6 space-y-3">
           <div className="bg-white/3 border border-white/6 rounded-xl p-4 space-y-2.5">
             <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-zinc-500">{t("Status")}</span>
+              <span className={`text-xs font-black px-2 py-0.5 rounded-lg ${
+                membership.status === 'active' ? 'bg-emerald-500/15 text-emerald-400'
+                  : membership.status === 'expiring' ? 'bg-amber-500/15 text-amber-400'
+                  : membership.status === 'expired' ? 'bg-red-500/15 text-red-400'
+                  : 'bg-white/5 text-zinc-400'
+              }`}>
+                {membership.status === 'active' && `${t("Pro")} · ${membership.daysLeft} ${t("days left")}`}
+                {membership.status === 'expiring' && `${t("Pro")} · ${membership.daysLeft} ${t("days left")}`}
+                {membership.status === 'expired' && t("Expired")}
+                {membership.status === 'none' && (membership.isPro ? t("Pro Member") : t("Free plan"))}
+              </span>
+            </div>
+            <div className="h-px bg-white/5" />
+            <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-zinc-500">{t("Subscription Start")}</span>
-              <span className="text-xs font-bold text-emerald-400">{formatDate(user?.subscriptionStart)}</span>
+              <span className="text-xs font-bold text-emerald-400">{formatDate(getSubscriptionDates(user).start)}</span>
             </div>
             <div className="h-px bg-white/5" />
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-zinc-500">{t("Subscription End")}</span>
-              <span className="text-xs font-bold text-amber-400">{formatDate(user?.subscriptionEnd)}</span>
+              <span className={`text-xs font-bold ${membership.status === 'expired' ? 'text-red-400' : 'text-amber-400'}`}>{formatDate(getSubscriptionDates(user).end)}</span>
             </div>
+            {(membership.status === 'expired' || membership.status === 'expiring') && (
+              <>
+                <div className="h-px bg-white/5" />
+                <p className="text-[10px] text-zinc-400 leading-relaxed">
+                  ⏳ {membership.status === 'expired'
+                    ? t('Your subscription has expired. Contact your coach to renew and regain access.')
+                    : t('Renew soon to keep your access without interruption.')}
+                </p>
+              </>
+            )}
           </div>
 
           <div className="pt-2">
@@ -2150,13 +2722,21 @@ function ProfileModal({ user, onClose, onUpdate }) {
             )}
           </div>
 
+          {profileErr && (
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold">
+              <span>⚠</span> {profileErr}
+            </div>
+          )}
+
           <Btn full size="lg" onClick={handleSave} disabled={saving}>
             {saving ? (
               <span className="flex items-center gap-2">
                 <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 {t("Saving…")}
               </span>
-            ) : selectedFile ? '💾 Save Photo' : '✓ Done'}
+            ) : (selectedFile || profile.name !== (user?.name || '') || profile.goal !== (user?.goal || '') || profile.whatsapp !== (user?.whatsapp || ''))
+              ? `💾 ${t('Save Changes')}`
+              : '✓ Done'}
           </Btn>
         </div>
       </div>
@@ -2168,7 +2748,7 @@ function ProfileModal({ user, onClose, onUpdate }) {
 // ═══════════════════════════════════════════════════════════════
 // LEADERBOARD VIEW
 // ═══════════════════════════════════════════════════════════════
-export function LeaderboardView() {
+export function LeaderboardView({ userId }) {
   const { t } = useTranslation();
   const [leaders, setLeaders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -2176,17 +2756,21 @@ export function LeaderboardView() {
 
   const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long' });
 
-  useEffect(() => {
-    async function fetchLeaders() {
-      // Use RPC function to bypass Row-Level Security 
-      const { data, error } = await supabase.rpc('get_leaderboard');
-      if (error) {
-        console.error("Leaderboard fetch error:", error);
-        setErrorMsg(error.message);
-      }
-      if (data) setLeaders(data);
-      setLoading(false);
+  async function fetchLeaders() {
+    setLoading(true);
+    setErrorMsg(null);
+    // Use RPC function to bypass Row-Level Security 
+    const { data, error } = await supabase.rpc('get_leaderboard');
+    if (error) {
+      console.error("Leaderboard fetch error:", error);
+      // Never show raw DB errors to clients
+      setErrorMsg('unavailable');
     }
+    if (data) setLeaders(data);
+    setLoading(false);
+  }
+
+  useEffect(() => {
     fetchLeaders();
   }, []);
 
@@ -2198,24 +2782,29 @@ export function LeaderboardView() {
       </div>
       
       {loading ? (
-        <div className="text-center text-amber-500 py-10 animate-pulse font-black uppercase tracking-widest text-xs">{t("Loading rankings...")}</div>
+        <LoadingView label={t("Loading rankings...")} rows={2} />
       ) : errorMsg ? (
-        <div className="bg-red-500/10 border border-red-500/50 p-4 rounded-xl max-w-sm mx-auto text-center">
-          <p className="text-red-400 font-bold text-sm mb-1">Database Error</p>
-          <p className="text-red-300 text-xs">{errorMsg}</p>
-          <p className="text-red-300 text-[10px] mt-2">Did you forget to run the updated SQL for get_leaderboard?</p>
-        </div>
+        <ErrorBanner
+          message={t("Rankings are unavailable right now. Please try again later.")}
+          onRetry={fetchLeaders}
+          className="max-w-sm mx-auto"
+        />
       ) : leaders.length === 0 ? (
-        <div className="text-center text-zinc-500 py-10 font-bold text-sm">{t("No users found.")}</div>
+        <EmptyState
+          icon="🏆"
+          title={t("No rankings yet")}
+          subtitle={t("Complete workouts this month to appear on the leaderboard.")}
+        />
       ) : (
         <div className="space-y-3 px-2 pb-6">
           {leaders.map((u, i) => {
             const isTop3 = i < 3;
+            const isMe = userId && u.id === userId;
             const sessions = u.monthly_sessions || 0;
             return (
               <div 
                 key={u.id} 
-                className={`flex items-center gap-4 p-4 rounded-2xl border transition-all animate-slide-up ${i===0 ? 'border-yellow-400 bg-yellow-400/10 scale-[1.02] shadow-[0_0_20px_rgba(250,204,21,0.2)]' : i===1 ? 'border-slate-300 bg-slate-300/10' : i===2 ? 'border-amber-700 bg-amber-700/10' : 'border-white/5 bg-zinc-900/50'}`}
+                className={`flex items-center gap-4 p-4 rounded-2xl border transition-all animate-slide-up ${isMe ? 'border-amber-400/70 shadow-[0_0_18px_rgba(245,158,11,0.18)]' : ''} ${i===0 ? 'border-yellow-400 bg-yellow-400/10 scale-[1.02] shadow-[0_0_20px_rgba(250,204,21,0.2)]' : i===1 ? 'border-slate-300 bg-slate-300/10' : i===2 ? 'border-amber-700 bg-amber-700/10' : 'border-white/5 bg-zinc-900/50'}`}
                 style={{ animationDelay: `${i * 0.05}s` }}
               >
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black ${isTop3 ? 'text-white' : 'text-zinc-500 bg-black/20'}`}
@@ -2225,7 +2814,10 @@ export function LeaderboardView() {
                 </div>
                 <AvatarCircle user={{ name: u.name, avatar_url: u.avatar_url }} size={44} />
                 <div className="flex-1 min-w-0">
-                  <p className={`font-black truncate ${i===0 ? 'text-yellow-400 text-xl' : 'text-white text-lg'}`}>{u.name}</p>
+                  <p className={`font-black truncate ${i===0 ? 'text-yellow-400 text-xl' : 'text-white text-lg'}`}>
+                    {u.name}
+                    {isMe && <span className="ml-2 text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 align-middle">{t("You")}</span>}
+                  </p>
                   <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-bold">{t("Goal:")} {u.weekly_workout_goal || 3} {t("sessions/wk")}</p>
                 </div>
                 <div className="flex flex-col items-end">

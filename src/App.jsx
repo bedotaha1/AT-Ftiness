@@ -1,6 +1,7 @@
 import './App.css'
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react'
 import { useTranslation } from './translations.jsx';
+import { useToast, LoadingView, EmptyState, ErrorBanner, SkeletonCard, useEscape } from './ui.jsx'
 import { createPortal } from 'react-dom'
 import confetti from 'canvas-confetti'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ReferenceLine, Cell } from 'recharts'
@@ -8,8 +9,9 @@ import logoPremium from './assets/Neon _AT_ Fitness logo design.png'
 import { LoginPage } from './Login'
 import { SignupPage } from './Signup'
 import { supabase } from './supabaseClient'
-import { ClientPortal } from './clientPortal'
-import { AdminDashboard } from './AdminDashboard'
+// Code-split: clients never download the coach dashboard chunk and vice versa
+const ClientPortal = lazy(() => import('./clientPortal').then(m => ({ default: m.ClientPortal })))
+const AdminDashboard = lazy(() => import('./AdminDashboard').then(m => ({ default: m.AdminDashboard })))
 import { syncLastSignInAt } from './authActivity'
 import { generateDietPlan } from './deepseekService'
 import { hydratePlans, saveDiet, saveTraining, saveDietForClient } from './planStore'
@@ -17,7 +19,10 @@ import {
   DAILY_CHECKIN_QUESTIONS,
   DAILY_CHECKIN_NOTES_MAX,
   getYesterdayLocalDateString,
+  getLocalDateString,
   formatCheckinDate,
+  getCheckinOption,
+  getCheckinAnswerTone,
 } from './dailyCheckin'
 import {
   getPushSupport,
@@ -3510,6 +3515,58 @@ export function DietView({ plan }) {
   const [itemToSwap, setItemToSwap] = useState(null) // { mealId, itemIndex, itemData }
   const [swappedItemsProps, setSwappedItemsProps] = useState({}) // track client-side swaps without reloading full plan
 
+  // ─── Persist check-offs so they survive navigation / refresh ───
+  // One row per client per day doubles as the meal-adherence history.
+  const clientId = plan?.id
+  const logDate = (() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  })()
+  const [logReady, setLogReady] = useState(false)
+  const saveTimer = useRef(null)
+
+  useEffect(() => {
+    if (!clientId) { setLogReady(true); return }
+    let mounted = true
+    ;(async () => {
+      try {
+        const { data } = await supabase
+          .from('meal_checkins')
+          .select('data')
+          .eq('client_id', clientId)
+          .eq('log_date', logDate)
+          .maybeSingle()
+        if (mounted && data?.data) {
+          if (data.data.checked) setChecked(data.data.checked)
+          if (data.data.mealStatus) setMealStatus(data.data.mealStatus)
+        }
+      } catch (err) {
+        console.error('Failed to load meal check-ins:', err)
+      } finally {
+        if (mounted) setLogReady(true)
+      }
+    })()
+    return () => { mounted = false }
+  }, [clientId, logDate])
+
+  useEffect(() => {
+    if (!clientId || !logReady) return
+    clearTimeout(saveTimer.current)
+    saveTimer.current = setTimeout(async () => {
+      try {
+        await supabase.from('meal_checkins').upsert({
+          client_id: clientId,
+          log_date: logDate,
+          data: { checked, mealStatus },
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'client_id,log_date' })
+      } catch (err) {
+        console.error('Failed to save meal check-ins:', err)
+      }
+    }, 600)
+    return () => clearTimeout(saveTimer.current)
+  }, [checked, mealStatus, clientId, logDate, logReady])
+
   const toggle = (mealId, itemId) => {
     const k = `${mealId}|${itemId}`
     setChecked(c => ({ ...c, [k]: !c[k] }))
@@ -4478,6 +4535,7 @@ export function AutoGenerateMealModal({ open, onClose, onConfirm }) {
 // ═══════════════════════════════════════════════════════════════
 export function ProgressionChartModal({ open, onClose, exerciseName, history: initialHistory, exerciseId, clientId }) {
   const { t } = useTranslation();
+  useEscape(onClose, open)
   const [fetchedHistory, setFetchedHistory] = useState(null)
   const [loading, setLoading] = useState(false)
 
@@ -4527,24 +4585,283 @@ export function ProgressionChartModal({ open, onClose, exerciseName, history: in
           <div className="text-center py-10 text-zinc-500 italic font-bold">{t("No history available to construct chart.")}</div>
 
         ) : (
-          <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-            {dates.map((date, idx) => {
-              const daySets = history[date]
-              const maxW = Math.max(...daySets.map(s => Number(s.weight) || 0))
-              
+          <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+            {(() => {
+              const chartData = dates.map(date => {
+                const daySets = history[date]
+                const maxW = Math.max(...daySets.map(s => Number(s.weight) || 0))
+                const volume = daySets.reduce((a, s) => a + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0)
+                return {
+                  date: new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                  fullDate: date,
+                  maxWeight: maxW || null,
+                  volume: Math.round(volume),
+                  sets: daySets.length,
+                }
+              })
+              const best = chartData.reduce((b, d) => (d.maxWeight > (b?.maxWeight || 0) ? d : b), null)
+              const tipStyle = { background: '#18181B', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#FAFAFA', fontSize: 12 }
+
               return (
-                <div key={idx} className="flex justify-between items-center py-3 border-b border-white/5 last:border-0 hover:bg-white/5 px-2 rounded-lg transition">
-                  <span className="text-zinc-400 font-bold">{new Date(date).toLocaleDateString()}</span>
-                  <div className="flex gap-4 items-center">
-                     <div className="flex flex-col text-right">
-                       <span className="text-amber-400 font-black">{maxW} kg</span>
-                       <span className="text-[10px] text-zinc-500 tracking-wider uppercase font-bold">{t("Max Weight")}</span>
-                     </div>
+                <>
+                  {best?.maxWeight ? (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                      <span className="text-lg">🏆</span>
+                      <div>
+                        <p className="text-amber-400 font-black text-sm">{t("Personal best")}: {best.maxWeight} kg</p>
+                        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{best.date}</p>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {/* Max weight per session */}
+                  <div>
+                    <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-2">{t("Max weight per session (kg)")}</p>
+                    <div className="h-40">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={chartData} margin={{ top: 5, right: 8, bottom: 0, left: -18 }}>
+                          <XAxis dataKey="date" tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+                          <YAxis domain={['dataMin - 2', 'dataMax + 2']} tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+                          <Tooltip contentStyle={tipStyle} />
+                          <Line type="monotone" dataKey="maxWeight" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3, fill: '#F59E0B' }} connectNulls name={t("Max weight")} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
                   </div>
-                </div>
+
+                  {/* Volume per session */}
+                  <div>
+                    <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-2">{t("Volume per session (kg × reps)")}</p>
+                    <div className="h-36">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={chartData} margin={{ top: 5, right: 8, bottom: 0, left: -18 }}>
+                          <XAxis dataKey="date" tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+                          <YAxis tick={{ fill: '#71717A', fontSize: 10 }} axisLine={false} tickLine={false} />
+                          <Tooltip contentStyle={tipStyle} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                          <Bar dataKey="volume" fill="#22D3EE" radius={[6, 6, 0, 0]} name={t("Volume")} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  {/* Per-session summary */}
+                  {chartData.map((d, idx) => (
+                    <div key={idx} className="flex justify-between items-center py-2.5 border-b border-white/5 last:border-0 hover:bg-white/5 px-2 rounded-lg transition">
+                      <span className="text-zinc-400 font-bold text-sm">{new Date(d.fullDate).toLocaleDateString()}</span>
+                      <div className="flex gap-4 items-center">
+                        <div className="flex flex-col text-right">
+                          <span className="text-zinc-300 font-black text-sm">{d.volume}</span>
+                          <span className="text-[9px] text-zinc-500 tracking-wider uppercase font-bold">{t("Volume")}</span>
+                        </div>
+                        <div className="flex flex-col text-right">
+                          <span className="text-amber-400 font-black text-sm">{d.maxWeight} kg</span>
+                          <span className="text-[9px] text-zinc-500 tracking-wider uppercase font-bold">{t("Max Weight")}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </>
               )
-            })}
+            })()}
           </div>
+        )}
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WORKOUT HISTORY — month calendar of completed sessions
+// ═══════════════════════════════════════════════════════════════
+const pad2 = (n) => String(n).padStart(2, '0')
+
+// Epoch ms when a workout session started (local timer preferred).
+export function getSessionStartMs(session) {
+  if (!session) return 0
+  const value = session.localTimerStart || session.startTime
+  if (!value) return 0
+  return value instanceof Date ? value.getTime() : new Date(value).getTime()
+}
+
+// Second-by-second workout clock. Owns its own state so ticking does not
+// re-render the whole workout view.
+function SessionClock({ startMs }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  if (!startMs) return null
+  const secs = Math.max(0, Math.floor((now - startMs) / 1000))
+  const h = Math.floor(secs / 3600)
+  const m = Math.floor((secs % 3600) / 60)
+  const s = secs % 60
+  return <>{h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`}</>
+}
+
+export function WorkoutHistoryModal({ open, onClose, clientId }) {
+  const { t } = useTranslation()
+  useEscape(onClose, open)
+  const [sessions, setSessions] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [monthOffset, setMonthOffset] = useState(0)
+
+  useEffect(() => {
+    if (!open || !clientId) return
+    let mounted = true
+    setLoading(true)
+    ;(async () => {
+      try {
+        const since = new Date()
+        since.setDate(since.getDate() - 180)
+        const { data } = await supabase
+          .from('training_sessions')
+          .select('*')
+          .eq('client_id', clientId)
+          .gte('started_at', since.toISOString())
+          .order('started_at', { ascending: false })
+        if (mounted) setSessions(data || [])
+      } catch (e) {
+        console.error('Failed to load workout history:', e)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    })()
+    return () => { mounted = false }
+  }, [open, clientId])
+
+  if (!open) return null
+
+  const now = new Date()
+  const viewMonth = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1)
+  const monthLabel = viewMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate()
+  const firstWeekday = viewMonth.getDay()
+
+  const dayKey = (d) => getLocalDateString(new Date(viewMonth.getFullYear(), viewMonth.getMonth(), d))
+  const completedByDay = new Map()
+  for (const s of sessions) {
+    if (!s.completed_at) continue
+    const d = new Date(s.started_at)
+    if (d.getFullYear() !== viewMonth.getFullYear() || d.getMonth() !== viewMonth.getMonth()) continue
+    const k = getLocalDateString(d)
+    completedByDay.set(k, (completedByDay.get(k) || 0) + 1)
+  }
+
+  const monthSessions = sessions.filter(s => {
+    const d = new Date(s.started_at)
+    return d.getFullYear() === viewMonth.getFullYear() && d.getMonth() === viewMonth.getMonth()
+  })
+  const monthCount = monthSessions.filter(s => s.completed_at).length
+  const totalMinutes = monthSessions.reduce(
+    (a, s) => (s.completed_at ? a + Math.max(0, Math.round((new Date(s.completed_at) - new Date(s.started_at)) / 60000)) : a),
+    0,
+  )
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg bg-zinc-900 border border-white/10 rounded-2xl p-6 max-h-[85vh] overflow-y-auto custom-scrollbar"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex justify-between items-center mb-5">
+          <h3 className="text-xl font-black text-white">📅 {t("Workout History")}</h3>
+          <button onClick={onClose} className="text-zinc-500 hover:text-white transition w-8 h-8 rounded-full bg-white/5 flex items-center justify-center">✕</button>
+        </div>
+
+        {loading ? (
+          <div className="text-center py-10 text-zinc-500 italic font-bold animate-pulse">{t("Loading history...")}</div>
+        ) : (
+          <>
+            {/* Stats */}
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              <div className="bg-white/3 border border-white/6 rounded-xl p-3 text-center">
+                <p className="text-2xl font-black text-emerald-400">{monthCount}</p>
+                <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{t("Workouts this month")}</p>
+              </div>
+              <div className="bg-white/3 border border-white/6 rounded-xl p-3 text-center">
+                <p className="text-2xl font-black text-amber-400">{Math.round(totalMinutes / 60 * 10) / 10}h</p>
+                <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{t("Time trained")}</p>
+              </div>
+            </div>
+
+            {/* Month nav */}
+            <div className="flex items-center justify-between mb-3">
+              <button
+                onClick={() => setMonthOffset(o => o - 1)}
+                disabled={monthOffset <= -6}
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-bold transition disabled:opacity-30"
+              >
+                ←
+              </button>
+              <span className="text-white font-black text-sm">{monthLabel}</span>
+              <button
+                onClick={() => setMonthOffset(o => Math.min(0, o + 1))}
+                disabled={monthOffset >= 0}
+                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-bold transition disabled:opacity-30"
+              >
+                →
+              </button>
+            </div>
+
+            {/* Calendar */}
+            <div className="grid grid-cols-7 gap-1.5 mb-2">
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+                <div key={i} className="text-center text-[9px] text-zinc-600 font-black uppercase">{d}</div>
+              ))}
+              {Array.from({ length: firstWeekday }).map((_, i) => <div key={`e${i}`} />)}
+              {Array.from({ length: daysInMonth }).map((_, i) => {
+                const day = i + 1
+                const done = (completedByDay.get(dayKey(day)) || 0) > 0
+                const isToday = monthOffset === 0 && day === now.getDate()
+                return (
+                  <div
+                    key={day}
+                    className={`aspect-square rounded-lg flex items-center justify-center text-xs font-bold ${
+                      done
+                        ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-500/40'
+                        : 'bg-white/3 text-zinc-600 border border-white/5'
+                    } ${isToday ? 'ring-1 ring-amber-400' : ''}`}
+                  >
+                    {done ? '✓' : day}
+                  </div>
+                )
+              })}
+            </div>
+            <p className="text-[10px] text-zinc-500 font-bold mb-5">✓ = {t("completed workout")}</p>
+
+            {/* Recent sessions */}
+            <div className="space-y-2">
+              <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{t("Recent sessions")}</p>
+              {monthSessions.length === 0 ? (
+                <EmptyState icon="💪" title={t("No sessions this month")} subtitle={t("Start a workout from your training tab — it will show up here.")} />
+              ) : (
+                monthSessions.slice(0, 10).map((s, i) => {
+                  const start = new Date(s.started_at)
+                  const minutes = s.completed_at ? Math.max(0, Math.round((new Date(s.completed_at) - start) / 60000)) : null
+                  return (
+                    <div key={i} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/3 border border-white/6">
+                      <span className="text-lg">{s.completed_at ? '✅' : '⏳'}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white text-xs font-bold truncate">{s.day_label || t("Workout")}</p>
+                        <p className="text-[10px] text-zinc-500 font-bold">
+                          {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {minutes !== null ? ` · ${minutes} min` : ` · ${t("in progress")}`}
+                        </p>
+                      </div>
+                      <span className="text-[10px] text-zinc-400 font-black">
+                        {s.exercises_done || 0}/{s.exercises_total || 0} {t("exercises")}
+                      </span>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>,
@@ -4557,6 +4874,7 @@ export function ProgressionChartModal({ open, onClose, exerciseName, history: in
 // ═══════════════════════════════════════════════════════════════
 export function ExerciseView({ plan, user }) {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const MOTIVATIONAL_SENTENCES = [
     "That is what discipline looks like. Stack another win on the month.",
     "Clean work. You showed up, finished the job, and moved the needle.",
@@ -4706,6 +5024,8 @@ export function ExerciseView({ plan, user }) {
   })
   const [unlockedExId, setUnlockedExId] = useState(null)
   const sessionTimerRef = useRef(null)
+  const sessionStartMsRef = useRef(0)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const autoFinishInFlightRef = useRef(false)
 
   const [inputs, setInputs] = useState(() => {
@@ -4761,18 +5081,20 @@ export function ExerciseView({ plan, user }) {
   }, [inputs, INPUTS_KEY])
 
   // --- Session Timer: calculate from startTime (survives backgrounding) ---
+  // The tick is coarse (5s) because it only feeds the 4-hour auto-close; the
+  // second-by-second display lives in <SessionClock/> which re-renders alone,
+  // so the whole 1,500-line view no longer re-renders every second.
   useEffect(() => {
     if (activeSession) {
-      // Immediately recalculate elapsed time
-      const startMs = activeSession.localTimerStart 
-        ? (activeSession.localTimerStart instanceof Date ? activeSession.localTimerStart.getTime() : new Date(activeSession.localTimerStart).getTime())
-        : (activeSession.startTime instanceof Date ? activeSession.startTime.getTime() : new Date(activeSession.startTime).getTime())
+      const startMs = getSessionStartMs(activeSession)
+      sessionStartMsRef.current = startMs
       setSessionTimer(Math.floor((Date.now() - startMs) / 1000))
       sessionTimerRef.current = setInterval(() => {
         setSessionTimer(Math.floor((Date.now() - startMs) / 1000))
-      }, 1000)
+      }, 5000)
     } else {
       clearInterval(sessionTimerRef.current)
+      sessionStartMsRef.current = 0
       setSessionTimer(0)
     }
     return () => clearInterval(sessionTimerRef.current)
@@ -4782,9 +5104,7 @@ export function ExerciseView({ plan, user }) {
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === 'visible' && activeSession) {
-        const startMs = activeSession.localTimerStart 
-          ? (activeSession.localTimerStart instanceof Date ? activeSession.localTimerStart.getTime() : new Date(activeSession.localTimerStart).getTime())
-          : (activeSession.startTime instanceof Date ? activeSession.startTime.getTime() : new Date(activeSession.startTime).getTime())
+        const startMs = getSessionStartMs(activeSession)
         setSessionTimer(Math.floor((Date.now() - startMs) / 1000))
         // Also retry any pending exercise logs
         retryPendingLogs()
@@ -5092,11 +5412,13 @@ export function ExerciseView({ plan, user }) {
       return !(Array.isArray(hist) && hist.filter(s => s && s.done).length >= prescribedSets)
     }).map(ex => ex.name)
     
+    // Precise elapsed time at the moment of finishing (the coarse tick may lag)
+    const finishedElapsed = Math.max(0, Math.floor((Date.now() - sessionStartMsRef.current) / 1000))
     try {
       // Update the existing session row (inserted on start)
       const updatePayload = {
         completed_at: new Date().toISOString(),
-        duration_seconds: sessionTimer,
+        duration_seconds: finishedElapsed,
         exercises_done: doneCount
       }
       // Add skipped exercises info for coach visibility
@@ -5117,7 +5439,7 @@ export function ExerciseView({ plan, user }) {
     await retryPendingLogs()
     
     if (isAutoClose) {
-      alert(t('Session ended automatically after 4 hours. Great effort! 💪'))
+      toast(t('Session ended automatically after 4 hours. Great effort! 💪'), 'success', 6000)
     } else if (options.celebrate) {
       confetti({
         particleCount: 220,
@@ -5129,13 +5451,13 @@ export function ExerciseView({ plan, user }) {
       const monthlyWorkouts = await getMonthlyWorkoutCount()
       const motivation = MOTIVATIONAL_SENTENCES[Math.floor(Math.random() * MOTIVATIONAL_SENTENCES.length)]
       setCompletionSummary({
-        duration: formatTime(sessionTimer),
+        duration: formatTime(finishedElapsed),
         monthlyWorkouts,
         monthName: new Date().toLocaleDateString('en-US', { month: 'long' }),
         motivation
       })
     } else {
-      alert(`Great job! Session completed in ${formatTime(sessionTimer)}.`)
+      toast(`Great job! Session completed in ${formatTime(finishedElapsed)}. 💪`, 'success', 6000)
     }
     setActiveSession(null)
     setSessionTimer(0)
@@ -5235,9 +5557,9 @@ export function ExerciseView({ plan, user }) {
                 
                 setTimeout(() => {
                   if (curReps >= prevReps) {
-                    alert(`Insane! You increased the weight by ${weightInc}% and kept or increased the reps! Incredible progress! 🔥\n\nيا وحش! لقد قمت بزيادة الوزن بنسبة ${weightInc}% وحافظت على التكرارات أو زدتها! تقدم مذهل! 🔥`)
+                    toast(`Insane! You increased the weight by ${weightInc}% and kept or increased the reps! Incredible progress! 🔥\n\nيا وحش! لقد قمت بزيادة الوزن بنسبة ${weightInc}% وحافظت على التكرارات أو زدتها! تقدم مذهل! 🔥`, 'success', 8000)
                   } else {
-                    alert(`Great job! You increased the weight by ${weightInc}% with only ${repsDec}% decrease in reps, that's Insane! 💪\n\nعمل رائع! لقد زدت الوزن بنسبة ${weightInc}% مع انخفاض بنسبة ${repsDec}% فقط في التكرارات، هذا جنون! 💪`)
+                    toast(`Great job! You increased the weight by ${weightInc}% with only ${repsDec}% decrease in reps, that's Insane! 💪\n\nعمل رائع! لقد زدت الوزن بنسبة ${weightInc}% مع انخفاض بنسبة ${repsDec}% فقط في التكرارات، هذا جنون! 💪`, 'success', 8000)
                   }
                 }, 300)
               }
@@ -5349,7 +5671,17 @@ export function ExerciseView({ plan, user }) {
         </div>
       )}
       
-      {/* DAY NAVIGATION TABS */}
+      {/* HISTORY BUTTON + DAY NAVIGATION TABS */}
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{t("Training Days")}</p>
+        <button
+          onClick={() => setHistoryOpen(true)}
+          className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white text-[11px] font-bold transition"
+        >
+          📅 {t("Workout History")}
+        </button>
+      </div>
+      <WorkoutHistoryModal open={historyOpen} onClose={() => setHistoryOpen(false)} clientId={plan?.id} />
       {mappedDays.length > 0 && (
         <div className={`flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide snap-x`}>
           {mappedDays.map((d, i) => {
@@ -5732,7 +6064,7 @@ export function ExerciseView({ plan, user }) {
                  <div>
                     <p className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">{t("Active Workout")}</p>
                     <p className="text-2xl font-black text-white" style={{ fontFamily: "'Outfit', sans-serif" }}>
-                       {formatTime(sessionTimer)}
+                       {activeSession ? <SessionClock startMs={getSessionStartMs(activeSession)} /> : '00:00'}
                     </p>
                  </div>
               </div>
@@ -6049,6 +6381,125 @@ export function ExerciseView({ plan, user }) {
 // ═══════════════════════════════════════════════════════════════
 // CLIENT — Daily Check-in
 // ═══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// CHECK-IN HISTORY — past daily check-in answers & streaks
+// ═══════════════════════════════════════════════════════════════
+const TONE_COLORS = { green: '#10B981', amber: '#F59E0B', red: '#EF4444', slate: '#71717A' }
+
+function CheckinHistoryCard({ user }) {
+  const { t } = useTranslation()
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [expanded, setExpanded] = useState(false)
+
+  useEffect(() => {
+    if (!user?.id) return
+    let mounted = true
+    ;(async () => {
+      try {
+        const { data } = await supabase
+          .from('daily_checkins')
+          .select('*')
+          .eq('client_id', user.id)
+          .order('checkin_date', { ascending: false })
+          .limit(90)
+        if (mounted) setRows(data || [])
+      } catch (err) {
+        console.error('Failed to load check-in history:', err)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    })()
+    return () => { mounted = false }
+  }, [user?.id])
+
+  if (loading) return <SkeletonCard lines={3} />
+  if (rows.length === 0) return null
+
+  // Streak: consecutive check-in days ending today (or yesterday if today is not done yet)
+  const streak = (() => {
+    const dates = new Set(rows.map(r => r.checkin_date))
+    const cursor = new Date()
+    if (!dates.has(getLocalDateString(cursor))) cursor.setDate(cursor.getDate() - 1)
+    let count = 0
+    while (dates.has(getLocalDateString(cursor))) {
+      count += 1
+      cursor.setDate(cursor.getDate() - 1)
+    }
+    return count
+  })()
+
+  const monthStart = getLocalDateString(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+  const monthCount = rows.filter(r => r.checkin_date >= monthStart).length
+
+  const visible = expanded ? rows : rows.slice(0, 7)
+
+  return (
+    <div className="bg-zinc-900 rounded-2xl border border-white/6 p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xl font-black text-white">🗓️ {t("Check-in History")}</h3>
+        <div className="flex gap-2">
+          <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            🔥 {streak} {t("day streak")}
+          </span>
+          <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 border border-white/10">
+            {monthCount} {t("this month")}
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {visible.map(row => (
+          <details key={row.checkin_date} className="bg-white/3 border border-white/6 rounded-xl overflow-hidden group">
+            <summary className="flex items-center gap-2 px-3 py-2.5 cursor-pointer select-none">
+              <span className="text-xs font-bold text-white">{formatCheckinDate(row.checkin_date)}</span>
+              <span className="ml-auto flex items-center gap-1.5">
+                {DAILY_CHECKIN_QUESTIONS.map(q => (
+                  <span
+                    key={q.key}
+                    title={t(q.question)}
+                    className="w-2 h-2 rounded-full"
+                    style={{ background: TONE_COLORS[getCheckinAnswerTone(q.key, row[q.key])] || TONE_COLORS.slate }}
+                  />
+                ))}
+                <span className="text-zinc-600 text-xs transition group-open:rotate-180">▾</span>
+              </span>
+            </summary>
+            <div className="px-3 pb-3 space-y-1.5 border-t border-white/5 pt-2.5">
+              {DAILY_CHECKIN_QUESTIONS.map(q => {
+                const opt = getCheckinOption(q.key, row[q.key])
+                return (
+                  <div key={q.key} className="flex justify-between gap-3">
+                    <span className="text-[11px] text-zinc-500 font-bold">{t(q.question)}</span>
+                    <span
+                      className="text-[11px] font-black text-right"
+                      style={{ color: TONE_COLORS[getCheckinAnswerTone(q.key, row[q.key])] || '#FAFAFA' }}
+                    >
+                      {opt?.label ? t(opt.label) : '—'}
+                    </span>
+                  </div>
+                )
+              })}
+              {row.notes && (
+                <p className="text-[11px] text-zinc-400 italic pt-1.5 border-t border-white/5">“{row.notes}”</p>
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
+
+      {rows.length > 7 && (
+        <button
+          onClick={() => setExpanded(e => !e)}
+          className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-bold transition"
+        >
+          {expanded ? t("Show less") : `${t("Show all")} (${rows.length})`}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function DailyCheckinSection({ user }) {
   const { t } = useTranslation()
   const checkinDate = getYesterdayLocalDateString()
@@ -6662,6 +7113,7 @@ export function ChecklistView({ user }) {
   return (
     <div className="space-y-4">
       <DailyCheckinSection user={user} />
+      <CheckinHistoryCard user={user} />
       <PushRemindersCard user={user} />
 
       {/* Steps with Chart */}
@@ -6803,11 +7255,13 @@ export default function App() {
 
   const [user, setUser] = useState(null)
   const [authView, setAuthView] = useState('login')
+  const [recoveryMode, setRecoveryMode] = useState(false)
   const [users, setUsers] = useState([])
   const [plans, setPlans] = useState([])
   const [showSplash, setShowSplash] = useState(false)
   const [splashDone, setSplashDone] = useState(false)
   const [isInitializing, setIsInitializing] = useState(true)
+  const [dataLoading, setDataLoading] = useState(true)
 
   // Handle session persistence
   useEffect(() => {
@@ -6836,6 +7290,9 @@ export default function App() {
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (_event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true)
+      }
       if (session?.user) {
         fetchProfile(session.user)
       } else {
@@ -6853,6 +7310,7 @@ export default function App() {
   useEffect(() => {
     if (!user?.id) return
     const fetchData = async () => {
+      setDataLoading(true)
       try {
         const [
           { data: userList, error: uErr },
@@ -6873,6 +7331,8 @@ export default function App() {
         setPlans(mergeSystemTemplatePlan(hydrated, systemRows))
       } catch (err) {
         console.error('Error fetching data: ', err)
+      } finally {
+        setDataLoading(false)
       }
     }
     fetchData()
@@ -7000,6 +7460,10 @@ export default function App() {
               }} 
             />
           </div>
+        ) : recoveryMode ? (
+          <div key="recovery" className="animate-fade-in">
+            <SetPasswordScreen onDone={() => setRecoveryMode(false)} />
+          </div>
         ) : !user ? (
           <div
             key="auth"
@@ -7024,21 +7488,102 @@ export default function App() {
             className="animate-fade-in"
             style={{ animationDuration: '1s' }}
           >
-            {user.role === 'admin' ? (
-              <AdminDashboard
-                user={user}
-                users={users}
-                plans={plans}
-                setPlans={setPlans}
-                onUpdateUser={updateUser}
-                onDeleteUser={deleteUser}
-                onLogout={handleLogout}
-              />
-            ) : (
-              <ClientPortal user={user} plans={plans} onLogout={handleLogout} />
-            )}
+            <Suspense
+              fallback={
+                <div className="min-h-screen flex items-center justify-center">
+                  <span className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                </div>
+              }
+            >
+              {user.role === 'admin' ? (
+                <AdminDashboard
+                  user={user}
+                  users={users}
+                  plans={plans}
+                  setPlans={setPlans}
+                  onUpdateUser={updateUser}
+                  onDeleteUser={deleteUser}
+                  onLogout={handleLogout}
+                />
+              ) : (
+                <ClientPortal user={user} plans={plans} plansLoading={dataLoading} onLogout={handleLogout} />
+              )}
+            </Suspense>
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PASSWORD RECOVERY — choose a new password after the email link
+// ═══════════════════════════════════════════════════════════════
+function SetPasswordScreen({ onDone }) {
+  const { t } = useTranslation()
+  const [pw, setPw] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [err, setErr] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [done, setDone] = useState(false)
+
+  async function save() {
+    if (!pw || !confirm) { setErr(t('Please fill in both fields.')); return }
+    if (pw !== confirm) { setErr(t('Passwords do not match.')); return }
+    if (pw.length < 6) { setErr(t('Password must be at least 6 characters.')); return }
+    setSaving(true)
+    setErr('')
+    try {
+      const { error } = await supabase.auth.updateUser({ password: pw })
+      if (error) throw error
+      setDone(true)
+    } catch (e) {
+      console.error('Password update error:', e)
+      setErr(t('Could not update the password. Try again.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center p-5"
+      style={{ background: S.bg, fontFamily: "'Outfit',sans-serif" }}
+    >
+      <div className="w-full max-w-md">
+        <div className="bg-zinc-900 rounded-3xl p-8" style={{ border: '1px solid rgba(255,255,255,0.06)' }}>
+          {done ? (
+            <>
+              <h2 className="text-2xl font-black text-white mb-2">{t('Password updated!')}</h2>
+              <p className="text-zinc-500 text-sm mb-6">{t('You can now sign in with your new password.')}</p>
+              <Btn full size="lg" onClick={onDone}>{t('Continue →')}</Btn>
+            </>
+          ) : (
+            <>
+              <h2 className="text-2xl font-black text-white mb-1">{t('Choose a new password')}</h2>
+              <p className="text-zinc-500 text-sm mb-7">{t('Set a new password for your account')}</p>
+              <div className="space-y-4">
+                <Field label={t('New Password')} type="password" value={pw} onChange={setPw} placeholder="••••••••" />
+                <Field label={t('Confirm Password')} type="password" value={confirm} onChange={setConfirm} placeholder="••••••••" />
+              </div>
+              {err && (
+                <div className="mt-4 flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-semibold">
+                  <span>⚠</span> {err}
+                </div>
+              )}
+              <Btn full size="lg" onClick={save} disabled={saving} className="mt-6">
+                {saving ? (
+                  <span className="flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    {t('Saving…')}
+                  </span>
+                ) : (
+                  t('Save Password →')
+                )}
+              </Btn>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )
