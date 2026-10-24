@@ -543,4 +543,12 @@ export const finalArDict = {
   "Nothing was delivered — enable push notifications in your browser for this site first (click the bell in the client portal), then try again.": "لم يُسلَّم شيء — فعّل الإشعارات في متصفحك لهذا الموقع أولاً (اضغط الجرس في بوابة العميل)، ثم أعد المحاولة.",
   "Could not send the test notification.": "تعذر إرسال إشعار الاختبار.",
   "The scheduler checks every minute and sends the reminder once the configured Cairo time is reached (once per client per day). It goes only to clients who have not submitted the previous day check-in.": "يفحص المجدول كل دقيقة ويرسل التذكير بمجرد بلوغ توقيت القاهرة المحدد (مرة لكل عميل يومياً). يُرسل فقط للعملاء الذين لم يسجلوا فحص اليوم السابق.",
+  "Skip": "تخطي",
+  "Rest": "راحة",
+  "Next": "التالي",
+  "Up next": "التالي",
+  "Workout complete!": "اكتمل التمرين!",
+  "Rest up — set complete!": "استرح — اكتملت المجموعة!",
+  "Set": "المجموعة",
+  "of": "من",
     };

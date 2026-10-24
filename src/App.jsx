@@ -1,5 +1,5 @@
 import './App.css'
-import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense, Fragment } from 'react'
 import { useTranslation } from './translations.jsx';
 import { useToast, LoadingView, EmptyState, ErrorBanner, SkeletonCard, useEscape } from './ui.jsx'
 import { createPortal } from 'react-dom'
@@ -4700,6 +4700,101 @@ function SessionClock({ startMs }) {
   return <>{h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`}</>
 }
 
+// ─── Rest timer between sets ───────────────────────────────────
+const DEFAULT_REST_SECONDS = 90
+
+function fmtRest(ms) {
+  const secs = Math.max(0, Math.ceil(ms / 1000))
+  return `${pad2(Math.floor(secs / 60))}:${pad2(secs % 60)}`
+}
+
+// Tiny clock hook for the rest UI pieces — ticking stays inside them.
+function useTicker(intervalMs = 500) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs)
+    return () => clearInterval(id)
+  }, [intervalMs])
+  return now
+}
+
+// Self-ticking countdown ring. Owns its state so the rest countdown does not
+// re-render the workout view every second, and stays accurate after
+// backgrounding (it counts down from an absolute end time).
+function RestCountdown({ endsAt, totalSec, size = 48, strokeWidth = 4, onDone }) {
+  const now = useTicker()
+  const finishedRef = useRef(false)
+  const remainingMs = Math.max(0, endsAt - now)
+
+  useEffect(() => {
+    if (remainingMs > 0 || finishedRef.current) return
+    finishedRef.current = true
+    onDone?.()
+  })
+
+  const totalMs = Math.max(1000, totalSec * 1000)
+  const r = (size - strokeWidth) / 2
+  const c = 2 * Math.PI * r
+  const progress = Math.min(1, remainingMs / totalMs)
+
+  return (
+    <div className="relative flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="transform -rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} className="stroke-white/10" strokeWidth={strokeWidth} fill="none" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke="#34D399"
+          strokeWidth={strokeWidth}
+          fill="none"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - progress)}
+          strokeLinecap="round"
+          style={{ transition: 'stroke-dashoffset 0.5s linear', filter: 'drop-shadow(0 0 6px rgba(52,211,153,0.45))' }}
+        />
+      </svg>
+      <span className="absolute font-black text-white tabular-nums" style={{ fontSize: Math.round(size * 0.26) }}>
+        {fmtRest(remainingMs)}
+      </span>
+    </div>
+  )
+}
+
+// Thin self-ticking progress strip that complements the ring.
+function RestProgressBar({ endsAt, totalSec }) {
+  const now = useTicker()
+  const remainingMs = Math.max(0, endsAt - now)
+  const progress = Math.min(1, remainingMs / Math.max(1000, totalSec * 1000))
+  return (
+    <div className="h-1 w-full bg-white/5">
+      <div
+        className="h-full bg-emerald-400/80"
+        style={{ width: `${progress * 100}%`, transition: 'width 0.5s linear' }}
+      />
+    </div>
+  )
+}
+
+// +30s / +60s / Skip — shared by the inline and floating rest UIs.
+function RestControls({ onExtend, onSkip }) {
+  const { t } = useTranslation()
+  const btn = 'px-2.5 py-1.5 rounded-lg text-[11px] font-black transition active:scale-95 whitespace-nowrap'
+  return (
+    <div className="flex items-center gap-1.5">
+      <button onClick={() => onExtend(30)} className={`${btn} bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/25`}>
+        +30s
+      </button>
+      <button onClick={() => onExtend(60)} className={`${btn} bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/25`}>
+        +60s
+      </button>
+      <button onClick={onSkip} className={`${btn} bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10`}>
+        {t('Skip')}
+      </button>
+    </div>
+  )
+}
+
 export function WorkoutHistoryModal({ open, onClose, clientId }) {
   const { t } = useTranslation()
   useEscape(onClose, open)
@@ -5040,8 +5135,10 @@ export function ExerciseView({ plan, user }) {
   const [exerciseHistory, setExerciseHistory] = useState({})
   const [saveError, setSaveError] = useState(null) // visual error state for failed saves
   
-  const [timer, setTimer] = useState(null)
-  const timerRef = useRef(null)
+  // Rest between sets: { exId, setIdx, total, endsAt, isLastSet, nextLabel }
+  const [restTimer, setRestTimer] = useState(null)
+  const [restDone, setRestDone] = useState(false)
+  const restDoneTimeoutRef = useRef(null)
   const [chartEx, setChartEx] = useState(null)
   const [videoEx, setVideoEx] = useState(null)
   const [completionSummary, setCompletionSummary] = useState(null)
@@ -5058,6 +5155,73 @@ export function ExerciseView({ plan, user }) {
       osc.start()
       osc.stop(ctx.currentTime + 0.3)
     } catch (e) { /* audio not available */ }
+  }
+
+  // ─── Rest between sets ───────────────────────────────────────
+  // Inline card between sets, floating bar after the exercise's last set.
+  const clearRest = () => {
+    if (restDoneTimeoutRef.current) clearTimeout(restDoneTimeoutRef.current)
+    setRestDone(false)
+    setRestTimer(null)
+  }
+
+  const extendRest = (secs) => {
+    if (restDoneTimeoutRef.current) clearTimeout(restDoneTimeoutRef.current)
+    setRestDone(false)
+    setRestTimer(prev => (prev
+      ? {
+          ...prev,
+          total: prev.total + secs,
+          endsAt: Math.max(prev.endsAt, Date.now()) + secs * 1000,
+        }
+      : prev
+    ))
+  }
+
+  const handleRestFinished = () => {
+    playBeep()
+    setRestDone(true)
+    const finishedEndsAt = restTimer?.endsAt
+    restDoneTimeoutRef.current = setTimeout(() => {
+      setRestTimer(prev => (prev && prev.endsAt === finishedEndsAt ? null : prev))
+      setRestDone(false)
+    }, 2200)
+  }
+
+  // Starts the rest UI for the set that was just logged. `latestInputs`
+  // is the post-log inputs map, used to name the next exercise.
+  const startRest = (exId, setIdx, restTime, latestInputs) => {
+    const ex = exercises.find(e => e.id === exId)
+    const prescribedSets = parseInt(ex?.sets) || 1
+    const isLastSet = setIdx >= prescribedSets - 1
+
+    let nextLabel = null
+    if (isLastSet) {
+      const curExIdx = exercises.findIndex(e => e.id === exId)
+      for (let i = curExIdx + 1; i < exercises.length; i++) {
+        const nextEx = exercises[i]
+        const nextPres = parseInt(nextEx.sets) || 1
+        const doneSets = (latestInputs?.[nextEx.id] || []).filter(s => s?.done).length || 0
+        if (doneSets < nextPres) {
+          nextLabel = nextEx.name
+          break
+        }
+      }
+    } else {
+      nextLabel = `${t('Set')} ${setIdx + 2} ${t('of')} ${prescribedSets}`
+    }
+
+    const restSec = Number(restTime) > 0 ? Number(restTime) : DEFAULT_REST_SECONDS
+    if (restDoneTimeoutRef.current) clearTimeout(restDoneTimeoutRef.current)
+    setRestDone(false)
+    setRestTimer({
+      exId,
+      setIdx,
+      total: restSec,
+      endsAt: Date.now() + restSec * 1000,
+      isLastSet,
+      nextLabel,
+    })
   }
 
   // --- Persist session to localStorage whenever it changes ---
@@ -5190,22 +5354,17 @@ export function ExerciseView({ plan, user }) {
     return count || 0
   }
 
-  // Timer interval for rest
+  // Rest countdown ticks inside <RestCountdown/> — no per-second parent
+  // re-renders here. Just clean up the "GO!" timeout on unmount.
+  useEffect(() => () => {
+    if (restDoneTimeoutRef.current) clearTimeout(restDoneTimeoutRef.current)
+  }, [])
+
+  // Switching training days cancels any running rest
   useEffect(() => {
-    if (timer && timer.total > 0) {
-      timerRef.current = setInterval(() => {
-        setTimer(prev => {
-          if (!prev || prev.seconds <= 1) {
-            clearInterval(timerRef.current)
-            playBeep()
-            return null
-          }
-          return { ...prev, seconds: prev.seconds - 1 }
-        })
-      }, 1000)
-    }
-    return () => clearInterval(timerRef.current)
-  }, [timer?.exId, timer?.total])
+    clearRest()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeDayId])
 
   // --- Data Mapping & Navigation ---
   let rawSplits = plan?.training || []
@@ -5462,6 +5621,7 @@ export function ExerciseView({ plan, user }) {
     setActiveSession(null)
     setSessionTimer(0)
     setUnlockedExId(null)
+    clearRest()
     // Clear persisted inputs for this day
     if (INPUTS_KEY) localStorage.removeItem(INPUTS_KEY)
     
@@ -5601,9 +5761,8 @@ export function ExerciseView({ plan, user }) {
         }
       }
 
-      if (restTime && Number(restTime) > 0) {
-        setTimer({ exId, seconds: Number(restTime), total: Number(restTime) })
-      }
+      // Rest UI — inline between sets, floating after the last set
+      startRest(exId, setIdx, restTime, nextInputs)
     } catch (err) {
       console.error("Error saving set: ", err)
       setSaveError(`Failed to save set — ${err?.message || 'network error'}. Will retry automatically.`)
@@ -5616,11 +5775,13 @@ export function ExerciseView({ plan, user }) {
         } catch (e) { /* ignore */ }
       }
       // Still mark as done locally so the user can continue their workout
+      let nextInputs = {}
       setInputs(prev => {
         const next = { ...prev }
         if (next[exId] && next[exId][setIdx]) {
           next[exId][setIdx] = { ...next[exId][setIdx], done: true }
         }
+        nextInputs = next
         return next
       })
       setExerciseHistory(prev => {
@@ -5630,9 +5791,8 @@ export function ExerciseView({ plan, user }) {
         next[exId][todayStr][setIdx] = { ...setData, done: true }
         return next
       })
-      if (restTime && Number(restTime) > 0) {
-        setTimer({ exId, seconds: Number(restTime), total: Number(restTime) })
-      }
+      // Rest UI still starts so the flow matches a successful log
+      startRest(exId, setIdx, restTime, nextInputs)
     }
     setSavingEx(null)
   }
@@ -5649,7 +5809,7 @@ export function ExerciseView({ plan, user }) {
   useEffect(() => {
     if (!activeSession || !allCompleted || autoFinishInFlightRef.current) return
     autoFinishInFlightRef.current = true
-    setTimer(null)
+    clearRest()
     doFinishSession(false, { celebrate: true }).finally(() => {
       autoFinishInFlightRef.current = false
     })
@@ -5940,7 +6100,8 @@ export function ExerciseView({ plan, user }) {
                                 }
 
                                 return (
-                                  <div key={sIdx} className="bg-white/5 border border-white/4 rounded-xl p-3 sm:p-4 relative shadow-inner flex flex-col gap-3">
+                                  <Fragment key={sIdx}>
+                                  <div className="bg-white/5 border border-white/4 rounded-xl p-3 sm:p-4 relative shadow-inner flex flex-col gap-3">
                                     <div className="flex items-start gap-3">
                                       {/* Set Indicator */}
                                       <div className={`w-6 mt-5 text-center text-[12px] font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
@@ -6039,6 +6200,36 @@ export function ExerciseView({ plan, user }) {
                                       {savingEx === `${ex.id}_${sIdx}` ? '...' : setData.done ? '✓ Done' : 'Log Set'}
                                     </button>
                                   </div>
+
+                                  {/* Rest UI — appears between this set and the next one */}
+                                  {restTimer && !restTimer.isLastSet && restTimer.exId === ex.id && restTimer.setIdx === sIdx && (
+                                    <div className="relative overflow-hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 shadow-lg shadow-emerald-500/10 animate-slide-up-fade">
+                                      <RestProgressBar endsAt={restTimer.endsAt} totalSec={restTimer.total} />
+                                      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
+                                        <RestCountdown
+                                          key={restTimer.endsAt}
+                                          endsAt={restTimer.endsAt}
+                                          totalSec={restTimer.total}
+                                          size={44}
+                                          onDone={handleRestFinished}
+                                        />
+                                        <div className="flex-1 min-w-[110px]">
+                                          {restDone ? (
+                                            <p className="font-black text-emerald-400 text-base">GO! 🔥</p>
+                                          ) : (
+                                            <>
+                                              <p className="text-emerald-300 font-black text-sm leading-tight">{t('Rest')}</p>
+                                              <p className="text-emerald-400/70 text-xs font-semibold leading-tight">{t('Next')}: {restTimer.nextLabel}</p>
+                                            </>
+                                          )}
+                                        </div>
+                                        <div className="ml-auto">
+                                          <RestControls onExtend={extendRest} onSkip={clearRest} />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+                                  </Fragment>
                                 )
                                 })}
                               </div>
@@ -6113,21 +6304,39 @@ export function ExerciseView({ plan, user }) {
         document.body
       )}
 
-      {/* Rest Timer Overlay */}
-      {timer && createPortal(
-        <div className="fixed left-1/2 -translate-x-1/2 bg-black/90 border border-emerald-500/30 p-4 rounded-3xl flex items-center gap-4 z-[70] shadow-2xl shadow-emerald-500/20 animate-slide-up-fade" style={{ bottom: activeSession ? '166px' : '112px' }}>
-            <div className="relative w-12 h-12 flex items-center justify-center">
-              <svg className="w-full h-full transform -rotate-90">
-                <circle cx="24" cy="24" r="20" className="stroke-white/10 stroke-[4] fill-none" />
-                <circle cx="24" cy="24" r="20" strokeDasharray="125" strokeDashoffset={125 - (125 * timer.seconds) / timer.total} className="stroke-emerald-400 stroke-[4] fill-none transition-all duration-1000 ease-linear" strokeLinecap="round" />
-              </svg>
-              <div className="absolute font-black text-white text-sm">{timer.seconds}s</div>
+      {/* Rest Timer — floating bar after the last set of an exercise */}
+      {restTimer && restTimer.isLastSet && createPortal(
+        <div
+          className="fixed left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-2rem)] max-w-sm animate-slide-up-fade"
+          style={{ bottom: activeSession ? '166px' : '112px' }}
+        >
+          <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-zinc-900/95 shadow-2xl shadow-emerald-500/20 backdrop-blur-md">
+            <RestProgressBar endsAt={restTimer.endsAt} totalSec={restTimer.total} />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 p-3.5 sm:p-4">
+              <RestCountdown
+                key={restTimer.endsAt}
+                endsAt={restTimer.endsAt}
+                totalSec={restTimer.total}
+                size={52}
+                onDone={handleRestFinished}
+              />
+              <div className="flex-1 min-w-[120px]">
+                {restDone ? (
+                  <p className="text-lg font-black text-emerald-400 leading-tight">GO! 🔥</p>
+                ) : (
+                  <>
+                    <p className="text-white font-black text-sm leading-tight">{t('Rest up — set complete!')}</p>
+                    <p className="text-emerald-400 text-xs font-semibold truncate leading-tight">
+                      {restTimer.nextLabel ? `${t('Up next')}: ${restTimer.nextLabel}` : t('Workout complete!')}
+                    </p>
+                  </>
+                )}
+              </div>
+              <div className="w-full sm:w-auto flex justify-end">
+                <RestControls onExtend={extendRest} onSkip={clearRest} />
+              </div>
             </div>
-            <div>
-              <p className="text-white font-bold text-sm">{t("Resting")}</p>
-              <p className="text-emerald-400 text-xs font-semibold">{t("Recover for next set")}</p>
-            </div>
-            <button onClick={() => { setTimer(null); clearInterval(timerRef.current) }} className="ml-2 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">✕</button>
+          </div>
         </div>,
         document.body
       )}
