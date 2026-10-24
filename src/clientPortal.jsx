@@ -3,6 +3,10 @@ import { createPortal } from 'react-dom'
 import { S, DietView, ExerciseView, ChecklistView, Btn } from './App'
 import { useTranslation } from './translations.jsx'
 import { supabase } from './supabaseClient'
+import {
+  claimExistingPushSubscription,
+  detachPushSubscription,
+} from './pushNotifications'
 import frontImg from './assets/front.png'
 import sideImg from './assets/side.png'
 import backImg from './assets/back.png'
@@ -64,7 +68,7 @@ function getInitialClientTab() {
 // CLIENT PORTAL — Root
 // ═══════════════════════════════════════════════════════════════
 export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
   const [tab, setTab] = useState(getInitialClientTab)
   const focusCheckinOnMount = useRef(['daily', 'daily-checkin', 'checkin', 'checklist'].includes(getUrlTabRequest()))
 
@@ -103,6 +107,12 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
   // ─── Checkins State ────────────────────────────────────────
   const [checkinEntries, setCheckinEntries] = useState([])
   const [checkinLoading, setCheckinLoading] = useState(true)
+
+  // Re-link an existing browser push subscription after login / language change.
+  useEffect(() => {
+    if (!user?.id) return
+    claimExistingPushSubscription(user.id, lang)
+  }, [user?.id, lang])
 
   // Listen to this client's chat thread
   useEffect(() => {
@@ -290,6 +300,15 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
     return d.toLocaleDateString([], { month: 'short', day: 'numeric' })
   }
 
+  async function handleLogout() {
+    try {
+      await detachPushSubscription(user?.id)
+    } catch (logoutError) {
+      console.warn('Unable to detach push subscription on logout', logoutError)
+    }
+    onLogout()
+  }
+
   const unreadCount = chatHistory.filter(m => m.senderId !== user?.id).length
 
   // ─── Photo Progression Logic ───────────────────────────────
@@ -374,7 +393,7 @@ export function ClientPortal({ user: initialUser, users, plans, onLogout }) {
                 </span>
               </div>
               <button
-                onClick={onLogout}
+                onClick={handleLogout}
                 className="text-zinc-400 hover:text-red-400 text-xs font-bold transition"
               >
                 {t("Sign Out")}

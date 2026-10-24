@@ -41,11 +41,12 @@ function formatLastSignIn(date) {
 // ═══════════════════════════════════════════════════════════════
 // ADMIN DASHBOARD — Root
 // ═══════════════════════════════════════════════════════════════
-export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onLogout }) {
+export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onDeleteUser, onLogout }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const clients = users.filter(u => u.role === 'client');
+  const teamAccounts = users.filter(u => u.role !== 'client' && u.id !== user.id);
   const [selClient, setSelClient] = useState(clients[0]?.id || '');
   const [trainingViewMode, setTrainingViewMode] = useState('list');
   const [editingSplitId, setEditingSplitId] = useState(null);
@@ -56,6 +57,35 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
   const [draggedSplit, setDraggedSplit] = useState(null); // split object being dragged
   const [dropTargetId, setDropTargetId] = useState(null); // client id being hovered
   const [pendingAssign, setPendingAssign] = useState(null); // { split, client }
+  const [pendingDelete, setPendingDelete] = useState(null); // account being deleted
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  function openDeleteAccount(account) {
+    setPendingDelete(account);
+    setDeleteConfirmText('');
+    setDeleting(false);
+  }
+
+  const deleteConfirmTarget = pendingDelete
+    ? (pendingDelete.name || pendingDelete.email || '').trim()
+    : '';
+  const canConfirmDelete =
+    !deleting &&
+    deleteConfirmTarget.length > 0 &&
+    deleteConfirmText.trim().toLowerCase() === deleteConfirmTarget.toLowerCase();
+
+  async function confirmDeleteAccount() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    const ok = await onDeleteUser(pendingDelete.id);
+    setDeleting(false);
+    if (ok) {
+      if (selClient === pendingDelete.id) setSelClient('');
+      setPendingDelete(null);
+      setDeleteConfirmText('');
+    }
+  }
 
   async function confirmAssignSplit() {
     if (!pendingAssign) return;
@@ -97,6 +127,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
   const NAV = [
     { id: t('overview'), icon: t('▦'), label: t("Overview") },
     { id: 'checkins', icon: '✅', label: t("Daily Check-ins") },
+    { id: 'notifications', icon: '🔔', label: t("Push Notifications") },
     { id: t('diet'), icon: t('🥗'), label: t("Diet Plans") },
     { id: t('training'), icon: t('💪'), label: t("Training") },
     { id: t('sessions'), icon: t('🟢'), label: t("Live Sessions") },
@@ -271,7 +302,9 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                   ? 'Client Roster'
                   : tab === 'checkins'
                     ? 'Daily Check-ins'
-                    : tab === 'diet'
+                    : tab === 'notifications'
+                      ? 'Push Notifications'
+                      : tab === 'diet'
                     ? 'Diet Plan Builder'
                     : tab === 'training'
                       ? 'Training Plan Builder'
@@ -573,11 +606,50 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
                         >
                           {t("📧 Email")}
                         </Btn>
+                        {c.id !== user.id && (
+                          <Btn
+                            variant="danger"
+                            size="sm"
+                            onClick={() => openDeleteAccount(c)}
+                          >
+                            🗑️ {t("Delete")}
+                          </Btn>
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
+
+              {/* Team accounts (coaches/admins other than you) */}
+              {teamAccounts.length > 0 && (
+                <div className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden mt-6">
+                  <div className="px-6 py-4 border-b border-white/4 flex items-center justify-between">
+                    <h3 className="font-black text-white">{t("Team Accounts")}</h3>
+                    <Tag color="slate">{teamAccounts.length} {t('accounts')}</Tag>
+                  </div>
+                  <div className="divide-y divide-stone-100">
+                    {teamAccounts.map(a => (
+                      <div key={a.id} className="flex items-center gap-4 px-6 py-4 hover:bg-white/3">
+                        <AvatarCircle user={a} size={44} />
+                        <div className="flex-1 min-w-0">
+                          <p className="font-black text-white">{a.name}</p>
+                          <p className="text-xs text-zinc-500">
+                            {a.email} · {a.role === 'admin' ? t('Administrator') : t('Coach')}
+                          </p>
+                        </div>
+                        <Btn
+                          variant="danger"
+                          size="sm"
+                          onClick={() => openDeleteAccount(a)}
+                        >
+                          🗑️ {t("Delete")}
+                        </Btn>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -585,6 +657,13 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
           {tab === 'checkins' && (
             <div className="animate-fade-in">
               <AdminDailyCheckinsTab clients={clients} />
+            </div>
+          )}
+
+          {/* PUSH NOTIFICATIONS */}
+          {tab === 'notifications' && (
+            <div className="animate-fade-in">
+              <AdminPushNotificationsTab clients={clients} />
             </div>
           )}
 
@@ -985,6 +1064,57 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onL
             </div>
           )}
         </div>
+
+        {/* Delete Account Modal — type-to-confirm */}
+        {pendingDelete && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+            <div className="bg-zinc-900 border border-red-500/30 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+              <div className="text-2xl mb-3">⚠️</div>
+              <h3 className="text-lg font-black text-white mb-1">{t('Delete this account permanently?')}</h3>
+              <p className="text-sm text-zinc-400 mb-3">
+                {t('You are about to permanently delete the account of')}{' '}
+                <span className="text-white font-bold">{pendingDelete.name}</span>{' '}
+                <span className="text-zinc-500">({pendingDelete.email})</span>.{' '}
+                <span className="text-red-400 font-bold">{t('This cannot be undone.')}</span>
+              </p>
+              <ul className="text-xs text-zinc-400 space-y-1 mb-4 bg-red-500/5 border border-red-500/20 rounded-xl px-3 py-2.5">
+                <li>🗑️ {t('Profile, subscription and settings')}</li>
+                <li>🗑️ {t('Diet and training plans')}</li>
+                <li>🗑️ {t('Check-ins, progress photos and step history')}</li>
+                <li>🗑️ {t('Workout logs and live sessions')}</li>
+                <li>🗑️ {t('Chat messages and push notifications')}</li>
+              </ul>
+              <div className="mb-5">
+                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+                  {t('Type the name to confirm')}
+                </label>
+                <input
+                  autoFocus
+                  value={deleteConfirmText}
+                  onChange={e => setDeleteConfirmText(e.target.value)}
+                  placeholder={deleteConfirmTarget}
+                  className="mt-1.5 w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-zinc-600 bg-zinc-950 border border-white/10 focus:outline-none focus:border-red-500/60 transition"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => { setPendingDelete(null); setDeleteConfirmText(''); }}
+                  disabled={deleting}
+                  className="flex-1 py-2.5 rounded-xl border border-white/10 text-zinc-400 hover:text-white text-sm font-bold transition disabled:opacity-40"
+                >
+                  {t('Cancel')}
+                </button>
+                <button
+                  onClick={confirmDeleteAccount}
+                  disabled={!canConfirmDelete}
+                  className="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-black text-sm hover:bg-red-400 transition disabled:opacity-40 disabled:cursor-not-allowed shadow-[0_0_16px_rgba(239,68,68,0.25)]"
+                >
+                  {deleting ? t('Deleting...') : t('Delete Forever')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -2359,6 +2489,414 @@ function AdminDailyCheckinsTab({ clients }) {
           )}
         </>
       )}
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — Push Notifications Tab
+// ═══════════════════════════════════════════════════════════════
+const DEFAULT_PUSH_SETTINGS = {
+  dailyEnabled: true,
+  reminderTime: '20:00',
+  timezone: 'Africa/Cairo',
+  titleEn: 'Daily check-in reminder',
+  bodyEn: 'How did yesterday go? Take a minute to check in.',
+  titleAr: 'تذكير بالتسجيل اليومي',
+  bodyAr: 'كيف كان يوم أمس؟ خذ دقيقة لتسجيل حالتك.',
+}
+
+function AdminPushNotificationsTab({ clients }) {
+  const { t } = useTranslation()
+  const [settings, setSettings] = useState(DEFAULT_PUSH_SETTINGS)
+  const [settingsSaving, setSettingsSaving] = useState(false)
+  const [settingsNotice, setSettingsNotice] = useState(null)
+  const [subscriberCount, setSubscriberCount] = useState(null)
+  const [logs, setLogs] = useState([])
+  const [logsLoading, setLogsLoading] = useState(true)
+  const [sendForm, setSendForm] = useState({
+    audience: 'all',
+    clientId: clients[0]?.id || '',
+    targetDate: getYesterdayLocalDateString(),
+    title: 'Daily check-in reminder',
+    body: 'How did yesterday go? Take a minute to check in.',
+    url: '/?tab=daily#daily-checkin',
+  })
+  const [sending, setSending] = useState(false)
+  const [sendResult, setSendResult] = useState(null)
+  const [sendError, setSendError] = useState(null)
+
+  useEffect(() => {
+    let active = true
+
+    async function load() {
+      setLogsLoading(true)
+      try {
+        const [settingsResult, logsResult, countResult] = await Promise.all([
+          supabase.from('system').select('data').eq('id', 'push_settings').maybeSingle(),
+          supabase
+            .from('push_delivery_log')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(20),
+          supabase.rpc('get_push_subscriber_count'),
+        ])
+
+        if (!active) return
+
+        const push = settingsResult.data?.data?.push
+        if (push) setSettings({ ...DEFAULT_PUSH_SETTINGS, ...push })
+        setLogs(logsResult.data || [])
+        if (typeof countResult.data === 'number') setSubscriberCount(countResult.data)
+      } catch (error) {
+        if (active) setSendError(error.message || 'Failed to load push settings')
+      } finally {
+        if (active) setLogsLoading(false)
+      }
+    }
+
+    load()
+    return () => { active = false }
+  }, [])
+
+  async function saveSettings() {
+    const timeMatch = String(settings.reminderTime || '').match(/^(\d{2}):(\d{2})$/)
+    if (!timeMatch) {
+      setSettingsNotice({ kind: 'error', text: t('Choose a valid reminder time.') })
+      return
+    }
+    if (Number(timeMatch[2]) % 15 !== 0) {
+      setSettingsNotice({ kind: 'error', text: t('Choose a reminder time in 15-minute increments.') })
+      return
+    }
+
+    setSettingsSaving(true)
+    setSettingsNotice(null)
+    try {
+      const { error } = await supabase.from('system').upsert({
+        id: 'push_settings',
+        data: { push: settings },
+      }, { onConflict: 'id' })
+      if (error) throw error
+      setSettingsNotice({ kind: 'success', text: t('Settings saved') })
+    } catch (error) {
+      setSettingsNotice({ kind: 'error', text: error.message || t('Could not save settings.') })
+    } finally {
+      setSettingsSaving(false)
+    }
+  }
+
+  async function refreshLogs() {
+    const { data } = await supabase
+      .from('push_delivery_log')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(20)
+    setLogs(data || [])
+    const { data: countData } = await supabase.rpc('get_push_subscriber_count')
+    if (typeof countData === 'number') setSubscriberCount(countData)
+  }
+
+  async function sendNotification() {
+    setSending(true)
+    setSendError(null)
+    setSendResult(null)
+
+    try {
+      if (!sendForm.title.trim()) throw new Error(t('Add a notification title.'))
+      if (!sendForm.body.trim()) throw new Error(t('Add a notification message.'))
+      if (sendForm.audience === 'client' && !sendForm.clientId) {
+        throw new Error(t('Select a client.'))
+      }
+
+      const { data, error } = await supabase.functions.invoke('send-push', {
+        body: {
+          mode: 'manual',
+          audience: sendForm.audience,
+          clientId: sendForm.audience === 'client' ? sendForm.clientId : undefined,
+          targetDate: sendForm.audience === 'missing' ? sendForm.targetDate : undefined,
+          title: sendForm.title.trim(),
+          body: sendForm.body.trim(),
+          url: sendForm.url,
+        },
+      })
+
+      if (error) throw error
+      if (data?.error) throw new Error(data.error)
+      setSendResult(data)
+      await refreshLogs()
+    } catch (error) {
+      setSendError(error.message || t('Could not send notification.'))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const selectedClient = clients.find(client => client.id === sendForm.clientId)
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-black text-white">{t('Push Notifications')}</h2>
+          <p className="text-sm text-zinc-500 mt-1">
+            {t('Send a notification now, or let the daily check-in reminder run automatically.')}
+          </p>
+        </div>
+        <Tag color="amber">
+          {subscriberCount === null ? '—' : subscriberCount} {t('subscribed clients')}
+        </Tag>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div className="bg-zinc-900 rounded-2xl border border-white/6 p-6">
+          <div className="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">{t('Daily reminder')}</p>
+              <h3 className="text-lg font-black text-white">{t('Automatic check-in reminder')}</h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSettings(previous => ({ ...previous, dailyEnabled: !previous.dailyEnabled }))}
+              className="px-3 py-2 rounded-xl text-[10px] font-black border transition"
+              style={settings.dailyEnabled
+                ? { background: S.greenBg, borderColor: S.greenBdr, color: S.green }
+                : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)', color: '#71717A' }}
+            >
+              {settings.dailyEnabled ? t('On') : t('Off')}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">
+                {t('Reminder time')}
+              </label>
+              <input
+                type="time"
+                step="900"
+                value={settings.reminderTime}
+                onChange={event => setSettings(previous => ({ ...previous, reminderTime: event.target.value }))}
+                className="w-full px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-950 text-white text-sm focus:outline-none focus:border-amber-400 transition"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">
+                {t('Time zone')}
+              </label>
+              <div className="px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-950 text-zinc-400 text-sm">
+                {settings.timezone || 'Africa/Cairo'}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <Field
+              label={t('English title')}
+              value={settings.titleEn}
+              onChange={value => setSettings(previous => ({ ...previous, titleEn: value }))}
+            />
+            <textarea
+              value={settings.bodyEn}
+              onChange={event => setSettings(previous => ({ ...previous, bodyEn: event.target.value }))}
+              rows={2}
+              maxLength={500}
+              placeholder={t('English message')}
+              className="w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none transition resize-none"
+              style={{ background: '#18181B', border: '1px solid rgba(255,255,255,0.08)' }}
+            />
+            <Field
+              label={t('Arabic title')}
+              value={settings.titleAr}
+              onChange={value => setSettings(previous => ({ ...previous, titleAr: value }))}
+            />
+            <textarea
+              value={settings.bodyAr}
+              onChange={event => setSettings(previous => ({ ...previous, bodyAr: event.target.value }))}
+              rows={2}
+              maxLength={500}
+              placeholder={t('Arabic message')}
+              dir="rtl"
+              className="w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none transition resize-none"
+              style={{ background: '#18181B', border: '1px solid rgba(255,255,255,0.08)' }}
+            />
+          </div>
+
+          <p className="mt-3 text-[10px] text-zinc-500 leading-relaxed">
+            {t('The reminder runs every 15 minutes and sends only when the configured Cairo time matches. It goes only to clients who have not submitted the previous day check-in.')}
+          </p>
+
+          <div className="mt-4 flex items-center gap-3">
+            <Btn onClick={saveSettings} disabled={settingsSaving}>
+              {settingsSaving ? t('Saving...') : t('Save settings')}
+            </Btn>
+            {settingsNotice && (
+              <span
+                className="text-xs font-bold"
+                style={{ color: settingsNotice.kind === 'success' ? S.green : S.red }}
+              >
+                {settingsNotice.text}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="bg-zinc-900 rounded-2xl border border-white/6 p-6">
+          <div className="mb-5">
+            <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">{t('Manual notification')}</p>
+            <h3 className="text-lg font-black text-white">{t('Send now')}</h3>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">
+                {t('Audience')}
+              </label>
+              <select
+                value={sendForm.audience}
+                onChange={event => setSendForm(previous => ({ ...previous, audience: event.target.value }))}
+                className="w-full px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-950 text-white text-sm focus:outline-none focus:border-amber-400 transition"
+              >
+                <option value="all">{t('All Clients')}</option>
+                <option value="missing">{t('Clients missing check-in')}</option>
+                <option value="client">{t('One client')}</option>
+              </select>
+            </div>
+
+            {sendForm.audience === 'missing' && (
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">
+                  {t('Target date')}
+                </label>
+                <input
+                  type="date"
+                  value={sendForm.targetDate}
+                  onChange={event => setSendForm(previous => ({ ...previous, targetDate: event.target.value }))}
+                  className="w-full px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-950 text-white text-sm focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+            )}
+
+            {sendForm.audience === 'client' && (
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">
+                  {t('Client')}
+                </label>
+                <select
+                  value={sendForm.clientId}
+                  onChange={event => setSendForm(previous => ({ ...previous, clientId: event.target.value }))}
+                  className="w-full px-3 py-2.5 rounded-xl border border-white/6 bg-zinc-950 text-white text-sm focus:outline-none focus:border-amber-400 transition"
+                >
+                  {clients.map(client => (
+                    <option key={client.id} value={client.id}>{client.name || client.email}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <Field
+              label={t('Notification title')}
+              value={sendForm.title}
+              onChange={value => setSendForm(previous => ({ ...previous, title: value }))}
+            />
+            <textarea
+              value={sendForm.body}
+              onChange={event => setSendForm(previous => ({ ...previous, body: event.target.value }))}
+              rows={3}
+              maxLength={500}
+              placeholder={t('Notification message')}
+              className="w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none transition resize-none"
+              style={{ background: '#18181B', border: '1px solid rgba(255,255,255,0.08)' }}
+            />
+            <Field
+              label={t('Link (optional)')}
+              value={sendForm.url}
+              onChange={value => setSendForm(previous => ({ ...previous, url: value }))}
+            />
+          </div>
+
+          <p className="mt-3 text-[10px] text-zinc-500 leading-relaxed">
+            {t('Clients must enable phone reminders in their Daily tab before they can receive notifications.')}
+          </p>
+
+          {sendError && (
+            <div className="mt-3 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-bold">
+              {sendError}
+            </div>
+          )}
+
+          {sendResult && (
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {[
+                { label: t('Targeted'), value: sendResult.targeted, color: S.text },
+                { label: t('Sent'), value: sendResult.sent, color: S.green },
+                { label: t('Failed'), value: sendResult.failed, color: S.red },
+              ].map(item => (
+                <div key={item.label} className="rounded-xl border border-white/6 bg-white/3 px-2 py-2 text-center">
+                  <p className="text-lg font-black" style={{ color: item.color }}>{item.value ?? 0}</p>
+                  <p className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider">{item.label}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-4">
+            <Btn onClick={sendNotification} disabled={sending} full>
+              {sending ? t('Sending...') : selectedClient && sendForm.audience === 'client' ? `${t('Send to')} ${selectedClient.name}` : t('Send notification')}
+            </Btn>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-zinc-900 rounded-2xl border border-white/6 p-6">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">{t('Delivery log')}</p>
+            <h3 className="text-lg font-black text-white">{t('Recent notifications')}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={refreshLogs}
+            className="px-3 py-2 rounded-xl text-xs font-black border border-white/6 bg-white/3 text-zinc-400 hover:text-white transition"
+          >
+            {t('Refresh')}
+          </button>
+        </div>
+
+        {logsLoading ? (
+          <div className="py-10 text-center text-zinc-500">
+            <span className="inline-block w-5 h-5 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+            <p className="mt-2 text-xs font-bold">{t('Loading notifications...')}</p>
+          </div>
+        ) : logs.length === 0 ? (
+          <div className="text-center py-10 text-zinc-500 border-2 border-dashed border-white/6 rounded-xl">
+            <p className="text-3xl mb-2">🔔</p>
+            <p className="text-sm font-bold">{t('No notifications sent yet')}</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {logs.map(log => {
+              const client = clients.find(item => item.id === log.client_id)
+              return (
+                <div key={log.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-white/3 px-3 py-2.5">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-black text-white truncate">{client?.name || client?.email || t('Client')}</p>
+                    <p className="text-[10px] text-zinc-500">
+                      {log.kind === 'daily_checkin' ? t('Daily reminder') : t('Manual')}
+                      {log.target_date ? ` · ${formatCheckinDate(log.target_date)}` : ''}
+                      {log.created_at ? ` · ${new Date(log.created_at).toLocaleString()}` : ''}
+                    </p>
+                    {log.error && <p className="text-[10px] text-red-400 mt-0.5 break-words">{log.error}</p>}
+                  </div>
+                  <Tag color={log.status === 'sent' ? 'green' : log.status === 'failed' ? 'red' : 'amber'}>
+                    {log.status === 'sent' ? t('Sent') : log.status === 'failed' ? t('Failed') : t('Pending')}
+                  </Tag>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

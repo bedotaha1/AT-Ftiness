@@ -20,6 +20,12 @@ import {
   formatCheckinDate,
 } from './dailyCheckin'
 import {
+  getPushSupport,
+  enablePushNotifications,
+  disablePushNotifications,
+  claimExistingPushSubscription,
+} from './pushNotifications'
+import {
   DndContext,
   closestCenter,
   KeyboardSensor,
@@ -6354,6 +6360,156 @@ function DailyCheckinSection({ user }) {
 }
 
 // ═══════════════════════════════════════════════════════════════
+// CLIENT — Phone reminders
+// ═══════════════════════════════════════════════════════════════
+function PushRemindersCard({ user }) {
+  const { t, lang } = useTranslation()
+  const [state, setState] = useState('loading')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadState() {
+      const support = getPushSupport()
+      if (!active) return
+
+      if (support === 'native' || support === 'unsupported') {
+        setState(support)
+        return
+      }
+      if (support === 'ios-install') {
+        setState('ios-install')
+        return
+      }
+      if (Notification.permission === 'denied') {
+        setState('denied')
+        return
+      }
+      if (Notification.permission === 'granted') {
+        const linked = await claimExistingPushSubscription(user?.id, lang)
+        if (!active) return
+        setState(linked ? 'granted' : 'default')
+        return
+      }
+      setState('default')
+    }
+
+    loadState().catch(loadError => {
+      console.warn('Unable to load push notification state', loadError)
+      if (active) setState('default')
+    })
+
+    return () => { active = false }
+  }, [user?.id, lang])
+
+  async function handleEnable() {
+    if (!user?.id) return
+    setBusy(true)
+    setError(null)
+    try {
+      const result = await enablePushNotifications(user.id, lang)
+      if (result.permission === 'denied') {
+        setState('denied')
+      } else if (result.ok) {
+        setState('granted')
+      } else {
+        setState('default')
+      }
+    } catch (enableError) {
+      setError(enableError.message || t('Could not enable notifications.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleDisable() {
+    if (!user?.id) return
+    setBusy(true)
+    setError(null)
+    try {
+      await disablePushNotifications(user.id)
+      setState('default')
+    } catch (disableError) {
+      setError(disableError.message || t('Could not update notifications.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (state === 'native' || state === 'unsupported') return null
+
+  const isOn = state === 'granted'
+  const isDenied = state === 'denied'
+  const isIosInstall = state === 'ios-install'
+  const isLoading = state === 'loading'
+
+  const description = isOn
+    ? t('Reminders are on for this device.')
+    : isDenied
+      ? t('Notifications are blocked. Enable them in your browser settings.')
+      : isIosInstall
+        ? t('Add AT Fitness to your Home Screen to enable notifications.')
+        : t('Get a reminder to complete your daily check-in.')
+
+  return (
+    <div className="glass-panel rounded-3xl p-4 relative overflow-hidden">
+      <div className="flex items-center gap-3 relative z-10">
+        <div
+          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          style={{
+            background: isOn ? S.greenBg : S.amberBg,
+            border: `1px solid ${isOn ? S.greenBdr : S.amberBdr}`,
+          }}
+        >
+          <span className="text-lg">{isOn ? '🔔' : '🔕'}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-black text-white">{t('Phone reminders')}</p>
+          <p className="text-[11px] text-zinc-500 leading-snug">{description}</p>
+        </div>
+        {isLoading ? (
+          <span className="w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+        ) : state === 'default' ? (
+          <button
+            type="button"
+            onClick={handleEnable}
+            disabled={busy}
+            className="px-3 py-2 rounded-xl text-[11px] font-black transition-all active:scale-95 disabled:opacity-50 flex-shrink-0"
+            style={{ background: S.amber, color: S.dark }}
+          >
+            {busy ? '...' : t('Enable')}
+          </button>
+        ) : isOn ? (
+          <button
+            type="button"
+            onClick={handleDisable}
+            disabled={busy}
+            className="px-3 py-2 rounded-xl text-[11px] font-black border border-white/10 text-zinc-300 hover:text-white hover:border-white/20 transition-all active:scale-95 disabled:opacity-50 flex-shrink-0"
+          >
+            {busy ? '...' : t('Turn off')}
+          </button>
+        ) : null}
+      </div>
+      {isIosInstall && (
+        <p className="mt-2 text-[10px] leading-snug text-amber-400/80 relative z-10">
+          {t('Tap Share, then Add to Home Screen. Open the installed app and enable reminders.')}
+        </p>
+      )}
+      {isDenied && (
+        <p className="mt-2 text-[10px] leading-snug text-zinc-500 relative z-10">
+          {t('In Chrome: open the site settings from the address bar and allow notifications. On iPhone: Settings > Notifications > AT Fitness.')}
+        </p>
+      )}
+      {error && (
+        <p className="mt-2 text-[10px] text-red-400 relative z-10">{error}</p>
+      )}
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
 // CLIENT — Daily Checklist
 // ═══════════════════════════════════════════════════════════════
 export function ChecklistView({ user }) {
@@ -6506,6 +6662,7 @@ export function ChecklistView({ user }) {
   return (
     <div className="space-y-4">
       <DailyCheckinSection user={user} />
+      <PushRemindersCard user={user} />
 
       {/* Steps with Chart */}
       <div className="glass-panel rounded-3xl p-5 relative overflow-hidden">
@@ -6786,6 +6943,22 @@ export default function App() {
     }
   }
 
+  // Permanently delete a user account (and all of its data) from the system.
+  // Runs as a SECURITY DEFINER RPC so the client never needs the service key.
+  async function deleteUser(userId) {
+    try {
+      const { error } = await supabase.rpc('delete_user_account', { p_user_id: userId })
+      if (error) throw error
+      setUsers(prev => prev.filter(u => u.id !== userId))
+      setPlans(prev => prev.filter(p => p.id !== userId))
+      return true
+    } catch (err) {
+      console.error('Error deleting user:', err)
+      alert(t("Failed to delete account. Please try again."))
+      return false
+    }
+  }
+
   function handleLogin(u) {
     setUser(u)
     setShowSplash(true)
@@ -6858,6 +7031,7 @@ export default function App() {
                 plans={plans}
                 setPlans={setPlans}
                 onUpdateUser={updateUser}
+                onDeleteUser={deleteUser}
                 onLogout={handleLogout}
               />
             ) : (

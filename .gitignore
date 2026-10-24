@@ -27,4 +27,7 @@ dist-ssr
 *.env*
 !.env.example
 
+supabase/.temp/
+supabase/.branches/
+
 at-fitness-warehouse/
