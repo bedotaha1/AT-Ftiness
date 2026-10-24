@@ -6,6 +6,7 @@ import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
 import { AdminAITab } from './AdminAITab';
 import { saveDiet, saveTraining } from './planStore';
+import { invokeSendPush } from './sendPush';
 import {
   DAILY_CHECKIN_QUESTIONS,
   getCheckinOption,
@@ -1694,15 +1695,13 @@ export function AdminInboxTab({ user, clients }) {
 
     // Notify the client's devices — fire and forget
     try {
-      await supabase.functions.invoke('send-push', {
-        body: {
-          mode: 'manual',
-          audience: 'client',
-          clientId: activeChat,
-          title: `💬 ${t('New message from your coach')}`,
-          body: newMsg.text.length > 120 ? `${newMsg.text.slice(0, 117)}...` : newMsg.text,
-          url: '/',
-        },
+      await invokeSendPush({
+        mode: 'manual',
+        audience: 'client',
+        clientId: activeChat,
+        title: `💬 ${t('New message from your coach')}`,
+        body: newMsg.text.length > 120 ? `${newMsg.text.slice(0, 117)}...` : newMsg.text,
+        url: '/',
       })
     } catch (pushError) {
       console.warn('Unable to push chat notification:', pushError)
@@ -2621,20 +2620,16 @@ function AdminPushNotificationsTab({ clients }) {
         throw new Error(t('Select a client.'))
       }
 
-      const { data, error } = await supabase.functions.invoke('send-push', {
-        body: {
-          mode: 'manual',
-          audience: sendForm.audience,
-          clientId: sendForm.audience === 'client' ? sendForm.clientId : undefined,
-          targetDate: sendForm.audience === 'missing' ? sendForm.targetDate : undefined,
-          title: sendForm.title.trim(),
-          body: sendForm.body.trim(),
-          url: sendForm.url,
-        },
+      const data = await invokeSendPush({
+        mode: 'manual',
+        audience: sendForm.audience,
+        clientId: sendForm.audience === 'client' ? sendForm.clientId : undefined,
+        targetDate: sendForm.audience === 'missing' ? sendForm.targetDate : undefined,
+        title: sendForm.title.trim(),
+        body: sendForm.body.trim(),
+        url: sendForm.url,
       })
 
-      if (error) throw error
-      if (data?.error) throw new Error(data.error)
       setSendResult(data)
       await refreshLogs()
     } catch (error) {
@@ -2654,17 +2649,13 @@ function AdminPushNotificationsTab({ clients }) {
     setTesting(true)
     setTestResult(null)
     try {
-      const { data, error } = await supabase.functions.invoke('send-push', {
-        body: {
-          mode: 'manual',
-          audience: 'me',
-          title: '🔔 AT Fitness test',
-          body: 'Notifications are working! You will receive client reminders at the configured time.',
-          url: '/?tab=daily#daily-checkin',
-        },
+      const data = await invokeSendPush({
+        mode: 'manual',
+        audience: 'me',
+        title: '🔔 AT Fitness test',
+        body: 'Notifications are working! You will receive client reminders at the configured time.',
+        url: '/?tab=daily#daily-checkin',
       })
-      if (error) throw error
-      if (data?.error) throw new Error(data.error)
       if (!data?.sent) {
         setTestResult({
           ok: false,
