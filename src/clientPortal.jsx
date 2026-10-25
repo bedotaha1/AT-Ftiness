@@ -114,6 +114,7 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
   const [user, setUser] = useState(initialUser)
   const plan = plans.find(plan => plan.id === user.id)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [renewOpen, setRenewOpen] = useState(false)
   // Resolves both snake_case (schema) and camelCase (legacy metadata) fields
   const membership = getMembership(user)
   const isProMember = membership.isPro
@@ -580,7 +581,17 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
 
       {/* Profile Modal */}
       {profileOpen && (
-        <ProfileModal user={user} onClose={() => setProfileOpen(false)} onUpdate={(updated) => setUser(prev => ({ ...prev, ...updated }))} />
+        <ProfileModal
+          user={user}
+          onClose={() => setProfileOpen(false)}
+          onUpdate={(updated) => setUser(prev => ({ ...prev, ...updated }))}
+          onRenew={() => { setProfileOpen(false); setRenewOpen(true) }}
+        />
+      )}
+
+      {/* Renew / Upgrade Sheet */}
+      {renewOpen && (
+        <RenewSheet user={user} onClose={() => setRenewOpen(false)} />
       )}
 
       {/* Notification Center Panel */}
@@ -722,7 +733,12 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
                 {isProMember && tab === 'training' && (plansLoading
                   ? <LoadingView label={t("Loading your training plan…")} rows={3} />
                   : <ExerciseView plan={plan} user={user} />)}
-                {isProMember && tab === 'checklist' && <ChecklistView user={user} />}
+                {isProMember && tab === 'checklist' && (
+                  <div className="space-y-4">
+                    <WeeklyReportCard user={user} plan={plan} />
+                    <ChecklistView user={user} />
+                  </div>
+                )}
                 {tab === 'educate' && <EducateView isProMember={isProMember} />}
                 {isProMember && tab === 'leaderboard' && <LeaderboardView userId={user.id} />}
                 {isProMember && tab === 'photos' && (
@@ -736,7 +752,12 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
                     daysUntilNextUpload={daysUntilNextUpload}
                   />
                 )}
-                {!isProMember && tab !== 'educate' && <ProLockedFeature featureName={TABS.find(item => item.id === tab)?.label || 'this feature'} />}
+                {!isProMember && tab !== 'educate' && (
+                  <ProLockedFeature
+                    featureName={TABS.find(item => item.id === tab)?.label || 'this feature'}
+                    onRenew={() => setRenewOpen(true)}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -901,7 +922,7 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
 // ═══════════════════════════════════════════════════════════════
 // GYROSCOPE CARD — 3D tilt on hover
 // ═══════════════════════════════════════════════════════════════
-function ProLockedFeature({ featureName }) {
+function ProLockedFeature({ featureName, onRenew }) {
   const { t } = useTranslation()
   const whatsappMessage = encodeURIComponent('I want to be a PRO Member, tell me more !')
   const whatsappUrl = `https://wa.me/201066278569?text=${whatsappMessage}`
@@ -941,6 +962,14 @@ function ProLockedFeature({ featureName }) {
             {t("You have to be a Pro member to access this feature.")}
           </p>
           <p className="mb-5 text-sm font-black text-amber-300">{t("Contact C/Abdelrahman")}</p>
+          {onRenew && (
+            <button
+              onClick={onRenew}
+              className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-3 text-sm font-black text-zinc-900 shadow-lg shadow-amber-500/25 transition hover:bg-amber-400 active:scale-95"
+            >
+              💳 {t('Renew now')}
+            </button>
+          )}
           <a
             href={whatsappUrl}
             target="_blank"
@@ -2399,7 +2428,521 @@ function EducateView({ isProMember = false }) {
 // ═══════════════════════════════════════════════════════════════
 // PROFILE MODAL — Avatar, Subscription Dates, Photo Upload
 // ═══════════════════════════════════════════════════════════════
-function ProfileModal({ user, onClose, onUpdate }) {
+// ═══════════════════════════════════════════════════════════════
+// WEEKLY PROGRESS REPORT — "Your week in review" card + full modal
+// ═══════════════════════════════════════════════════════════════
+export function getLatestWeekEnd() {
+  // The most recent *completed* Friday (window is Sat 00:00 → Fri 23:59)
+  const d = new Date()
+  const daysSinceFriday = ((d.getDay() + 2) % 7) || 7
+  d.setDate(d.getDate() - daysSinceFriday)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function findExerciseName(nodes, exId) {
+  if (!Array.isArray(nodes) || !exId) return null
+  for (const node of nodes) {
+    if (!node) continue
+    if (node.id === exId && node.name) return node.name
+    const inExercises = findExerciseName(node.exercises, exId)
+    if (inExercises) return inExercises
+    const inDays = findExerciseName(node.days, exId)
+    if (inDays) return inDays
+  }
+  return null
+}
+
+function WeeklyReportCard({ user, plan }) {
+  const { t } = useTranslation()
+  const [weekEnd] = useState(getLatestWeekEnd)
+  const [report, setReport] = useState(null)
+  const [coachNote, setCoachNote] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!user?.id) return
+    let mounted = true
+    ;(async () => {
+      try {
+        const [reportRes, noteRes] = await Promise.all([
+          supabase.rpc('build_weekly_report', { p_client_id: user.id, p_week_end: weekEnd }),
+          supabase.from('weekly_reports').select('coach_note').eq('client_id', user.id).eq('week_end', weekEnd).maybeSingle(),
+        ])
+        if (!mounted) return
+        if (!reportRes.error && reportRes.data) setReport(reportRes.data)
+        if (noteRes.data?.coach_note) setCoachNote(noteRes.data.coach_note)
+      } catch (err) {
+        console.error('Failed to load weekly report:', err)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    })()
+    return () => { mounted = false }
+  }, [user?.id, weekEnd])
+
+  if (loading || !report) return null
+
+  const workouts = report.workouts || {}
+  const checkins = report.checkins || {}
+  const body = report.body || {}
+  const weightChange = body.weight_change != null ? Number(body.weight_change) : null
+
+  return (
+    <>
+      <div id="weekly-report" className="bg-zinc-900 rounded-2xl border border-amber-500/20 p-5 animate-fade-in">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h3 className="font-black text-white">📊 {t('Your Week in Review')}</h3>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
+              {formatDate(`${report.week_start}T12:00:00`)} — {formatDate(`${report.week_end}T12:00:00`)}
+            </p>
+          </div>
+          <button
+            onClick={() => setOpen(true)}
+            className="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 text-xs font-black transition active:scale-95 border border-amber-500/25"
+          >
+            {t('View report')} →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          <div className="bg-white/3 border border-white/6 rounded-xl p-3 text-center">
+            <p className="text-lg font-black text-emerald-400">{workouts.done || 0}<span className="text-zinc-500 text-sm">/{workouts.goal || 3}</span></p>
+            <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">{t('Workouts')}</p>
+          </div>
+          <div className="bg-white/3 border border-white/6 rounded-xl p-3 text-center">
+            <p className="text-lg font-black text-amber-400">{checkins.submitted || 0}<span className="text-zinc-500 text-sm">/7</span></p>
+            <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">{t('Check-ins')}</p>
+          </div>
+          <div className="bg-white/3 border border-white/6 rounded-xl p-3 text-center">
+            <p className={`text-lg font-black ${weightChange == null ? 'text-zinc-500' : weightChange <= 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
+              {weightChange == null ? '—' : `${weightChange > 0 ? '+' : ''}${Number(weightChange.toFixed(1))}`}
+            </p>
+            <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">{t('Weight (kg)')}</p>
+          </div>
+        </div>
+
+        {coachNote && (
+          <div className="mt-3 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+            <p className="text-[9px] text-amber-500 font-black uppercase tracking-widest mb-0.5">✍️ {t("Coach's note")}</p>
+            <p className="text-xs text-zinc-200 leading-relaxed">{coachNote}</p>
+          </div>
+        )}
+      </div>
+
+      {open && (
+        <WeeklyReportModal
+          report={report}
+          coachNote={coachNote}
+          plan={plan}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+
+function WeeklyReportModal({ report, coachNote, plan, onClose }) {
+  const { t } = useTranslation()
+  useEscape(onClose)
+
+  const workouts = report.workouts || {}
+  const checkins = report.checkins || {}
+  const body = report.body || {}
+  const steps = report.steps || {}
+  const measurements = body.measurements || {}
+  const weightChange = body.weight_change != null ? Number(body.weight_change) : null
+  const bestLift = workouts.best_lift
+  const bestLiftName = bestLift ? (findExerciseName(plan?.training, bestLift.exercise_id) || t('Best lift')) : null
+  const photos = body.photos || {}
+  const ratingLabels = { great: t('Great'), okay: t('Okay'), difficult: t('Difficult') }
+  const nutritionLabels = { fully_on_plan: t('Fully on plan'), mostly_on_plan: t('Mostly on plan'), off_plan: t('Off plan') }
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg bg-zinc-900 border border-white/10 rounded-2xl overflow-hidden max-h-[88vh] flex flex-col animate-slide-up"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/6 flex-shrink-0">
+          <div>
+            <h3 className="font-black text-white">📊 {t('Your Week in Review')}</h3>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
+              {formatDate(`${report.week_start}T12:00:00`)} — {formatDate(`${report.week_end}T12:00:00`)}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
+          {/* Training */}
+          <div className="bg-white/3 border border-white/6 rounded-xl p-4 space-y-2.5">
+            <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">💪 {t('Training')}</p>
+            <div className="flex items-center gap-3">
+              <div className="flex-1">
+                <div className="flex items-center justify-between text-xs text-zinc-400 font-bold mb-1">
+                  <span>{t('Workouts')}</span>
+                  <span className="text-white">{workouts.done || 0} / {workouts.goal || 3}</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all"
+                    style={{ width: `${Math.min(100, ((workouts.done || 0) / Math.max(1, workouts.goal || 3)) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 border border-white/10">
+                ⏱ {Math.round((workouts.minutes || 0) / 60 * 10) / 10}h {t('trained')}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 border border-white/10">
+                🏋️ {Math.round(workouts.volume || 0).toLocaleString()} kg {t('volume')}
+              </span>
+              {bestLift && (
+                <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-amber-500/15 text-amber-400 border border-amber-500/25">
+                  🏆 {t('Best lift')}: {bestLiftName} {bestLift.weight}{bestLift.unit || 'kg'} × {bestLift.reps}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Consistency */}
+          <div className="bg-white/3 border border-white/6 rounded-xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">✅ {t('Consistency')}</p>
+              {checkins.streak > 0 && (
+                <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-amber-500/15 text-amber-400 border border-amber-500/25">
+                  🔥 {checkins.streak} {t('day streak')}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center justify-between text-xs text-zinc-400 font-bold">
+              <span>{t('Check-ins submitted')}</span>
+              <span className="text-white">{checkins.submitted || 0} / 7</span>
+            </div>
+            {checkins.day_ratings && Object.keys(checkins.day_ratings).length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(checkins.day_ratings).map(([key, count]) => (
+                  <span key={key} className="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/5 text-zinc-300 border border-white/10">
+                    {ratingLabels[key] || key}: {count}
+                  </span>
+                ))}
+              </div>
+            )}
+            {checkins.nutrition && Object.keys(checkins.nutrition).length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(checkins.nutrition).map(([key, count]) => (
+                  <span key={key} className="px-2 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                    🥗 {nutritionLabels[key] || key}: {count}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Body */}
+          <div className="bg-white/3 border border-white/6 rounded-xl p-4 space-y-2.5">
+            <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">📈 {t('Body')}</p>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-zinc-400 font-bold">{t('Weight')}:</span>
+              <span className="text-xs text-zinc-400">{body.weight_first != null ? `${body.weight_first} kg` : '—'}</span>
+              <span className="text-zinc-600">→</span>
+              <span className="text-xs text-white font-black">{body.weight_last != null ? `${body.weight_last} kg` : '—'}</span>
+              {weightChange != null && (
+                <span className={`text-xs font-black ${weightChange <= 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                  ({weightChange > 0 ? '+' : ''}{Number(weightChange.toFixed(1))} kg)
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {Object.entries(measurements).map(([key, m]) => {
+                if (!m || m.start == null || m.end == null) return null
+                const delta = Number(m.end) - Number(m.start)
+                return (
+                  <div key={key} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/3 border border-white/5">
+                    <span className="text-[10px] text-zinc-500 font-bold uppercase">{t(key.charAt(0).toUpperCase() + key.slice(1))}</span>
+                    <span className={`text-[10px] font-black ${delta <= 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
+                      {delta > 0 ? '+' : ''}{Number(delta.toFixed(1))} cm
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+            {(photos.current?.photos?.front || photos.previous?.photos?.front) && (
+              <div>
+                <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest mb-1.5">{t('Photo compare')}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {photos.previous?.photos?.front && (
+                    <div>
+                      <img src={photos.previous.photos.front} alt="" className="w-full h-36 object-cover rounded-xl border border-white/6" />
+                      <p className="text-[9px] text-zinc-500 text-center mt-1 font-bold">{t('Previous')}</p>
+                    </div>
+                  )}
+                  {photos.current?.photos?.front && (
+                    <div>
+                      <img src={photos.current.photos.front} alt="" className="w-full h-36 object-cover rounded-xl border border-amber-500/30" />
+                      <p className="text-[9px] text-amber-400 text-center mt-1 font-bold">{t('Latest')}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Steps */}
+          <div className="bg-white/3 border border-white/6 rounded-xl p-4 space-y-1.5">
+            <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">👟 {t('Steps')}</p>
+            <div className="flex flex-wrap gap-2">
+              <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 border border-white/10">
+                {t('Daily average')}: {Number(steps.avg || 0).toLocaleString()}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 border border-white/10">
+                {t('Best day')}: {Number(steps.best || 0).toLocaleString()}
+              </span>
+              <span className="px-2.5 py-1 rounded-lg text-[10px] font-black bg-white/5 text-zinc-300 border border-white/10">
+                {t('Goal')}: {Number(steps.goal || 8000).toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          {coachNote && (
+            <div className="px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+              <p className="text-[9px] text-amber-500 font-black uppercase tracking-widest mb-1">✍️ {t("Coach's note")}</p>
+              <p className="text-sm text-zinc-200 leading-relaxed">{coachNote}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENEW / UPGRADE SHEET — manual payment approval flow
+// ═══════════════════════════════════════════════════════════════
+function RenewSheet({ user, onClose }) {
+  const { t } = useTranslation()
+  const { toast } = useToast()
+  useEscape(onClose)
+  const [settings, setSettings] = useState(null)
+  const [payments, setPayments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [selectedTier, setSelectedTier] = useState(null)
+  const [proofFile, setProofFile] = useState(null)
+  const [note, setNote] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const fileRef = useRef(null)
+
+  const loadPayments = async () => {
+    const { data } = await supabase
+      .from('payments')
+      .select('*')
+      .eq('client_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(10)
+    setPayments(data || [])
+  }
+
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      try {
+        const settingsRes = await supabase.from('system').select('data').eq('id', 'payment_settings').maybeSingle()
+        if (mounted) setSettings(settingsRes.data?.data?.payment || null)
+        await loadPayments()
+      } catch (err) {
+        console.error('Failed to load payment settings:', err)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    })()
+    return () => { mounted = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user.id])
+
+  const pending = payments.find(p => p.status === 'pending')
+  const tiers = settings?.tiers || []
+
+  async function submitPayment() {
+    if (!selectedTier || submitting) return
+    setSubmitting(true)
+    try {
+      let proofUrl = null
+      if (proofFile) {
+        const ext = proofFile.name.split('.').pop() || 'jpg'
+        // Named like check-in photos so account cleanup covers it
+        const path = `${user.id}_payment_${Date.now()}.${ext}`
+        const { error: upErr } = await supabase.storage.from('checkin-photos').upload(path, proofFile)
+        if (upErr) throw upErr
+        proofUrl = supabase.storage.from('checkin-photos').getPublicUrl(path).data.publicUrl
+      }
+
+      const { error } = await supabase.from('payments').insert({
+        client_id: user.id,
+        tier: selectedTier.id,
+        months: selectedTier.months,
+        amount_egp: selectedTier.price > 0 ? selectedTier.price : null,
+        proof_url: proofUrl,
+        note: note.trim() || null,
+      })
+      if (error) throw error
+
+      toast(t('Payment submitted! Your coach will activate it shortly.'), 'success')
+      setProofFile(null)
+      setNote('')
+      setSelectedTier(null)
+      await loadPayments()
+    } catch (err) {
+      console.error('Failed to submit payment:', err)
+      toast(t('Could not submit payment. Please try again.'), 'error')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const statusChip = (status) => {
+    if (status === 'approved') return <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">{t('Approved')}</span>
+    if (status === 'rejected') return <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-red-500/15 text-red-400 border border-red-500/25">{t('Rejected')}</span>
+    return <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-amber-500/15 text-amber-400 border border-amber-500/25">{t('Pending')}</span>
+  }
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md bg-zinc-900 border border-white/10 rounded-2xl overflow-hidden max-h-[88vh] flex flex-col animate-slide-up"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/6 flex-shrink-0">
+          <h3 className="font-black text-white">💳 {t('Renew / Upgrade')}</h3>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
+          {loading ? (
+            <LoadingView label={t('Loading payment options…')} rows={2} />
+          ) : (
+            <>
+              {pending ? (
+                <div className="px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                  <p className="text-sm font-black text-amber-400">⏳ {t('Payment awaiting approval')}</p>
+                  <p className="text-xs text-zinc-400 mt-1">
+                    {t('Your coach will review it and activate your subscription shortly.')}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <p className="text-xs text-zinc-400">{t('Choose a plan, transfer using the details below, then upload your payment screenshot.')}</p>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {tiers.map(tier => (
+                      <button
+                        key={tier.id}
+                        onClick={() => setSelectedTier(tier)}
+                        className={`p-3 rounded-xl border text-left transition ${
+                          selectedTier?.id === tier.id
+                            ? 'bg-amber-500/15 border-amber-500/40'
+                            : 'bg-white/3 border-white/6 hover:border-white/15'
+                        }`}
+                      >
+                        <p className="text-white font-black text-sm">{tier.label || tier.id}</p>
+                        <p className={`text-xs font-black mt-0.5 ${selectedTier?.id === tier.id ? 'text-amber-400' : 'text-zinc-400'}`}>
+                          {tier.price > 0 ? `${tier.price} ${settings?.currency || 'EGP'}` : t('Contact coach')}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+
+                  {settings?.instructions && (
+                    <div className="px-4 py-3 rounded-xl bg-white/3 border border-white/6">
+                      <p className="text-[9px] text-zinc-500 font-black uppercase tracking-widest mb-1.5">{t('Payment details')}</p>
+                      {settings.instructions.split('\n').map((line, i) => (
+                        <p key={i} className="text-xs text-zinc-200 font-semibold leading-relaxed">{line}</p>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => fileRef.current?.click()}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-dashed border-white/15 hover:border-amber-500/40 text-zinc-400 hover:text-amber-400 text-xs font-bold transition"
+                    >
+                      {proofFile ? `📎 ${proofFile.name}` : `📤 ${t('Upload payment screenshot')}`}
+                    </button>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={e => setProofFile(e.target.files?.[0] || null)}
+                    />
+                    <input
+                      value={note}
+                      onChange={e => setNote(e.target.value)}
+                      placeholder={t('Reference number or note (optional)')}
+                      className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  <button
+                    onClick={submitPayment}
+                    disabled={!selectedTier || submitting}
+                    className={`w-full py-3 rounded-xl text-sm font-black transition ${
+                      !selectedTier || submitting
+                        ? 'bg-zinc-800 text-zinc-600 cursor-not-allowed'
+                        : 'bg-amber-500 text-zinc-900 hover:bg-amber-400 active:scale-95'
+                    }`}
+                  >
+                    {submitting ? t('Submitting…') : t('I paid — submit for approval')}
+                  </button>
+                </>
+              )}
+
+              {payments.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-[9px] text-zinc-500 font-black uppercase tracking-widest">{t('Payment history')}</p>
+                  {payments.map(p => (
+                    <div key={p.id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/3 border border-white/6">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-white font-bold">{p.tier} · {p.months} {t('month(s)')}</p>
+                        <p className="text-[10px] text-zinc-500 font-bold">
+                          {new Date(p.created_at).toLocaleDateString()}
+                          {p.amount_egp ? ` · ${p.amount_egp} EGP` : ''}
+                        </p>
+                      </div>
+                      {statusChip(p.status)}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+function ProfileModal({ user, onClose, onUpdate, onRenew }) {
   const { lang, changeLanguage, t } = useTranslation();
   useEscape(onClose)
   const [uploading, setUploading] = useState(false)
@@ -2662,6 +3205,17 @@ function ProfileModal({ user, onClose, onUpdate }) {
                     ? t('Your subscription has expired. Contact your coach to renew and regain access.')
                     : t('Renew soon to keep your access without interruption.')}
                 </p>
+              </>
+            )}
+            {onRenew && (
+              <>
+                <div className="h-px bg-white/5" />
+                <button
+                  onClick={onRenew}
+                  className="w-full py-2.5 rounded-xl bg-amber-500 text-zinc-900 text-xs font-black hover:bg-amber-400 transition active:scale-95"
+                >
+                  💳 {membership.status === 'expired' ? t('Renew now') : t('Extend subscription')}
+                </button>
               </>
             )}
           </div>

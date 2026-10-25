@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { S, Tag, Btn, Field, AdminDietTab, AdminTrainingTab } from './App';
-import { AvatarCircle, getInitials, LeaderboardView } from './clientPortal';
+import { AvatarCircle, getInitials, LeaderboardView, getLatestWeekEnd } from './clientPortal';
+import { useToast, LoadingView, EmptyState, useEscape } from './ui';
 import { useTranslation } from './translations';
 import { supabase } from './supabaseClient';
 import emailjs from '@emailjs/browser';
@@ -129,6 +131,8 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
     { id: t('overview'), icon: t('▦'), label: t("Overview") },
     { id: 'checkins', icon: '✅', label: t("Daily Check-ins") },
     { id: 'notifications', icon: '🔔', label: t("Push Notifications") },
+    { id: 'health', icon: '🩺', label: t("Client Health") },
+    { id: 'payments', icon: '💳', label: t("Payments") },
     { id: t('diet'), icon: t('🥗'), label: t("Diet Plans") },
     { id: t('training'), icon: t('💪'), label: t("Training") },
     { id: t('sessions'), icon: t('🟢'), label: t("Live Sessions") },
@@ -305,7 +309,11 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                     ? 'Daily Check-ins'
                     : tab === 'notifications'
                       ? 'Push Notifications'
-                      : tab === 'diet'
+                      : tab === 'health'
+                        ? 'Client Health'
+                        : tab === 'payments'
+                          ? 'Payments'
+                          : tab === 'diet'
                     ? 'Diet Plan Builder'
                     : tab === 'training'
                       ? 'Training Plan Builder'
@@ -665,6 +673,20 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
           {tab === 'notifications' && (
             <div className="animate-fade-in">
               <AdminPushNotificationsTab clients={clients} />
+            </div>
+          )}
+
+          {/* CLIENT HEALTH */}
+          {tab === 'health' && (
+            <div className="animate-fade-in">
+              <AdminClientHealthTab user={user} />
+            </div>
+          )}
+
+          {/* PAYMENTS */}
+          {tab === 'payments' && (
+            <div className="animate-fade-in">
+              <AdminPaymentsTab user={user} clients={clients} />
             </div>
           )}
 
@@ -1119,6 +1141,505 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
       </div>
     </div>
   );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — Client Health (At-Risk Radar)
+// ═══════════════════════════════════════════════════════════════
+function AdminClientHealthTab({ user }) {
+  const { t } = useTranslation()
+  const { toast } = useToast()
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [noteFor, setNoteFor] = useState(null)
+
+  async function load() {
+    setLoading(true)
+    try {
+      const { data, error } = await supabase.rpc('get_client_health')
+      if (error) throw error
+      setRows(data || [])
+    } catch (err) {
+      console.error('Failed to load client health:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { load() }, [])
+
+  function risksFor(r) {
+    if (r.snoozed_until && new Date(r.snoozed_until) > new Date()) {
+      return [{ level: 'snoozed', label: t('Snoozed') }]
+    }
+    const risks = []
+    if (r.days_since_checkin != null && r.days_since_checkin >= 5) risks.push({ level: 'red', label: `${t('No check-in')} ${r.days_since_checkin}d` })
+    else if (r.days_since_checkin != null && r.days_since_checkin >= 3) risks.push({ level: 'amber', label: `${t('Check-in gap')} ${r.days_since_checkin}d` })
+    if (r.days_since_workout != null && r.days_since_workout >= 7) risks.push({ level: 'red', label: `${t('No workout')} ${r.days_since_workout}d` })
+    else if (r.days_since_workout != null && r.days_since_workout >= 4) risks.push({ level: 'amber', label: `${t('No workout')} ${r.days_since_workout}d` })
+    if ((r.workouts_this_week || 0) === 0) risks.push({ level: 'amber', label: t('No workouts this week') })
+    if (r.subscription_end) {
+      const days = Math.ceil((new Date(r.subscription_end) - new Date()) / 86400000)
+      if (days < 0) risks.push({ level: 'red', label: t('Expired') })
+      else if (days <= 7) risks.push({ level: 'amber', label: `${days}d ${t('left')}` })
+    }
+    if (r.days_since_signin != null && r.days_since_signin >= 7) risks.push({ level: 'amber', label: `${t('No sign-in')} ${r.days_since_signin}d` })
+    if (r.avg_day_rating != null && (r.recent_checkins || 0) >= 3 && Number(r.avg_day_rating) < 1.8) {
+      risks.push({ level: 'amber', label: t('Low mood') })
+    }
+    return risks
+  }
+
+  const scored = rows
+    .map(r => {
+      const risks = risksFor(r)
+      const score = risks.reduce((a, x) => a + (x.level === 'red' ? 2 : x.level === 'amber' ? 1 : 0), 0)
+      return { ...r, risks, score }
+    })
+    .sort((a, b) => b.score - a.score || String(a.name || '').localeCompare(String(b.name || '')))
+
+  const atRiskCount = scored.filter(r => r.score > 0).length
+
+  async function sendNudge(r) {
+    try {
+      await invokeSendPush({
+        mode: 'manual',
+        audience: 'client',
+        clientId: r.client_id,
+        title: `💪 ${t('Your coach is checking in')}`,
+        body: t('Everything okay? Reply in the chat and keep the streak going!'),
+        url: '/',
+      })
+      toast(t('Nudge sent!'), 'success')
+    } catch (err) {
+      console.error('Nudge failed:', err)
+      toast(t('Could not send the nudge.'), 'error')
+    }
+  }
+
+  async function snoozeClient(r) {
+    const until = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
+    await supabase.from('users').update({ snoozed_until: until }).eq('id', r.client_id)
+    toast(t('Snoozed for 3 days'), 'info')
+    load()
+  }
+
+  if (loading) return <LoadingView label={t('Checking client health…')} rows={4} />
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-black text-white">🩺 {t('Client Health')}</h3>
+          <p className="text-xs text-zinc-500 font-bold">
+            {atRiskCount > 0
+              ? `${atRiskCount} ${t('clients need attention')}`
+              : t('Everyone is on track 🎉')}
+          </p>
+        </div>
+        <Btn variant="outline" size="sm" onClick={load}>↻ {t('Refresh')}</Btn>
+      </div>
+
+      {scored.map(r => {
+        const chip = (risk, i) => (
+          <span
+            key={i}
+            className={`px-2 py-0.5 rounded-lg text-[9px] font-black border ${
+              risk.level === 'red' ? 'bg-red-500/15 text-red-400 border-red-500/25'
+                : risk.level === 'amber' ? 'bg-amber-500/15 text-amber-400 border-amber-500/25'
+                : 'bg-white/5 text-zinc-400 border-white/10'
+            }`}
+          >
+            {risk.label}
+          </span>
+        )
+        return (
+          <div key={r.client_id} className="bg-zinc-900 rounded-2xl border border-white/6 p-4">
+            <div className="flex items-center gap-3">
+              <AvatarCircle user={{ name: r.name, avatar_url: r.avatar_url }} size={40} />
+              <div className="flex-1 min-w-0">
+                <p className="font-black text-white text-sm truncate">{r.name}</p>
+                <p className="text-[10px] text-zinc-500 font-bold truncate">
+                  {r.email} · {t('Workouts')}: {r.workouts_this_week || 0}/{r.weekly_goal || 3} {t('this week')}
+                </p>
+              </div>
+              {r.score > 0 ? (
+                <div className="hidden sm:flex flex-wrap gap-1.5 justify-end max-w-[45%]">
+                  {r.risks.map(chip)}
+                </div>
+              ) : (
+                <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">✓ {t('Healthy')}</span>
+              )}
+            </div>
+            <div className="sm:hidden flex flex-wrap gap-1.5 mt-2">{r.risks.map(chip)}</div>
+
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {r.whatsapp && (
+                <Btn
+                  variant="green"
+                  size="sm"
+                  onClick={() => {
+                    const msg = encodeURIComponent(`Hi ${r.name}! 💪 Your coach checking in — everything okay?`)
+                    window.open(`https://wa.me/${String(r.whatsapp).replace(/[^\d]/g, '')}?text=${msg}`, '_blank')
+                  }}
+                >
+                  💬 WhatsApp
+                </Btn>
+              )}
+              <Btn variant="outline" size="sm" onClick={() => sendNudge(r)}>🔔 {t('Push')}</Btn>
+              <Btn variant="outline" size="sm" onClick={() => setNoteFor(r)}>📝 {t('Report note')}</Btn>
+              <Btn variant="ghost" size="sm" onClick={() => snoozeClient(r)}>😴 {t('Snooze 3d')}</Btn>
+            </div>
+          </div>
+        )
+      })}
+
+      {noteFor && (
+        <CoachReportNoteModal target={noteFor} onClose={() => setNoteFor(null)} />
+      )}
+    </div>
+  )
+}
+
+// Coach note on the client's latest weekly report
+function CoachReportNoteModal({ target, onClose }) {
+  const { t } = useTranslation()
+  const { toast } = useToast()
+  useEscape(onClose)
+  const [weekEnd] = useState(getLatestWeekEnd)
+  const [note, setNote] = useState('')
+  const [summary, setSummary] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let mounted = true
+    ;(async () => {
+      try {
+        const [reportRes, noteRes] = await Promise.all([
+          supabase.rpc('build_weekly_report', { p_client_id: target.client_id, p_week_end: weekEnd }),
+          supabase.from('weekly_reports').select('coach_note').eq('client_id', target.client_id).eq('week_end', weekEnd).maybeSingle(),
+        ])
+        if (!mounted) return
+        if (!reportRes.error && reportRes.data) setSummary(reportRes.data)
+        if (noteRes.data?.coach_note) setNote(noteRes.data.coach_note)
+      } catch (err) {
+        console.error('Failed to load report:', err)
+      } finally {
+        if (mounted) setLoading(false)
+      }
+    })()
+    return () => { mounted = false }
+  }, [target.client_id, weekEnd])
+
+  async function save() {
+    setSaving(true)
+    const { error } = await supabase.from('weekly_reports').upsert({
+      client_id: target.client_id,
+      week_end: weekEnd,
+      coach_note: note.trim() || null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'client_id,week_end' })
+    setSaving(false)
+    if (error) {
+      console.error('Failed to save report note:', error)
+      toast(t('Could not save the note.'), 'error')
+      return
+    }
+    toast(t('Note saved — it appears on the client report.'), 'success')
+    onClose()
+  }
+
+  const workouts = summary?.workouts || {}
+  const checkins = summary?.checkins || {}
+  const weightChange = summary?.body?.weight_change
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md bg-zinc-900 border border-white/10 rounded-2xl overflow-hidden animate-slide-up"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/6">
+          <div>
+            <h3 className="font-black text-white">📝 {t('Report note')}</h3>
+            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{target.name} · {weekEnd}</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {loading ? (
+            <LoadingView label={t('Loading report…')} rows={1} />
+          ) : (
+            <>
+              {summary && (
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-white/3 border border-white/6 rounded-xl p-2.5 text-center">
+                    <p className="text-sm font-black text-emerald-400">{workouts.done || 0}/{workouts.goal || 3}</p>
+                    <p className="text-[9px] text-zinc-500 font-bold uppercase">{t('Workouts')}</p>
+                  </div>
+                  <div className="bg-white/3 border border-white/6 rounded-xl p-2.5 text-center">
+                    <p className="text-sm font-black text-amber-400">{checkins.submitted || 0}/7</p>
+                    <p className="text-[9px] text-zinc-500 font-bold uppercase">{t('Check-ins')}</p>
+                  </div>
+                  <div className="bg-white/3 border border-white/6 rounded-xl p-2.5 text-center">
+                    <p className="text-sm font-black text-white">
+                      {weightChange != null ? `${Number(weightChange) > 0 ? '+' : ''}${Number(Number(weightChange).toFixed(1))}` : '—'}
+                    </p>
+                    <p className="text-[9px] text-zinc-500 font-bold uppercase">{t('Weight (kg)')}</p>
+                  </div>
+                </div>
+              )}
+              <textarea
+                value={note}
+                onChange={e => setNote(e.target.value)}
+                rows={4}
+                maxLength={500}
+                placeholder={t('Write a short note for the client — it shows on their weekly report.')}
+                className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-400 resize-none"
+              />
+              <div className="flex gap-2">
+                <Btn variant="dark" full onClick={onClose}>{t('Cancel')}</Btn>
+                <Btn full onClick={save} disabled={saving}>
+                  {saving ? t('Saving…') : t('Save note')}
+                </Btn>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — Payments (manual approval)
+// ═══════════════════════════════════════════════════════════════
+function AdminPaymentsTab({ user, clients }) {
+  const { t } = useTranslation()
+  const { toast } = useToast()
+  const [settings, setSettings] = useState(null)
+  const [payments, setPayments] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [savingSettings, setSavingSettings] = useState(false)
+  const [busyId, setBusyId] = useState(null)
+
+  async function load() {
+    setLoading(true)
+    try {
+      const [settingsRes, paymentsRes] = await Promise.all([
+        supabase.from('system').select('data').eq('id', 'payment_settings').maybeSingle(),
+        supabase.from('payments').select('*').order('created_at', { ascending: false }).limit(50),
+      ])
+      setSettings(settingsRes.data?.data?.payment || { currency: 'EGP', tiers: [], instructions: '' })
+      setPayments(paymentsRes.data || [])
+    } catch (err) {
+      console.error('Failed to load payments:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { load() }, [])
+
+  async function saveSettings() {
+    setSavingSettings(true)
+    const { error } = await supabase.from('system').upsert({
+      id: 'payment_settings',
+      data: { payment: settings },
+    }, { onConflict: 'id' })
+    setSavingSettings(false)
+    if (error) {
+      console.error('Failed to save payment settings:', error)
+      toast(t('Could not save settings.'), 'error')
+      return
+    }
+    toast(t('Payment settings saved'), 'success')
+  }
+
+  async function approvePayment(p) {
+    if (busyId) return
+    setBusyId(p.id)
+    try {
+      const client = clients.find(c => c.id === p.client_id)
+      const now = new Date()
+      const currentEnd = client?.subscription_end ? new Date(client.subscription_end) : null
+      const extendFrom = currentEnd && currentEnd > now ? currentEnd : now
+      const end = new Date(extendFrom)
+      end.setMonth(end.getMonth() + (p.months || 1))
+
+      const { error } = await supabase.from('users').update({
+        membership_tier: 'pro',
+        subscription_end: end.toISOString(),
+        ...(currentEnd && currentEnd > now ? {} : { subscription_start: now.toISOString() }),
+      }).eq('id', p.client_id)
+      if (error) throw error
+
+      await supabase.from('payments').update({
+        status: 'approved',
+        reviewed_by: user.id,
+        reviewed_at: new Date().toISOString(),
+      }).eq('id', p.id)
+
+      try {
+        await invokeSendPush({
+          mode: 'manual',
+          audience: 'client',
+          clientId: p.client_id,
+          title: `🎉 ${t('Payment approved')}`,
+          body: `${t('Your subscription is active until')} ${end.toLocaleDateString()}.`,
+          url: '/',
+        })
+      } catch (pushError) {
+        console.warn('Approval push failed:', pushError)
+      }
+
+      toast(t('Subscription extended.'), 'success')
+      await load()
+    } catch (err) {
+      console.error('Failed to approve payment:', err)
+      toast(t('Could not approve the payment.'), 'error')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function rejectPayment(p) {
+    if (busyId) return
+    setBusyId(p.id)
+    const { error } = await supabase.from('payments').update({
+      status: 'rejected',
+      reviewed_by: user.id,
+      reviewed_at: new Date().toISOString(),
+    }).eq('id', p.id)
+    setBusyId(null)
+    if (error) {
+      console.error('Failed to reject payment:', error)
+      toast(t('Could not reject the payment.'), 'error')
+      return
+    }
+    toast(t('Payment rejected'), 'info')
+    await load()
+  }
+
+  if (loading) return <LoadingView label={t('Loading payments…')} rows={3} />
+
+  const pendingPayments = payments.filter(p => p.status === 'pending')
+
+  return (
+    <div className="space-y-5">
+      {/* Pricing + instructions */}
+      <div className="bg-zinc-900 rounded-2xl border border-white/6 p-6 space-y-4">
+        <div>
+          <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest">{t('Pricing')}</p>
+          <h3 className="text-lg font-black text-white">{t('Payment settings')}</h3>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {(settings?.tiers || []).map((tier, idx) => (
+            <div key={tier.id} className="bg-white/3 border border-white/6 rounded-xl p-3">
+              <p className="text-xs text-white font-black mb-1.5">{tier.label || tier.id}</p>
+              <input
+                type="number"
+                min="0"
+                value={tier.price ?? 0}
+                onChange={e => setSettings(prev => {
+                  const tiers = [...(prev.tiers || [])]
+                  tiers[idx] = { ...tiers[idx], price: Number(e.target.value) || 0 }
+                  return { ...prev, tiers }
+                })}
+                className="w-full px-2.5 py-1.5 rounded-lg bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400"
+                placeholder="EGP"
+              />
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-bold text-zinc-500 uppercase tracking-widest mb-1.5">
+            {t('Payment details (InstaPay / transfer)')}
+          </label>
+          <textarea
+            rows={3}
+            value={settings?.instructions || ''}
+            onChange={e => setSettings(prev => ({ ...prev, instructions: e.target.value }))}
+            className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400 resize-none"
+            placeholder={'InstaPay: your-id\nVodafone Cash: 01XXXXXXXXX'}
+          />
+        </div>
+
+        <Btn onClick={saveSettings} disabled={savingSettings}>
+          {savingSettings ? t('Saving…') : t('Save settings')}
+        </Btn>
+      </div>
+
+      {/* Approval queue */}
+      <div className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/4 flex items-center justify-between">
+          <h3 className="font-black text-white">{t('Payment requests')}</h3>
+          <Tag color={pendingPayments.length > 0 ? 'amber' : 'slate'}>
+            {pendingPayments.length} {t('pending')}
+          </Tag>
+        </div>
+
+        {payments.length === 0 ? (
+          <EmptyState icon="💳" title={t('No payment requests yet')} subtitle={t('Client submissions will appear here for approval.')} />
+        ) : (
+          <div className="divide-y divide-white/5">
+            {payments.map(p => {
+              const client = clients.find(c => c.id === p.client_id)
+              return (
+                <div key={p.id} className="flex flex-wrap items-center gap-3 px-6 py-4">
+                  <AvatarCircle user={{ name: client?.name, avatar_url: client?.avatar_url }} size={36} />
+                  <div className="flex-1 min-w-[140px]">
+                    <p className="text-white text-sm font-bold">{client?.name || p.client_id}</p>
+                    <p className="text-[10px] text-zinc-500 font-bold">
+                      {p.tier} · {p.months} {t('month(s)')}
+                      {p.amount_egp ? ` · ${p.amount_egp} EGP` : ''}
+                      {' · '}
+                      {new Date(p.created_at).toLocaleDateString()}
+                    </p>
+                    {p.note && <p className="text-[10px] text-zinc-400 mt-0.5 italic">"{p.note}"</p>}
+                  </div>
+
+                  {p.proof_url && (
+                    <a href={p.proof_url} target="_blank" rel="noopener noreferrer" className="block">
+                      <img src={p.proof_url} alt="proof" className="w-12 h-12 rounded-lg object-cover border border-white/10 hover:border-amber-400/60 transition" />
+                    </a>
+                  )}
+
+                  {p.status === 'pending' ? (
+                    <div className="flex gap-1.5">
+                      <Btn variant="green" size="sm" onClick={() => approvePayment(p)} disabled={busyId === p.id}>
+                        ✓ {t('Approve')}
+                      </Btn>
+                      <Btn variant="danger" size="sm" onClick={() => rejectPayment(p)} disabled={busyId === p.id}>
+                        ✕
+                      </Btn>
+                    </div>
+                  ) : (
+                    <Tag color={p.status === 'approved' ? 'green' : 'red'}>
+                      {p.status === 'approved' ? t('Approved') : t('Rejected')}
+                    </Tag>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 
 function AdminProfileTab({ user, onUpdateUser }) {
