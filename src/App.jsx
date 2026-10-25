@@ -155,6 +155,7 @@ export function Btn({
   disabled,
   type = 'button',
   full,
+  className = '',
 }) {
   const { t } = useTranslation();
   const base = `inline-flex items-center justify-center gap-2 font-bold rounded-xl border transition-all duration-150 active:scale-95 select-none`
@@ -195,7 +196,7 @@ export function Btn({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`${base} ${sz} ${s.className} ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${full ? 'w-full' : ''}`}
+      className={`${base} ${sz} ${s.className} ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${full ? 'w-full' : ''} ${className}`}
       style={s.style}
     >
       {children}
@@ -287,10 +288,10 @@ function Modal({ open, onClose, title, children, wide }) {
         style={{ background: '#111113', border: '1px solid rgba(255,255,255,0.06)', boxShadow: '0 25px 80px rgba(0,0,0,0.6), 0 0 40px rgba(245,158,11,0.05)' }}
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <h3
             style={{ fontFamily: "'Outfit',sans-serif" }}
-            className="text-lg font-black text-white"
+            className="text-lg font-black text-white truncate"
           >
             {title}
           </h3>
@@ -302,7 +303,7 @@ function Modal({ open, onClose, title, children, wide }) {
             ✕
           </button>
         </div>
-        <div className="px-6 py-5">{children}</div>
+        <div className="px-4 sm:px-6 py-5">{children}</div>
       </div>
     </div>,
     document.body
@@ -550,7 +551,7 @@ function MealForm({ open, onClose, initial, onSave }) {
         {hasLinkedItems && f.items.length > 0 && (
           <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 animate-fade-in">
             <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-2">{t("Auto-Calculated Totals")}</p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="text-center">
                 <p className="text-lg font-black text-amber-400">{Math.round(mealTotals.calories)}</p>
                 <p className="text-[10px] text-zinc-500 font-bold">{t("KCAL")}</p>
@@ -574,7 +575,7 @@ function MealForm({ open, onClose, initial, onSave }) {
         {/* Manual macros/calories — show only if no linked items (backward compatible) */}
         {!hasLinkedItems && (
           <>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field
                 label="Protein (g)"
                 type="number"
@@ -719,7 +720,7 @@ function MealForm({ open, onClose, initial, onSave }) {
 
                   <button
                     onClick={() => delItem(it.id)}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-600 hover:bg-red-500/10 hover:text-red-500 transition opacity-0 group-hover:opacity-100"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-600 hover:bg-red-500/10 hover:text-red-500 transition opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                   >
                     ✕
                   </button>
@@ -1692,7 +1693,7 @@ export function AdminDietTab({ clientId, clientName, plans, setPlans, isTemplate
                   </p>
                 )}
               </div>
-              <div className="flex flex-col sm:flex-row gap-1.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex flex-col sm:flex-row gap-1.5 flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                 {!isTemplateView && (
                   <Btn
                     variant="ghost"
@@ -2213,7 +2214,7 @@ function SortableExercise({ ex, index, t, setChartEx, setEditEx, setShowAddForSp
           {ex.notes && <p className="text-xs text-zinc-400 mt-1.5 italic">📋 {ex.notes}</p>}
         </div>
         {!isReorderingExercises && (
-          <div className="flex gap-1.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex gap-1.5 flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
             <Btn variant="outline" size="sm" onClick={() => { setEditEx({ ...ex, splitId: sessionId }); setShowAddForSplit(sessionId) }}>{t("Edit")}</Btn>
             <Btn variant="danger" size="sm" onClick={() => delEx(sessionId, ex.id)}>✕</Btn>
           </div>
@@ -3042,7 +3043,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
                     </button>
                   )}
                   {isTemplateView && (
-                     <Btn variant="danger" size="sm" onClick={() => deleteBlock(node.id)} className="opacity-0 group-hover:opacity-100 transition-opacity">🗑️</Btn>
+                     <Btn variant="danger" size="sm" onClick={() => deleteBlock(node.id)} className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">🗑️</Btn>
                   )}
                 </div>
               </div>

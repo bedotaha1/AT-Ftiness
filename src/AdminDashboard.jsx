@@ -290,19 +290,19 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
         style={{ background: S.bg }}
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between px-6 py-4 bg-zinc-900 border-b border-white/6 flex-shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-zinc-900 border-b border-white/6 flex-shrink-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/5"
+              className="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/5 flex-shrink-0"
             >
               ☰
             </button>
-            <div>
-              <p className="text-xs text-zinc-500 font-bold uppercase tracking-widest">
+            <div className="min-w-0">
+              <p className="text-xs text-zinc-500 font-bold uppercase tracking-widest truncate">
                 {NAV.find(n => n.id === tab)?.label}
               </p>
-              <h1 className="text-xl font-black text-white -mt-0.5">
+              <h1 className="text-base sm:text-xl font-black text-white -mt-0.5 truncate">
                 {tab === 'overview'
                   ? 'Client Roster'
                   : tab === 'checkins'
@@ -411,7 +411,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
 
               {/* Client table */}
               <div className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden">
-                <div className="px-6 py-4 border-b border-white/4 flex items-center justify-between">
+                <div className="px-4 sm:px-6 py-4 border-b border-white/4 flex items-center justify-between">
                   <h3 className="font-black text-white">{t("All Clients")}</h3>
                   <Tag color="slate">{clients.length} {t('registered')}</Tag>
                 </div>
@@ -419,11 +419,11 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                   {clients.map((c, i) => (
                     <div
                       key={c.id}
-                      className="flex items-center gap-4 px-6 py-4 hover:bg-white/3 transition animate-slide-up"
+                      className="flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-white/3 transition animate-slide-up"
                       style={{ animationFillMode: t('both'), animationDelay: `${i * 0.05}s` }}
                     >
                       <AvatarCircle user={c} size={44} />
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-[180px]">
                         <p className="font-black text-white">{c.name}</p>
                         <p className="text-xs text-zinc-500 mb-2">
                           {c.email} · {c.goal || t('No goal set')} · {c.weight}
@@ -550,7 +550,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                           );
                         })()}
                       </div>
-                      <div className="flex gap-1.5">
+                      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-1.5 w-full sm:w-auto sm:ml-auto">
                         <Btn
                           variant="outline"
                           size="sm"
@@ -633,13 +633,13 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
               {/* Team accounts (coaches/admins other than you) */}
               {teamAccounts.length > 0 && (
                 <div className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden mt-6">
-                  <div className="px-6 py-4 border-b border-white/4 flex items-center justify-between">
+                  <div className="px-4 sm:px-6 py-4 border-b border-white/4 flex items-center justify-between">
                     <h3 className="font-black text-white">{t("Team Accounts")}</h3>
                     <Tag color="slate">{teamAccounts.length} {t('accounts')}</Tag>
                   </div>
                   <div className="divide-y divide-stone-100">
                     {teamAccounts.map(a => (
-                      <div key={a.id} className="flex items-center gap-4 px-6 py-4 hover:bg-white/3">
+                      <div key={a.id} className="flex flex-wrap items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 hover:bg-white/3">
                         <AvatarCircle user={a} size={44} />
                         <div className="flex-1 min-w-0">
                           <p className="font-black text-white">{a.name}</p>
@@ -694,8 +694,8 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
           {tab === 'diet' && (
             <div className="animate-fade-in space-y-4">
               {dietViewMode === 'list' ? (
-                <div className="bg-zinc-900 rounded-2xl border border-white/6 p-6 overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                <div className="bg-zinc-900 rounded-2xl border border-white/6 p-4 sm:p-6 overflow-x-auto">
+                  <table className="w-full min-w-[560px] text-left border-collapse">
                     <thead>
                       <tr className="border-b border-white/10 text-xs text-zinc-500 uppercase tracking-widest">
                         <th className="pb-3 px-2 font-bold w-1/3">{t("Client")}</th>
@@ -861,8 +861,8 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                       <h3 className="font-black text-white text-base">{t('Clients')}</h3>
                       {draggedSplit && <p className="text-xs text-amber-400/80 mt-1 animate-pulse">Drop on a client row to assign <span className="font-bold">{draggedSplit.name}</span></p>}
                     </div>
-                    <div className="overflow-y-auto" style={{ maxHeight: '50vh' }}>
-                      <table className="w-full text-left border-collapse">
+                    <div className="overflow-auto" style={{ maxHeight: '50vh' }}>
+                      <table className="w-full min-w-[600px] text-left border-collapse">
                         <thead className="sticky top-0 bg-zinc-900 z-10">
                           <tr className="border-b border-white/10 text-xs text-zinc-500 uppercase tracking-widest">
                             <th className="py-3 px-6 font-bold w-1/3">{t('Client')}</th>
@@ -1585,7 +1585,7 @@ function AdminPaymentsTab({ user, clients }) {
 
       {/* Approval queue */}
       <div className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/4 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-4 border-b border-white/4 flex items-center justify-between">
           <h3 className="font-black text-white">{t('Payment requests')}</h3>
           <Tag color={pendingPayments.length > 0 ? 'amber' : 'slate'}>
             {pendingPayments.length} {t('pending')}
@@ -1899,9 +1899,9 @@ export function TemplateLibraryTab({ plans, setPlans, clients = [] }) {
     return (
       <div className="animate-fade-in">
         {/* Sticky Edit Header */}
-        <div className="sticky top-0 z-30 bg-zinc-900/95 backdrop-blur border-b border-white/8 px-6 py-4 -mx-6 mb-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <button onClick={() => setEditingSplit(null)} className="flex items-center gap-2 text-zinc-400 hover:text-white transition text-sm font-bold">
+        <div className="sticky top-0 z-30 bg-zinc-900/95 backdrop-blur border-b border-white/8 px-4 sm:px-6 py-4 -mx-4 sm:-mx-6 mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <button onClick={() => setEditingSplit(null)} className="flex items-center gap-2 text-zinc-400 hover:text-white transition text-sm font-bold flex-shrink-0">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
               {t('Cancel')}
             </button>
@@ -2074,7 +2074,7 @@ export function TemplateLibraryTab({ plans, setPlans, clients = [] }) {
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                           {t('Edit')}
                         </button>
-                        <button onClick={() => deleteFullSplit(split.id)} className="p-1.5 text-zinc-600 hover:text-red-500 transition rounded-lg hover:bg-red-500/10 opacity-0 group-hover:opacity-100" title={t('Delete')}>
+                        <button onClick={() => deleteFullSplit(split.id)} className="p-1.5 text-zinc-600 hover:text-red-500 transition rounded-lg hover:bg-red-500/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100" title={t('Delete')}>
                           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                         </button>
                       </div>
@@ -3699,7 +3699,7 @@ function AdminGroceryPricesTab({ plans }) {
               </div>
               <button
                 onClick={() => deleteIngredient(key)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-600 hover:bg-red-500/10 hover:text-red-500 transition opacity-0 group-hover:opacity-100"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-600 hover:bg-red-500/10 hover:text-red-500 transition opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
               >
                 ✕
               </button>
@@ -4040,7 +4040,7 @@ function AdminEducateTab() {
                     )}
                   </div>
                 </div>
-                <div className="flex gap-1.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-1.5 flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                   <Btn variant="outline" size="sm" onClick={() => startEdit(res)}>{t("Edit")}</Btn>
                   <Btn variant="danger" size="sm" onClick={() => handleDelete(res.id)}>✕</Btn>
                 </div>
@@ -4314,7 +4314,7 @@ export function AdminFoodLibraryTab() {
                 <p className="text-xs text-amber-400 font-bold mb-3">
                   📐 Enter macros for any serving size — we'll convert to per 100g automatically
                 </p>
-                <div className="grid grid-cols-5 gap-2 mb-3">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-3">
                   <div className="flex flex-col gap-1">
                     <label className="text-[10px] font-bold text-zinc-500 uppercase">{t("Grams")}</label>
                     <input
@@ -4445,7 +4445,7 @@ export function AdminFoodLibraryTab() {
                           </div>
                         </td>
                         <td className="px-5 py-3 text-right">
-                          <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center justify-end gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                             <Btn size="sm" variant="outline" onClick={() => startEdit(ing)}>{t("Edit")}</Btn>
                             <Btn size="sm" variant="danger" onClick={() => handleDelete(ing.id)}>✕</Btn>
                           </div>
