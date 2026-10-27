@@ -3577,7 +3577,7 @@ function AdminGroceryPricesTab({ plans }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <p className="text-xs text-zinc-500 uppercase tracking-widest font-bold mb-0.5">{t("Ingredient Pricing")}</p>
           <h3 className="text-2xl font-black text-white">{t("Grocery Prices")}</h3>
@@ -3861,7 +3861,7 @@ function AdminEducateTab() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <p className="text-xs text-zinc-500 uppercase tracking-widest font-bold mb-0.5">{t("Educational Content")}</p>
           <h3 className="text-2xl font-black text-white">{t("Educate Your Clients")}</h3>
