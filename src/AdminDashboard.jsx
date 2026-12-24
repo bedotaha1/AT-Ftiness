@@ -45,7 +45,7 @@ function formatLastSignIn(date) {
 // ADMIN DASHBOARD — Root
 // ═══════════════════════════════════════════════════════════════
 export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onDeleteUser, onLogout }) {
-  const { t } = useTranslation();
+  const { t, fmt } = useTranslation();
   const [tab, setTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const clients = users.filter(u => u.role === 'client');
@@ -60,6 +60,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
   const [draggedSplit, setDraggedSplit] = useState(null); // split object being dragged
   const [dropTargetId, setDropTargetId] = useState(null); // client id being hovered
   const [pendingAssign, setPendingAssign] = useState(null); // { split, client }
+  const [assignPicker, setAssignPicker] = useState(null); // split being assigned by tap (touch-friendly)
   const [pendingDelete, setPendingDelete] = useState(null); // account being deleted
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -821,7 +822,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                     if (fullSplits.length === 0) return null;
                     return (
                       <div className="bg-zinc-900/60 border border-white/6 rounded-2xl p-4">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-3">🏋️ Drag a Full Split onto a client to assign</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-3">🏋️ {t('Drag a Full Split onto a client, or tap Assign')}</p>
                         <div className="flex flex-wrap gap-3">
                           {fullSplits.map(split => {
                             const activeDays = split.blocks?.filter(b => b.isBlock && b.days?.length > 0)?.length || 0;
@@ -847,6 +848,12 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                                   <span className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">{split.cycleLength || 7}D</span>
                                   <span className="text-[10px] text-zinc-500">{activeDays} training days</span>
                                 </div>
+                                <button
+                                  onClick={() => setAssignPicker(split)}
+                                  className="mt-2.5 w-full py-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400 text-xs font-black hover:bg-amber-500/25 transition active:scale-95"
+                                >
+                                  📲 {t('Assign')}
+                                </button>
                               </div>
                             );
                           })}
@@ -859,7 +866,7 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                   <div className="bg-zinc-900 rounded-2xl border border-white/6 overflow-hidden">
                     <div className="px-6 pt-5 pb-3 border-b border-white/6">
                       <h3 className="font-black text-white text-base">{t('Clients')}</h3>
-                      {draggedSplit && <p className="text-xs text-amber-400/80 mt-1 animate-pulse">Drop on a client row to assign <span className="font-bold">{draggedSplit.name}</span></p>}
+                      {draggedSplit && <p className="text-xs text-amber-400/80 mt-1 animate-pulse">{t('Drop on a client row to assign')} <span className="font-bold">{draggedSplit.name}</span></p>}
                     </div>
                     <div className="overflow-auto" style={{ maxHeight: '50vh' }}>
                       <table className="w-full min-w-[600px] text-left border-collapse">
@@ -958,6 +965,48 @@ export function AdminDashboard({ user, users, plans, setPlans, onUpdateUser, onD
                       </table>
                     </div>
                   </div>
+
+                  {/* Assign-by-tap Picker — touch-friendly alternative to drag & drop */}
+                  {assignPicker && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in" onClick={() => setAssignPicker(null)}>
+                      <div className="bg-zinc-900 border border-white/10 rounded-2xl p-5 w-full max-w-sm shadow-2xl max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-3 mb-1">
+                          <h3 className="text-lg font-black text-white truncate">{fmt('Assign {name}', { name: assignPicker.name })}</h3>
+                          <button onClick={() => setAssignPicker(null)} className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg bg-white/5 text-zinc-400 hover:text-white transition">✕</button>
+                        </div>
+                        <p className="text-sm text-zinc-400 mb-3">{t('Choose the client who should receive this program.')}</p>
+                        <div className="space-y-2 overflow-y-auto custom-scrollbar pr-1">
+                          {clients.length === 0 && (
+                            <p className="text-center text-sm text-zinc-500 py-4">{t('No clients yet')}</p>
+                          )}
+                          {clients.map(c => {
+                            const clientPlan = plans.find(p => p.id === c.id) || {};
+                            let tDaysCount = 0;
+                            (clientPlan.training || []).forEach(b => {
+                              if (b.isBlock && b.days) { tDaysCount += b.days.filter(d => d.exercises?.length > 0).length; }
+                              else if (b.exercises?.length > 0) { tDaysCount += 1; }
+                            });
+                            const defaultSplitName = tDaysCount > 0 ? `${tDaysCount}-Day Split` : t('No active split');
+                            const displaySplitName = clientPlan.training?.[0]?.splitName || defaultSplitName;
+                            return (
+                              <button
+                                key={c.id}
+                                onClick={() => { setPendingAssign({ split: assignPicker, client: c }); setAssignPicker(null); }}
+                                className="w-full flex items-center gap-3 px-3 py-3 rounded-xl border border-white/8 bg-black/40 hover:border-amber-500/50 hover:bg-amber-500/5 active:scale-[0.98] transition text-start"
+                              >
+                                <AvatarCircle user={{ name: c.name, avatar_url: c.avatar_url }} size={36} />
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-bold text-white truncate">{c.name}</p>
+                                  <p className="text-[11px] text-zinc-500 truncate">{displaySplitName}</p>
+                                </div>
+                                <span className="text-xs font-black text-amber-500 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 whitespace-nowrap">{t('Assign')}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Confirm Assign Modal */}
                   {pendingAssign && (

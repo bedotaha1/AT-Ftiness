@@ -2260,7 +2260,7 @@ function SortableSession({
 
   return (
     <div ref={setNodeRef} style={style} className={`rounded-xl overflow-hidden mt-4 shadow-sm transition-all duration-300 ${typeDef.colorClass} ${!isDragging && !isReorderingMode ? 'animate-slide-up' : ''}`}>
-      <div className="bg-black/20 px-4 py-3 border-b border-black/20 flex items-center justify-between">
+      <div className="bg-black/20 px-4 py-3 border-b border-black/20 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 w-full">
            {isReorderingMode && (
              <div className="cursor-grab active:cursor-grabbing text-white/50 hover:text-white p-1 rounded-md transition" {...attributes} {...listeners}>
@@ -2272,7 +2272,7 @@ function SortableSession({
         </div>
         
         {!isReorderingMode && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(session.exercises || []).length > 1 && (
               <button 
                 onClick={() => setIsReorderingExercises(!isReorderingExercises)}
@@ -2900,7 +2900,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
                 {splitMode === 'days' ? `${dayCount} Training Days` : cycleLength === 14 ? '2-Week Alternating Cycle' : 'Fixed 7-Day Cycle'} · {totalExercises} exercises total
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="bg-zinc-900 border border-amber-500/30 rounded-xl p-1.5 flex flex-wrap items-center shadow-[0_0_15px_rgba(245,158,11,0.15)]">
                 <button 
                   onClick={() => {
@@ -2986,7 +2986,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
                 </div>
               )}
               {!isTemplateView && (
-                <div className="flex items-center gap-2 hidden md:flex">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Btn onClick={() => setShowSwapDays(true)} variant="outline" className="border-zinc-500/50 text-zinc-400 hover:bg-zinc-500/10 hover:text-white">
                     {t("🔄 Swap Days")}
                   </Btn>
@@ -3007,7 +3007,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
           
           return (
             <div key={node.id} className="border-2 border-slate-900 rounded-2xl overflow-hidden animate-slide-up shadow-md" style={{ animationFillMode: 'both', animationDelay: `${nodeIndex * 0.05}s` }}>
-              <div className="bg-slate-900 px-5 py-4 flex items-center justify-between group">
+              <div className="bg-slate-900 px-5 py-4 flex flex-wrap items-center justify-between gap-2 group">
                 <div className="flex items-center gap-3 w-full">
                   <span className="text-amber-400 font-black tracking-widest text-xs uppercase border border-amber-400/30 px-2 py-1 rounded bg-amber-400/10 whitespace-nowrap">
               {isTemplateView ? 'TMPLT' : node.dayOfWeek.startsWith('day') ? node.dayOfWeek.toUpperCase().replace('DAY', 'DAY ') : node.dayOfWeek.replace('w1_', 'W1 ').replace('w2_', 'W2 ').toUpperCase()}
@@ -3024,7 +3024,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
                      <h4 className="text-lg font-black text-white">{node.name.replace('W1 ', '').replace('W2 ', '')}</h4>
                   )}
                 </div>
-                <div className="flex items-center gap-3 ml-4">
+                <div className="flex flex-wrap items-center gap-2 ml-4">
                   {(node.days || []).length > 0 && (
                      <Btn variant="outline" size="sm" onClick={() => { setBlockToSaveAsTemplate(node); setBlockTemplateForm({ name: '', description: '', intensity: null }) }} className="whitespace-nowrap transition-opacity">
                        💾 Save Day as Template
@@ -3197,7 +3197,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
             </p>
 
             {/* Two column picker */}
-            <div className="grid grid-cols-[1fr_auto_1fr] gap-4 items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-4 items-start">
               {/* From */}
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-3">From</p>
@@ -3231,7 +3231,7 @@ export function AdminTrainingTab({ clientId, clientName, plans, setPlans, isTemp
               </div>
 
               {/* Swap Arrow */}
-              <div className="flex flex-col items-center justify-center pt-8 gap-3">
+              <div className="hidden sm:flex flex-col items-center justify-center pt-8 gap-3">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center border transition-all ${
                   swapFrom && swapTo ? 'bg-amber-500/15 border-amber-500/40 text-amber-400' : 'border-white/10 text-zinc-600'
                 }`}>
