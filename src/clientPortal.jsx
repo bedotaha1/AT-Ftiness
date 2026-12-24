@@ -754,7 +754,7 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
                 )}
                 {!isProMember && tab !== 'educate' && (
                   <ProLockedFeature
-                    featureName={TABS.find(item => item.id === tab)?.label || 'this feature'}
+                    featureName={t(TABS.find(item => item.id === tab)?.label || 'this feature')}
                     onRenew={() => setRenewOpen(true)}
                   />
                 )}
@@ -888,24 +888,24 @@ export function ClientPortal({ user: initialUser, users, plans, plansLoading = f
         style={{ background: 'rgba(9, 9, 11, 0.85)', backdropFilter: 'blur(12px)', borderTop: '1px solid rgba(255,255,255,0.05)', boxShadow: '0 -4px 20px rgba(0,0,0,0.3)' }}
       >
         <div className="max-w-xl mx-auto flex px-4 py-2">
-          {visibleTabs.map(t => (
+          {visibleTabs.map(tb => (
             <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
+              key={tb.id}
+              onClick={() => setTab(tb.id)}
               className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-1.5 rounded-xl transition-all"
             >
               <span
-                className={`text-xl transition-transform duration-150 ${tab === t.id ? 'scale-110' : 'scale-100'}`}
+                className={`text-xl transition-transform duration-150 ${tab === tb.id ? 'scale-110' : 'scale-100'}`}
               >
-                {t.icon}
+                {tb.icon}
               </span>
               <span
-                className={`text-xs font-black transition-colors ${tab === t.id ? '' : 'text-zinc-500'}`}
-                style={tab === t.id ? { color: S.amber } : {}}
+                className={`text-xs font-black transition-colors ${tab === tb.id ? '' : 'text-zinc-500'}`}
+                style={tab === tb.id ? { color: S.amber } : {}}
               >
-                {t.label}
+                {t(tb.label)}
               </span>
-              {tab === t.id && (
+              {tab === tb.id && (
                 <span
                   className="w-4 h-0.5 rounded-full"
                   style={{ background: S.amber }}

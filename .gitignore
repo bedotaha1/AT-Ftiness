@@ -31,3 +31,5 @@ supabase/.temp/
 supabase/.branches/
 
 at-fitness-warehouse/
+nutrition-staging/
+node_modules_corrupt_backup/

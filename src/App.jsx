@@ -4535,7 +4535,9 @@ export function AutoGenerateMealModal({ open, onClose, onConfirm }) {
 // PROGRESSION CHART MODAL
 // ═══════════════════════════════════════════════════════════════
 export function ProgressionChartModal({ open, onClose, exerciseName, history: initialHistory, exerciseId, clientId }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  // Locale for displayed dates — Arabic month/day names, Latin digits
+  const dateLoc = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
   useEscape(onClose, open)
   const [fetchedHistory, setFetchedHistory] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -4593,7 +4595,7 @@ export function ProgressionChartModal({ open, onClose, exerciseName, history: in
                 const maxW = Math.max(...daySets.map(s => Number(s.weight) || 0))
                 const volume = daySets.reduce((a, s) => a + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0)
                 return {
-                  date: new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                  date: new Date(date).toLocaleDateString(dateLoc, { month: 'short', day: 'numeric' }),
                   fullDate: date,
                   maxWeight: maxW || null,
                   volume: Math.round(volume),
@@ -4609,7 +4611,7 @@ export function ProgressionChartModal({ open, onClose, exerciseName, history: in
                     <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
                       <span className="text-lg">🏆</span>
                       <div>
-                        <p className="text-amber-400 font-black text-sm">{t("Personal best")}: {best.maxWeight} kg</p>
+                        <p className="text-amber-400 font-black text-sm">{t("Personal best")}: {best.maxWeight} {t('kg')}</p>
                         <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">{best.date}</p>
                       </div>
                     </div>
@@ -4648,14 +4650,14 @@ export function ProgressionChartModal({ open, onClose, exerciseName, history: in
                   {/* Per-session summary */}
                   {chartData.map((d, idx) => (
                     <div key={idx} className="flex justify-between items-center py-2.5 border-b border-white/5 last:border-0 hover:bg-white/5 px-2 rounded-lg transition">
-                      <span className="text-zinc-400 font-bold text-sm">{new Date(d.fullDate).toLocaleDateString()}</span>
+                      <span className="text-zinc-400 font-bold text-sm">{new Date(d.fullDate).toLocaleDateString(dateLoc)}</span>
                       <div className="flex gap-4 items-center">
                         <div className="flex flex-col text-right">
                           <span className="text-zinc-300 font-black text-sm">{d.volume}</span>
                           <span className="text-[9px] text-zinc-500 tracking-wider uppercase font-bold">{t("Volume")}</span>
                         </div>
                         <div className="flex flex-col text-right">
-                          <span className="text-amber-400 font-black text-sm">{d.maxWeight} kg</span>
+                          <span className="text-amber-400 font-black text-sm">{d.maxWeight} {t('kg')}</span>
                           <span className="text-[9px] text-zinc-500 tracking-wider uppercase font-bold">{t("Max Weight")}</span>
                         </div>
                       </div>
@@ -4797,8 +4799,10 @@ function RestControls({ onExtend, onSkip }) {
 }
 
 export function WorkoutHistoryModal({ open, onClose, clientId }) {
-  const { t } = useTranslation()
+  const { t, fmt, lang } = useTranslation()
   useEscape(onClose, open)
+  // Locale for displayed dates — Arabic month/day names, Latin digits
+  const dateLoc = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
   const [monthOffset, setMonthOffset] = useState(0)
@@ -4831,7 +4835,7 @@ export function WorkoutHistoryModal({ open, onClose, clientId }) {
 
   const now = new Date()
   const viewMonth = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1)
-  const monthLabel = viewMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const monthLabel = viewMonth.toLocaleDateString(dateLoc, { month: 'long', year: 'numeric' })
   const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate()
   const firstWeekday = viewMonth.getDay()
 
@@ -4892,7 +4896,7 @@ export function WorkoutHistoryModal({ open, onClose, clientId }) {
                 disabled={monthOffset <= -6}
                 className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-bold transition disabled:opacity-30"
               >
-                ←
+                {lang === 'ar' ? '→' : '←'}
               </button>
               <span className="text-white font-black text-sm">{monthLabel}</span>
               <button
@@ -4900,13 +4904,13 @@ export function WorkoutHistoryModal({ open, onClose, clientId }) {
                 disabled={monthOffset >= 0}
                 className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-bold transition disabled:opacity-30"
               >
-                →
+                {lang === 'ar' ? '←' : '→'}
               </button>
             </div>
 
             {/* Calendar */}
             <div className="grid grid-cols-7 gap-1.5 mb-2">
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+              {(lang === 'ar' ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']).map((d, i) => (
                 <div key={i} className="text-center text-[9px] text-zinc-600 font-black uppercase">{d}</div>
               ))}
               {Array.from({ length: firstWeekday }).map((_, i) => <div key={`e${i}`} />)}
@@ -4945,8 +4949,8 @@ export function WorkoutHistoryModal({ open, onClose, clientId }) {
                       <div className="flex-1 min-w-0">
                         <p className="text-white text-xs font-bold truncate">{s.day_label || t("Workout")}</p>
                         <p className="text-[10px] text-zinc-500 font-bold">
-                          {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          {minutes !== null ? ` · ${minutes} min` : ` · ${t("in progress")}`}
+                          {start.toLocaleDateString(dateLoc, { month: 'short', day: 'numeric' })} · {start.toLocaleTimeString(dateLoc, { hour: '2-digit', minute: '2-digit' })}
+                          {minutes !== null ? ` · ${fmt('{n} min', { n: minutes })}` : ` · ${t("in progress")}`}
                         </p>
                       </div>
                       <span className="text-[10px] text-zinc-400 font-black">
@@ -4965,11 +4969,36 @@ export function WorkoutHistoryModal({ open, onClose, clientId }) {
   )
 }
 
+// ─── Day-cycle tracking (day-based plans) ─────────────────────────────
+// A "cycle" is one pass through the assigned training days (Day 1 … Day N).
+// Days only reset once EVERY assigned day has been completed — never on a
+// calendar boundary. A day counts once per cycle; completing the final
+// remaining day closes the cycle immediately and starts a fresh one.
+function computeDayCycle(completedSessionsAsc, planDayIds) {
+  const completed = {} // dayId -> latest completed session row in the current cycle
+  let cycleJustCompletedAt = null
+  let lastCompletionAt = null
+  if (!planDayIds || !planDayIds.length) return { completed, cycleJustCompletedAt, lastCompletionAt }
+  for (const s of completedSessionsAsc) {
+    const day = s.day_of_week
+    if (!planDayIds.includes(day)) continue
+    if (completed[day]) continue // already counted in this cycle
+    completed[day] = s
+    lastCompletionAt = s.started_at
+    if (planDayIds.every(id => completed[id])) {
+      // All assigned days done — reset immediately, fresh cycle ready
+      for (const id of planDayIds) delete completed[id]
+      cycleJustCompletedAt = s.started_at
+    }
+  }
+  return { completed, cycleJustCompletedAt, lastCompletionAt }
+}
+
 // ═══════════════════════════════════════════════════════════════
 // EXERCISE VIEW
 // ═══════════════════════════════════════════════════════════════
 export function ExerciseView({ plan, user }) {
-  const { t } = useTranslation();
+  const { t, fmt, lang } = useTranslation();
   const { toast } = useToast();
   const MOTIVATIONAL_SENTENCES = [
     "That is what discipline looks like. Stack another win on the month.",
@@ -5008,8 +5037,9 @@ export function ExerciseView({ plan, user }) {
     return isWeek2 ? 'w2_' : 'w1_';
   }, [is14Day, user?.subscription_start, user?.created_at])
 
-  // Completed days tracking for day-based mode
+  // Completed days tracking for day-based mode (cycle-gated, see computeDayCycle)
   const [completedDaysThisWeek, setCompletedDaysThisWeek] = useState({})
+  const [cycleJustCompleted, setCycleJustCompleted] = useState(false) // banner: all assigned days just finished
   const [viewingCompletedDay, setViewingCompletedDay] = useState(null) // { dayId, logs, session }
   
   // Refresh trigger — increments when app becomes visible so we re-fetch completion data
@@ -5022,51 +5052,48 @@ export function ExerciseView({ plan, user }) {
     return () => document.removeEventListener('visibilitychange', handleVis)
   }, [])
 
-  // Get week boundaries (Saturday 00:00 to next Saturday 00:00 — resets Friday midnight)
-  const getWeekBounds = () => {
-    const now = new Date()
-    const dayOfWeek = now.getDay() // 0=Sun, 6=Sat
-    const diffToSat = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1)
-    const weekStart = new Date(now)
-    weekStart.setDate(now.getDate() + diffToSat)
-    weekStart.setHours(0, 0, 0, 0)
-    const weekEnd = new Date(weekStart)
-    weekEnd.setDate(weekStart.getDate() + 7)
-    return { weekStart, weekEnd }
-  }
-
   // Helper: get today as local YYYY-MM-DD (avoids UTC mismatch for Egypt timezone)
   const getLocalDateStr = (d) => {
     const dt = d || new Date()
     return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`
   }
 
-  // Fetch completed sessions this week for day-based mode
-  useEffect(() => {
+  // Cycle-gated completion tracking for day-based plans: days only reset once
+  // EVERY assigned day has been completed — never on a calendar boundary.
+  const fetchCompleted = useCallback(async () => {
     if (!isDayBased || !plan?.id) return
-    const fetchCompleted = async () => {
-      const { weekStart, weekEnd } = getWeekBounds()
-      const { data } = await supabase
-        .from('training_sessions')
-        .select('*')
-        .eq('client_id', plan.id)
-        .not('completed_at', 'is', null)
-        .gte('started_at', weekStart.toISOString())
-        .lt('started_at', weekEnd.toISOString())
-      const map = {}
-      if (data) {
-        data.forEach(s => {
-          if (s.day_of_week?.startsWith('day')) {
-            map[s.day_of_week] = s
-          }
-        })
-      }
-      setCompletedDaysThisWeek(map)
-    }
+    const planDayIds = (plan?.training || []).filter(s => s.dayOfWeek?.startsWith('day')).map(s => s.dayOfWeek)
+    const { data } = await supabase
+      .from('training_sessions')
+      .select('*')
+      .eq('client_id', plan.id)
+      .not('completed_at', 'is', null)
+      .like('day_of_week', 'day%')
+      .order('started_at', { ascending: false })
+      .limit(300)
+    // Walk the cycle oldest → newest
+    const { completed, cycleJustCompletedAt, lastCompletionAt } = computeDayCycle((data || []).slice().reverse(), planDayIds)
+    setCompletedDaysThisWeek(completed)
+    setCycleJustCompleted(!!cycleJustCompletedAt && (!lastCompletionAt || lastCompletionAt <= cycleJustCompletedAt))
+  }, [isDayBased, plan?.id])
+
+  useEffect(() => {
     fetchCompleted()
-  }, [isDayBased, plan?.id, refreshTrigger])
+  }, [fetchCompleted, refreshTrigger])
 
   const [activeDayId, setActiveDayId] = useState(() => {
+    // If a session is already in progress (restored from localStorage below),
+    // always land on the day that session belongs to — otherwise the client
+    // gets stuck on another day with no way back to the live session.
+    try {
+      if (plan?.id) {
+        const stored = localStorage.getItem(`atf_session_${plan.id}`)
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          if (parsed && parsed.isActive && parsed.dayId) return parsed.dayId
+        }
+      }
+    } catch { /* corrupted data, ignore */ }
     if (isDayBased) {
       // Default to 'day1' — will be updated once completion data loads
       return 'day1'
@@ -5075,14 +5102,19 @@ export function ExerciseView({ plan, user }) {
     return WEEK_DEF.find(d => d.id === today) ? today : 'sat'
   })
 
-  // Auto-select first incomplete day once completion data loads
+  // Auto-select the first incomplete day on load and after a session finishes.
+  // Never hijacks a day the client picked manually, and never steals the view
+  // while a session is live or a completed-day log is open.
   useEffect(() => {
     if (!isDayBased) return
+    if (manualDayPickRef.current) return
+    if (activeSession || viewingCompletedDay) return
     const dayBlocks = (plan?.training || []).filter(s => s.dayOfWeek?.startsWith('day'))
     const firstIncomplete = dayBlocks.find(b => !completedDaysThisWeek[b.dayOfWeek])
-    if (firstIncomplete && !activeSession) {
+    if (firstIncomplete) {
       setActiveDayId(firstIncomplete.dayOfWeek)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [completedDaysThisWeek, isDayBased])
   
   // --- localStorage keys ---
@@ -5123,6 +5155,7 @@ export function ExerciseView({ plan, user }) {
   const sessionStartMsRef = useRef(0)
   const [historyOpen, setHistoryOpen] = useState(false)
   const autoFinishInFlightRef = useRef(false)
+  const manualDayPickRef = useRef(false) // true once the client picks a day tab manually
 
   const [inputs, setInputs] = useState(() => {
     if (!plan?.id) return {}
@@ -5133,6 +5166,7 @@ export function ExerciseView({ plan, user }) {
     return {}
   })
   const [savingEx, setSavingEx] = useState(null)
+  const [startingSession, setStartingSession] = useState(false) // true while the 12h-cooldown check is in flight
   const [exerciseHistory, setExerciseHistory] = useState({})
   const [saveError, setSaveError] = useState(null) // visual error state for failed saves
   
@@ -5143,6 +5177,7 @@ export function ExerciseView({ plan, user }) {
   const [chartEx, setChartEx] = useState(null)
   const [videoEx, setVideoEx] = useState(null)
   const [completionSummary, setCompletionSummary] = useState(null)
+  const [lastLoggedSet, setLastLoggedSet] = useState(null) // { exId, setIdx } — drives the "JUST LOGGED" chip
 
   const playBeep = () => {
     try {
@@ -5209,7 +5244,7 @@ export function ExerciseView({ plan, user }) {
         }
       }
     } else {
-      nextLabel = `${t('Set')} ${setIdx + 2} ${t('of')} ${prescribedSets}`
+      nextLabel = fmt('Set {a} of {b}', { a: setIdx + 2, b: prescribedSets })
     }
 
     const restSec = Number(restTime) > 0 ? Number(restTime) : DEFAULT_REST_SECONDS
@@ -5394,6 +5429,7 @@ export function ExerciseView({ plan, user }) {
     if (isDayBased) {
       return flatDays.filter(d => d.dayOfWeek?.startsWith('day')).map((d, i) => ({
         id: d.dayOfWeek,
+        dayNumber: i + 1,
         label: d.name || `Day ${i + 1}`,
         full: d.name || `Day ${i + 1}`,
         dayData: d,
@@ -5406,6 +5442,7 @@ export function ExerciseView({ plan, user }) {
       let match = flatDays.find(d => d.dayOfWeek === targetId)
       return {
         ...wd,
+        dayNumber: i + 1,
         dayData: match || null,
         type: match?.type || 'rest',
         isCompleted: false
@@ -5415,6 +5452,22 @@ export function ExerciseView({ plan, user }) {
 
   const activeDay = mappedDays.find(d => d.id === activeDayId)
   const exercises = activeDay?.dayData?.exercises || []
+
+  // The day the live session belongs to — may differ from the day being viewed
+  const sessionDay = activeSession ? mappedDays.find(d => d.id === activeSession.dayId) : null
+  const sessionExercises = sessionDay?.dayData?.exercises || exercises
+  const isViewingOtherDay = !!activeSession && activeDayId !== activeSession.dayId
+
+  // Translated display name for a mapped day (coach-given name wins when present)
+  const dayDisplayName = (d) => {
+    if (!d) return ''
+    if (d.dayData?.name) return d.dayData.name
+    if (isDayBased) return fmt('Day {n}', { n: d.dayNumber })
+    return t(d.full)
+  }
+
+  // Locale for displayed dates — Arabic month/day names, Latin digits
+  const dateLoc = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
 
   // --- DB History Loader ---
   useEffect(() => {
@@ -5486,47 +5539,59 @@ export function ExerciseView({ plan, user }) {
   const handleStartSession = async () => {
     autoFinishInFlightRef.current = false
     setCompletionSummary(null)
-    // 12-hour cooldown check
+    // Capture the day at click time — the client may tap other days while the
+    // cooldown check below is in flight, so never read activeDayId after an await.
+    const dayId = activeDayId
+    const dayLabel = activeDay?.dayData?.name || 'Workout'
+    setStartingSession(true)
     try {
-      // Bypass cooldown for testing
-      const testEmails = ['abdulrahmantaha120@gmail.com', 'test@gamil.com']
-      if (testEmails.includes(plan?.email) || plan?.email?.includes('test')) {
-         // skip cooldown check for testing
-      } else {
-        const { data: recentSessions } = await supabase
-          .from('training_sessions')
-          .select('started_at')
-          .eq('client_id', plan.id)
-          .order('started_at', { ascending: false })
-          .limit(1)
-        if (recentSessions && recentSessions.length > 0) {
-          const lastStart = new Date(recentSessions[0].started_at)
-          const hoursSince = (Date.now() - lastStart.getTime()) / (1000 * 60 * 60)
-          if (hoursSince < COOLDOWN_HOURS) {
-            const nextAvailable = new Date(lastStart.getTime() + COOLDOWN_HOURS * 60 * 60 * 1000)
-            setCooldownUntil(nextAvailable)
-            setShowCooldownModal(true)
-            return
+      // 12-hour cooldown check
+      try {
+        // Bypass cooldown for testing
+        const testEmails = ['abdulrahmantaha120@gmail.com', 'test@gamil.com']
+        if (testEmails.includes(plan?.email) || plan?.email?.includes('test')) {
+           // skip cooldown check for testing
+        } else {
+          const { data: recentSessions } = await supabase
+            .from('training_sessions')
+            .select('started_at')
+            .eq('client_id', plan.id)
+            .order('started_at', { ascending: false })
+            .limit(1)
+          if (recentSessions && recentSessions.length > 0) {
+            const lastStart = new Date(recentSessions[0].started_at)
+            const hoursSince = (Date.now() - lastStart.getTime()) / (1000 * 60 * 60)
+            if (hoursSince < COOLDOWN_HOURS) {
+              const nextAvailable = new Date(lastStart.getTime() + COOLDOWN_HOURS * 60 * 60 * 1000)
+              setCooldownUntil(nextAvailable)
+              setShowCooldownModal(true)
+              return
+            }
           }
         }
-      }
-    } catch (e) { console.error('Cooldown check failed', e) }
+      } catch (e) { console.error('Cooldown check failed', e) }
 
-    const now = new Date()
-    setActiveSession({ dayId: activeDayId, startTime: now, localTimerStart: now })
-    setSessionTimer(0)
-    // Insert session row immediately so the coach can see it live
-    try {
-      await supabase.from('training_sessions').insert({
-        client_id: plan.id,
-        day_of_week: activeDayId,
-        day_label: activeDay?.dayData?.name || 'Workout',
-        exercises_total: exercises.length,
-        exercises_done: 0,
-        started_at: now.toISOString(),
-        completed_at: null
-      })
-    } catch (e) { console.error('Session start insert failed', e) }
+      const now = new Date()
+      // Snap the view back to the day this session belongs to, then go live
+      setActiveDayId(dayId)
+      setViewingCompletedDay(null)
+      setActiveSession({ dayId, startTime: now, localTimerStart: now })
+      setSessionTimer(0)
+      // Insert session row immediately so the coach can see it live
+      try {
+        await supabase.from('training_sessions').insert({
+          client_id: plan.id,
+          day_of_week: dayId,
+          day_label: dayLabel,
+          exercises_total: exercises.length,
+          exercises_done: 0,
+          started_at: now.toISOString(),
+          completed_at: null
+        })
+      } catch (e) { console.error('Session start insert failed', e) }
+    } finally {
+      setStartingSession(false)
+    }
   }
 
   const handleResumeSession = async (session) => {
@@ -5551,9 +5616,17 @@ export function ExerciseView({ plan, user }) {
     })
   }
 
+  // Return the view to the day the live session belongs to (sticky timer bar tap)
+  const handleReturnToSessionDay = () => {
+    if (!activeSession) return
+    manualDayPickRef.current = true
+    setViewingCompletedDay(null)
+    setActiveDayId(activeSession.dayId)
+  }
+
   // Gate: check completion before finishing
   const handleFinishClick = () => {
-    if (allCompleted) {
+    if (sessionAllCompleted) {
       doFinishSession(false, { celebrate: true })
     } else {
       setShowFinishConfirm(true)
@@ -5565,7 +5638,7 @@ export function ExerciseView({ plan, user }) {
     const startTimeISO = activeSession.startTime instanceof Date ? activeSession.startTime.toISOString() : activeSession.startTime
     
     // Calculate skipped exercises for coach notification
-    const skippedExercises = exercises.filter(ex => {
+    const skippedExercises = sessionExercises.filter(ex => {
       const todayStr = getLocalDateStr()
       const hist = exerciseHistory[ex.id]?.[todayStr]
       const prescribedSets = parseInt(ex.sets) || 1
@@ -5579,7 +5652,7 @@ export function ExerciseView({ plan, user }) {
       const updatePayload = {
         completed_at: new Date().toISOString(),
         duration_seconds: finishedElapsed,
-        exercises_done: doneCount
+        exercises_done: sessionDoneCount
       }
       // Add skipped exercises info for coach visibility
       if (skippedExercises.length > 0) {
@@ -5613,11 +5686,11 @@ export function ExerciseView({ plan, user }) {
       setCompletionSummary({
         duration: formatTime(finishedElapsed),
         monthlyWorkouts,
-        monthName: new Date().toLocaleDateString('en-US', { month: 'long' }),
+        monthName: new Date().toLocaleDateString(dateLoc, { month: 'long' }),
         motivation
       })
     } else {
-      toast(`Great job! Session completed in ${formatTime(finishedElapsed)}. 💪`, 'success', 6000)
+      toast(fmt('Great job! Session completed in {time}. 💪', { time: formatTime(finishedElapsed) }), 'success', 6000)
     }
     setActiveSession(null)
     setSessionTimer(0)
@@ -5625,32 +5698,17 @@ export function ExerciseView({ plan, user }) {
     clearRest()
     // Clear persisted inputs for this day
     if (INPUTS_KEY) localStorage.removeItem(INPUTS_KEY)
-    
-    // Refresh completed days for day-based mode
-    if (isDayBased) {
-      const { weekStart, weekEnd } = getWeekBounds()
-      const { data } = await supabase
-        .from('training_sessions')
-        .select('*')
-        .eq('client_id', plan.id)
-        .not('completed_at', 'is', null)
-        .gte('started_at', weekStart.toISOString())
-        .lt('started_at', weekEnd.toISOString())
-      const map = {}
-      if (data) {
-        data.forEach(s => {
-          if (s.day_of_week?.startsWith('day')) {
-            map[s.day_of_week] = s
-          }
-        })
-      }
-      setCompletedDaysThisWeek(map)
-    }
+
+    // Refresh cycle-gated completion so the view can advance to the next day
+    manualDayPickRef.current = false
+    await fetchCompleted()
   }
 
   // --- Database Save Set Logic ---
   const saveSingleSet = async (exId, setIdx, restTime) => {
     if (!plan?.id) return
+    // Never log into the session's day while the client is viewing another day
+    if (activeSession && activeDayId !== activeSession.dayId) return
     const curSets = inputs[exId] || []
     const setData = curSets[setIdx]
     if (!setData || !setData.weight || !setData.reps) return
@@ -5718,9 +5776,9 @@ export function ExerciseView({ plan, user }) {
                 
                 setTimeout(() => {
                   if (curReps >= prevReps) {
-                    toast(`Insane! You increased the weight by ${weightInc}% and kept or increased the reps! Incredible progress! 🔥\n\nيا وحش! لقد قمت بزيادة الوزن بنسبة ${weightInc}% وحافظت على التكرارات أو زدتها! تقدم مذهل! 🔥`, 'success', 8000)
+                    toast(fmt('Insane! You increased the weight by {pct}% and kept or increased the reps! Incredible progress! 🔥', { pct: weightInc }), 'success', 8000)
                   } else {
-                    toast(`Great job! You increased the weight by ${weightInc}% with only ${repsDec}% decrease in reps, that's Insane! 💪\n\nعمل رائع! لقد زدت الوزن بنسبة ${weightInc}% مع انخفاض بنسبة ${repsDec}% فقط في التكرارات، هذا جنون! 💪`, 'success', 8000)
+                    toast(fmt("Great job! You increased the weight by {pct}% with only {drop}% decrease in reps, that's Insane! 💪", { pct: weightInc, drop: repsDec }), 'success', 8000)
                   }
                 }, 300)
               }
@@ -5795,26 +5853,44 @@ export function ExerciseView({ plan, user }) {
       // Rest UI still starts so the flow matches a successful log
       startRest(exId, setIdx, restTime, nextInputs)
     }
+    setLastLoggedSet({ exId, setIdx })
     setSavingEx(null)
   }
 
-  const doneCount = exercises.filter(ex => {
+  const sessionDoneCount = sessionExercises.filter(ex => {
     const todayStr = getLocalDateStr()
     const hist = exerciseHistory[ex.id]?.[todayStr]
     const prescribedSets = parseInt(ex.sets) || 1
     return Array.isArray(hist) && hist.filter(s => s && s.done).length >= prescribedSets
   }).length
 
-  const allCompleted = exercises.length > 0 && doneCount === exercises.length
+  const sessionAllCompleted = sessionExercises.length > 0 && sessionDoneCount === sessionExercises.length
 
   useEffect(() => {
-    if (!activeSession || !allCompleted || autoFinishInFlightRef.current) return
+    if (!activeSession || !sessionAllCompleted || autoFinishInFlightRef.current) return
     autoFinishInFlightRef.current = true
     clearRest()
     doFinishSession(false, { celebrate: true }).finally(() => {
       autoFinishInFlightRef.current = false
     })
-  }, [activeSession, allCompleted])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSession, sessionAllCompleted])
+
+  // ─── "Final set" emphasis ─────────────────────────────────────────
+  // Makes the workout's finish line impossible to miss: the last set of the
+  // last exercise, and the true last remaining set of the day.
+  const dayExerciseList = (activeDay?.dayData?.sessions || []).flatMap(s => s.exercises || [])
+  const todayStrForEmphasis = getLocalDateStr()
+  const doneSetsOf = (ex) => {
+    const hist = exerciseHistory[ex.id]?.[todayStrForEmphasis]
+    return Array.isArray(hist) ? hist.filter(s => s && s.done).length : 0
+  }
+  const pendingSetCount = dayExerciseList.reduce(
+    (acc, ex) => acc + Math.max(0, (parseInt(ex.sets) || 1) - doneSetsOf(ex)),
+    0
+  )
+  const lastExerciseId = dayExerciseList.length ? dayExerciseList[dayExerciseList.length - 1].id : null
+  const lastRemainingExerciseId = ([...dayExerciseList].reverse().find(ex => doneSetsOf(ex) < (parseInt(ex.sets) || 1)) || {}).id || null
 
   return (
     <div className={`space-y-4 ${activeSession ? 'pb-32' : 'pb-8'}`}>
@@ -5845,15 +5921,17 @@ export function ExerciseView({ plan, user }) {
       <WorkoutHistoryModal open={historyOpen} onClose={() => setHistoryOpen(false)} clientId={plan?.id} />
       {mappedDays.length > 0 && (
         <div className={`flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-hide snap-x`}>
-          {mappedDays.map((d, i) => {
+          {mappedDays.map((d) => {
             const isDayComplete = isDayBased ? d.isCompleted : false
             const sessionData = isDayBased ? completedDaysThisWeek[d.id] : null
             const isDayIncomplete = sessionData ? (sessionData.exercises_done < sessionData.exercises_total) : false
             const isActive = activeDayId === d.id
-            const isDisabled = !!activeSession && activeSession.dayId !== d.id
+            const isSessionDay = !!activeSession && activeSession.dayId === d.id
+            const isDisabled = startingSession
 
             const handleDayClick = async () => {
-              if (activeSession) return
+              if (isDisabled) return
+              manualDayPickRef.current = true
               // Day-based completed day: show read-only log view
               if (isDayBased && isDayComplete && !isActive) {
                 const session = completedDaysThisWeek[d.id]
@@ -5867,7 +5945,7 @@ export function ExerciseView({ plan, user }) {
                     .order('created_at', { ascending: true })
                   setViewingCompletedDay({
                     dayId: d.id,
-                    dayName: d.label || d.full,
+                    dayName: dayDisplayName(d),
                     session,
                     logs: logs || [],
                     exercises: d.dayData?.exercises || [],
@@ -5895,15 +5973,15 @@ export function ExerciseView({ plan, user }) {
                       : isDayComplete
                         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-md shadow-emerald-500/10'
                         : 'bg-zinc-900 border-white/6 text-zinc-400 hover:bg-white/5'
-                } ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
+                } ${isSessionDay && !isActive ? 'ring-2 ring-amber-400 animate-pulse' : ''} ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
               >
                 {isDayBased ? (
                   <>
                     <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-0.5">
-                      {d.dayData?.dayOfWeek?.replace('day', 'Day ')}
+                      {fmt('Day {n}', { n: d.dayNumber })}
                     </span>
                     <span className={`text-xs font-bold truncate max-w-[72px] ${isDayComplete ? 'text-emerald-300' : ''}`}>
-                      {d.label}
+                      {dayDisplayName(d)}
                     </span>
                     {isDayComplete && <span className="text-sm mt-0.5">✅</span>}
                     {!isDayComplete && d.type === 'workout' && <span className="text-sm mt-0.5">🏋️</span>}
@@ -5911,7 +5989,7 @@ export function ExerciseView({ plan, user }) {
                   </>
                 ) : (
                   <>
-                    <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">{d.label}</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-1">{t(d.label)}</span>
                     <span className="text-xl">{d.type === 'workout' ? '🏋️' : d.type === 'active_resting' ? '🏃‍♂️' : '🛌'}</span>
                   </>
                 )}
@@ -5921,12 +5999,28 @@ export function ExerciseView({ plan, user }) {
         </div>
       )}
 
-      {/* All days completed banner (day-based) */}
-      {isDayBased && mappedDays.length > 0 && mappedDays.every(d => d.isCompleted) && (
+      {/* All assigned days completed (day-based) — cycle complete, days reset */}
+      {isDayBased && cycleJustCompleted && (
         <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 text-center animate-fade-in mb-4">
           <span className="text-3xl block mb-2">🎉</span>
-          <h3 className="text-lg font-black text-emerald-400">{t("Week Complete!")}</h3>
-          <p className="text-sm text-zinc-400 mt-1">{t("You've crushed all your training days this week. Rest up and come back stronger!")}</p>
+          <h3 className="text-lg font-black text-emerald-400">{t("All Days Complete!")}</h3>
+          <p className="text-sm text-zinc-400 mt-1">{t("You finished every training day — your days have reset. Start the next round whenever you're ready!")}</p>
+        </div>
+      )}
+
+      {/* Viewing another day while a session is live — clear way back */}
+      {isViewingOtherDay && activeSession && (
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 flex items-center gap-3 animate-fade-in">
+          <span className="text-2xl">⏱️</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-black text-amber-400">{t("Session in progress")}</p>
+            <p className="text-xs text-zinc-300">
+              {fmt("Tap the timer bar below to return to {day} and continue logging.", { day: dayDisplayName(sessionDay) })}
+            </p>
+          </div>
+          <Btn onClick={handleReturnToSessionDay} size="sm" className="bg-amber-500 text-black font-black flex-shrink-0">
+            {t("↩ Back to session")}
+          </Btn>
         </div>
       )}
 
@@ -5934,9 +6028,9 @@ export function ExerciseView({ plan, user }) {
       <div className="rounded-2xl border border-white/6 p-5 relative overflow-hidden" style={{ background: 'rgba(24, 24, 27, 0.4)', backdropFilter: 'blur(12px)' }}>
         <div className="flex justify-between items-center relative z-10">
           <div>
-            <h2 className="text-xl font-black text-white">{activeDay?.dayData?.name || `${activeDay.full} Routine`}</h2>
+            <h2 className="text-xl font-black text-white">{activeDay?.dayData?.name || fmt('{day} Routine', { day: dayDisplayName(activeDay) })}</h2>
             <p className="text-sm text-zinc-400 uppercase font-bold tracking-widest mt-1">
-              {activeDay?.type.replace('_', ' ')}
+              {activeDay?.type ? t(String(activeDay.type).replace('_', ' ')) : ''}
             </p>
           </div>
           
@@ -5958,7 +6052,7 @@ export function ExerciseView({ plan, user }) {
         <div className="text-center py-16 text-zinc-500">
           <p className="text-5xl mb-3">{activeDay?.type === 'rest' ? '🛌' : '🏋️'}</p>
           <p className="font-bold text-zinc-400">
-            {activeDay?.type === 'rest' ? 'Rest Day. Take it easy.' : 'No exercises planned.'}
+            {activeDay?.type === 'rest' ? t('Rest Day. Take it easy.') : t('No exercises planned.')}
           </p>
         </div>
       )}
@@ -5973,7 +6067,7 @@ export function ExerciseView({ plan, user }) {
             <div key={session.id} className={`rounded-3xl p-1 transition-all duration-300 ${typeDef.colorClass}`}>
               <div className="bg-black/40 backdrop-blur-xl rounded-[22px] p-4">
                 <h3 className="text-sm font-black uppercase tracking-widest mb-4 flex items-center gap-2 opacity-90">
-                  ⚡ {typeDef.label} <span className="text-[10px] ml-auto bg-black/50 px-2 py-1 rounded shadow-inner">{sessionExercises.length} Exercises</span>
+                  ⚡ {t(typeDef.label)} <span className="text-[10px] ml-auto bg-black/50 px-2 py-1 rounded shadow-inner">{fmt('{n} Exercises', { n: sessionExercises.length })}</span>
                 </h3>
                 <div className="space-y-3">
                   {sessionExercises.map((ex, i) => {
@@ -5996,6 +6090,12 @@ export function ExerciseView({ plan, user }) {
                           opacity: (!activeSession || isUnlocked || isDone) ? 1 : 0.6
                         }}
                       >
+                        {/* Finish-line banner — only the very last set remains */}
+                        {ex.id === lastRemainingExerciseId && pendingSetCount === 1 && (
+                          <div className="mb-3 px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/25 to-red-500/25 border border-amber-500/50 text-center animate-pulse">
+                            <p className="text-sm font-black text-amber-300">🔥 {t("ONE SET LEFT — THE LAST ONE!")}</p>
+                          </div>
+                        )}
                         <div className="flex items-start gap-4">
                           <div
                             className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl font-black text-sm shadow-inner"
@@ -6013,8 +6113,13 @@ export function ExerciseView({ plan, user }) {
                               <h4 className={`font-black text-base ${isDone ? 'text-emerald-400' : 'text-white'}`}>
                                 {ex.name}
                               </h4>
+                              {ex.id === lastRemainingExerciseId && !isDone && (
+                                <span className="text-[9px] font-black uppercase tracking-widest bg-red-500/20 text-red-300 border border-red-500/40 px-2 py-0.5 rounded-full">
+                                  {t("Last Exercise")}
+                                </span>
+                              )}
                               
-                              {activeSession && !isDone && !isUnlocked && (
+                              {activeSession && !isViewingOtherDay && !isDone && !isUnlocked && (
                                  <Btn variant="outline" size="sm" onClick={() => setUnlockedExId(ex.id)} className="border-blue-500/50 text-blue-400 hover:bg-blue-500/10 shadow-inner">
                                    {t("🏋️ Do this now")}
                                  </Btn>
@@ -6031,9 +6136,9 @@ export function ExerciseView({ plan, user }) {
                             </div>
 
                             <div className="flex flex-wrap gap-1.5 mb-1.5 opacity-80">
-                              <Tag color="slate">{ex.sets} sets × {ex.reps} reps</Tag>
-                              <Tag color="amber">RIR {ex.rir}</Tag>
-                              {ex.restTime && <Tag color="green">⏱ Rest {ex.restTime}s</Tag>}
+                              <Tag color="slate">{fmt('{sets} sets × {reps} reps', { sets: ex.sets, reps: ex.reps })}</Tag>
+                              <Tag color="amber">{fmt('RIR {n}', { n: ex.rir })}</Tag>
+                              {ex.restTime && <Tag color="green">⏱ {fmt('Rest {n}s', { n: ex.restTime })}</Tag>}
                               <button
                                 onClick={(e) => {
                                    e.stopPropagation()
@@ -6051,14 +6156,21 @@ export function ExerciseView({ plan, user }) {
                             
                         {/* Validation & Multi-Set Logs */}
                         <div className="mt-4 space-y-2 bg-black/40 rounded-xl p-3 border border-white/5 relative shadow-inner">
-                              {!activeSession && !isDone && (
+                              {isViewingOtherDay && (
+                                <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-xl text-center px-4">
+                                  <span className="text-sm font-black text-amber-400 uppercase tracking-widest flex items-center gap-2 drop-shadow-lg">
+                                     {t("⏱ Session in progress — tap the timer bar to go back")}
+                                  </span>
+                                </div>
+                              )}
+                              {!isViewingOtherDay && !activeSession && !isDone && (
                                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-sm rounded-xl">
                                   <span className="text-sm font-black text-zinc-400 uppercase tracking-widest flex items-center gap-2 drop-shadow-lg">
                                      {t("🔒 Session Not Started")}
                                   </span>
                                 </div>
                               )}
-                              {activeSession && !isUnlocked && !isDone && (
+                              {!isViewingOtherDay && activeSession && !isUnlocked && !isDone && (
                                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-[2px] rounded-xl cursor-not-allowed text-center px-4">
                                   <span className="text-sm font-black text-blue-400 uppercase tracking-widest flex items-center gap-2 drop-shadow-lg">
                                      {t('Click "Do this now" to unlock')}
@@ -6072,7 +6184,7 @@ export function ExerciseView({ plan, user }) {
                                     const prev = getPreviousBest(ex.id)
                                     if (!prev) return <span className="text-[10px] text-zinc-500">{t("No previous history")}</span>
                                     const daysDiff = Math.floor((new Date(getLocalDateStr()) - new Date(prev.date)) / (1000*60*60*24))
-                                    const dateLabel = daysDiff <= 7 ? t('Last week') : new Date(prev.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                                    const dateLabel = daysDiff <= 7 ? t('Last week') : new Date(prev.date).toLocaleDateString(dateLoc, { day: 'numeric', month: 'short' })
                                     return (
                                       <span className="text-[10px] text-zinc-400 font-medium">
                                         {t("Best")} <span className="text-zinc-500">({dateLabel})</span>: <strong className="text-zinc-300">{prev.weight}{prev.unit || 'kg'} × {prev.reps}</strong>
@@ -6086,6 +6198,11 @@ export function ExerciseView({ plan, user }) {
                                 const isPrevSetDone = sIdx === 0 || inputs[ex.id][sIdx - 1]?.done
                                 const isRowLocked = (!isPrevSetDone || setData.done) && !isDone
                                 const canSave = isPrevSetDone && !setData.done && setData.weight && setData.reps
+
+                                // Final-set emphasis flags
+                                const isFinalSetOfFinalExercise = !setData.done && ex.id === lastExerciseId && sIdx === (parseInt(ex.sets) || 1) - 1
+                                const isFinishLineSet = isFinalSetOfFinalExercise && pendingSetCount === 1
+                                const isJustLogged = !!lastLoggedSet && lastLoggedSet.exId === ex.id && lastLoggedSet.setIdx === sIdx
                                 
                                 // Get previous workout's set data + date
                                 let prevSessionSet = null
@@ -6102,11 +6219,33 @@ export function ExerciseView({ plan, user }) {
 
                                 return (
                                   <Fragment key={sIdx}>
-                                  <div className="bg-white/5 border border-white/4 rounded-xl p-3 sm:p-4 relative shadow-inner flex flex-col gap-3">
+                                  <div className={`rounded-xl p-3 sm:p-4 relative shadow-inner flex flex-col gap-3 transition-all duration-300 ${
+                                    isFinishLineSet
+                                      ? 'bg-amber-500/15 border-2 border-amber-400 shadow-[0_0_24px_rgba(245,158,11,0.45)]'
+                                      : isFinalSetOfFinalExercise
+                                        ? 'bg-amber-500/10 border-2 border-amber-500/60 shadow-[0_0_16px_rgba(245,158,11,0.25)]'
+                                        : isJustLogged
+                                          ? 'bg-emerald-500/10 border border-emerald-500/40'
+                                          : 'bg-white/5 border border-white/4'
+                                  }`}>
+                                    {(isFinalSetOfFinalExercise || isJustLogged) && (
+                                      <div className="flex items-center gap-2 flex-wrap">
+                                        {isFinalSetOfFinalExercise && (
+                                          <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${isFinishLineSet ? 'bg-gradient-to-r from-amber-400 to-red-500 text-white animate-pulse' : 'bg-amber-500/20 text-amber-400 border border-amber-500/40'}`}>
+                                            🏁 {isFinishLineSet ? t("FINAL SET — FINISH STRONG!") : t("FINAL SET")}
+                                          </span>
+                                        )}
+                                        {isJustLogged && (
+                                          <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                                            ✓ {t("Just Logged")}
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
                                     <div className="flex items-start gap-3">
                                       {/* Set Indicator */}
-                                      <div className={`w-6 mt-5 text-center text-[12px] font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
-                                        S{sIdx + 1}
+                                      <div className={`w-10 mt-5 text-center text-[11px] leading-tight font-black ${setData.done ? 'text-emerald-500' : isRowLocked ? 'text-zinc-600' : 'text-amber-500'}`}>
+                                        {fmt('Set {n}', { n: sIdx + 1 })}
                                       </div>
                                       
                                       {/* Inputs Container */}
@@ -6114,7 +6253,7 @@ export function ExerciseView({ plan, user }) {
                                         {/* Per-set previous history — always visible */}
                                         {prevSessionSet && prevSessionSet.weight && prevSessionSet.reps && (() => {
                                           const daysDiff = Math.floor((new Date(getLocalDateStr()) - new Date(prevSetDate)) / (1000*60*60*24))
-                                          const dateLabel = daysDiff <= 7 ? t('Last week') : new Date(prevSetDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                                          const dateLabel = daysDiff <= 7 ? t('Last week') : new Date(prevSetDate).toLocaleDateString(dateLoc, { day: 'numeric', month: 'short' })
                                           return (
                                             <div className="text-[11px] text-zinc-400 font-medium px-1 flex items-center gap-1.5">
                                               <span className="text-zinc-500">({dateLabel})</span>
@@ -6142,8 +6281,8 @@ export function ExerciseView({ plan, user }) {
                                                   isRowLocked ? 'bg-black/30 text-zinc-600 cursor-not-allowed border border-white/5' : 'bg-black/40 text-zinc-400 border border-white/10 cursor-pointer shadow-inner'
                                                 }`}
                                               >
-                                                <span className={`px-2 py-1 rounded-md transition-all ${(!setData.unit || setData.unit === 'kg') ? 'bg-amber-500 text-black shadow-sm' : 'hover:text-white'}`}>KG</span>
-                                                <span className={`px-2 py-1 rounded-md transition-all ${setData.unit === 'lbs' ? 'bg-amber-500 text-black shadow-sm' : 'hover:text-white'}`}>LB</span>
+                                                <span className={`px-2 py-1 rounded-md transition-all ${(!setData.unit || setData.unit === 'kg') ? 'bg-amber-500 text-black shadow-sm' : 'hover:text-white'}`}>{t('KG')}</span>
+                                                <span className={`px-2 py-1 rounded-md transition-all ${setData.unit === 'lbs' ? 'bg-amber-500 text-black shadow-sm' : 'hover:text-white'}`}>{t('LB')}</span>
                                               </button>
                                             </div>
                                             <input 
@@ -6190,15 +6329,17 @@ export function ExerciseView({ plan, user }) {
                                     <button
                                       onClick={() => saveSingleSet(ex.id, sIdx, ex.restTime)}
                                       disabled={savingEx === `${ex.id}_${sIdx}` || setData.done || !canSave}
-                                      className={`w-full px-4 py-3 sm:py-2.5 rounded-xl text-sm font-black transition-all shadow-md ${
-                                        setData.done 
-                                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed' 
+                                      className={`w-full rounded-xl font-black transition-all shadow-md ${
+                                        setData.done
+                                          ? 'px-4 py-3 sm:py-2.5 text-sm bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed'
                                           : !canSave
-                                            ? 'bg-zinc-800 text-zinc-600 cursor-not-allowed border border-white/5 shadow-none'
-                                            : 'bg-amber-400 text-zinc-900 shadow-amber-400/20 hover:scale-102 active:scale-95'
+                                            ? 'px-4 py-3 sm:py-2.5 text-sm bg-zinc-800 text-zinc-600 cursor-not-allowed border border-white/5 shadow-none'
+                                            : isFinishLineSet
+                                              ? 'px-4 py-4 text-base bg-gradient-to-r from-amber-400 to-red-500 text-white shadow-red-500/30 hover:scale-102 active:scale-95'
+                                              : 'px-4 py-3 sm:py-2.5 text-sm bg-amber-400 text-zinc-900 shadow-amber-400/20 hover:scale-102 active:scale-95'
                                       }`}
                                     >
-                                      {savingEx === `${ex.id}_${sIdx}` ? '...' : setData.done ? '✓ Done' : 'Log Set'}
+                                      {savingEx === `${ex.id}_${sIdx}` ? '...' : setData.done ? t('✓ Done') : isFinishLineSet ? t('🔥 Finish Workout') : t('Log Set')}
                                     </button>
                                   </div>
 
@@ -6216,7 +6357,7 @@ export function ExerciseView({ plan, user }) {
                                         />
                                         <div className="flex-1 min-w-[110px]">
                                           {restDone ? (
-                                            <p className="font-black text-emerald-400 text-base">GO! 🔥</p>
+                                            <p className="font-black text-emerald-400 text-base">{t('GO! 🔥')}</p>
                                           ) : (
                                             <>
                                               <p className="text-emerald-300 font-black text-sm leading-tight">{t('Rest')}</p>
@@ -6244,23 +6385,32 @@ export function ExerciseView({ plan, user }) {
         })}
       </div>
 
-      {/* STICKY ACTIVE SESSION BANNER */}
+      {/* STICKY ACTIVE SESSION BANNER — tapping it returns to the session day */}
       {activeSession && createPortal(
         <div className="fixed left-0 right-0 z-[60] p-4 animate-slide-up" style={{ bottom: '76px', backdropFilter: 'blur(20px)' }}>
            <div className="absolute inset-0 bg-black border-t border-white/10" />
-           <div className="max-w-xl mx-auto flex items-center justify-between relative">
-              <div className="flex items-center gap-3">
-                 <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center animate-pulse">
+           <div className="max-w-xl mx-auto flex items-center justify-between relative gap-3">
+              <button
+                 onClick={handleReturnToSessionDay}
+                 title={fmt("Tap to return to {day}", { day: dayDisplayName(sessionDay) })}
+                 className="flex items-center gap-3 flex-1 min-w-0 rounded-xl px-1 py-1 transition active:scale-95 hover:bg-white/5"
+              >
+                 <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center animate-pulse flex-shrink-0">
                     <span className="text-xl">⏱️</span>
                  </div>
-                 <div>
+                 <div className="min-w-0">
                     <p className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">{t("Active Workout")}</p>
-                    <p className="text-2xl font-black text-white" style={{ fontFamily: "'Outfit', sans-serif" }}>
-                       {activeSession ? <SessionClock startMs={getSessionStartMs(activeSession)} /> : '00:00'}
+                    <p className="text-2xl font-black text-white leading-none" style={{ fontFamily: "'Outfit', sans-serif" }}>
+                       <SessionClock startMs={getSessionStartMs(activeSession)} />
+                    </p>
+                    <p className={`text-[11px] font-bold truncate ${isViewingOtherDay ? 'text-amber-400 animate-pulse' : 'text-zinc-400'}`}>
+                       {isViewingOtherDay
+                         ? fmt("↩ Tap to return to {day}", { day: dayDisplayName(sessionDay) })
+                         : fmt("Session day: {day}", { day: dayDisplayName(sessionDay) })}
                     </p>
                  </div>
-              </div>
-              <Btn onClick={handleFinishClick} className="bg-red-500 hover:bg-red-600 text-white font-black px-6 shadow-xl shadow-red-500/20">
+              </button>
+              <Btn onClick={handleFinishClick} className="bg-red-500 hover:bg-red-600 text-white font-black px-6 shadow-xl shadow-red-500/20 flex-shrink-0">
                  {t("■ Finish Workout")}
               </Btn>
            </div>
@@ -6294,7 +6444,7 @@ export function ExerciseView({ plan, user }) {
             </div>
 
             <p className="text-sm text-amber-300 font-bold leading-relaxed mb-6">
-              “{completionSummary.motivation}”
+              “{t(completionSummary.motivation)}”
             </p>
 
             <Btn full onClick={() => setCompletionSummary(null)}>
@@ -6323,7 +6473,7 @@ export function ExerciseView({ plan, user }) {
               />
               <div className="flex-1 min-w-[120px]">
                 {restDone ? (
-                  <p className="text-lg font-black text-emerald-400 leading-tight">GO! 🔥</p>
+                  <p className="text-lg font-black text-emerald-400 leading-tight">{t('GO! 🔥')}</p>
                 ) : (
                   <>
                     <p className="text-white font-black text-sm leading-tight">{t('Rest up — set complete!')}</p>
@@ -6381,20 +6531,20 @@ export function ExerciseView({ plan, user }) {
             <div className="bg-black/40 rounded-2xl p-4 border border-white/5 mb-4">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-black text-zinc-500 uppercase tracking-widest">{t("Progress")}</span>
-                <span className="text-sm font-black text-amber-400">{doneCount}/{exercises.length} {t("exercises")}</span>
+                <span className="text-sm font-black text-amber-400">{sessionDoneCount}/{sessionExercises.length} {t("exercises")}</span>
               </div>
               <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden mb-4">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
-                    width: `${exercises.length > 0 ? (doneCount / exercises.length) * 100 : 0}%`,
-                    background: doneCount === 0 ? '#ef4444' : doneCount < exercises.length ? '#f59e0b' : '#10b981'
+                    width: `${sessionExercises.length > 0 ? (sessionDoneCount / sessionExercises.length) * 100 : 0}%`,
+                    background: sessionDoneCount === 0 ? '#ef4444' : sessionDoneCount < sessionExercises.length ? '#f59e0b' : '#10b981'
                   }}
                 />
               </div>
               {/* Incomplete exercises list */}
               <div className="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar">
-                {exercises.map(ex => {
+                {sessionExercises.map(ex => {
                   const todayStr = getLocalDateStr()
                   const hist = exerciseHistory[ex.id]?.[todayStr]
                   const prescribedSets = parseInt(ex.sets) || 1
@@ -6430,7 +6580,7 @@ export function ExerciseView({ plan, user }) {
                 {t("💪 Keep Going!")}
               </button>
               <button
-                onClick={doFinishSession}
+                onClick={() => doFinishSession(false)}
                 className="flex-1 py-3 rounded-xl bg-zinc-800 border border-white/10 text-sm font-black text-zinc-400 hover:text-red-400 hover:border-red-500/30 transition-all"
               >
                 {t("End Anyway")}
@@ -6456,10 +6606,10 @@ export function ExerciseView({ plan, user }) {
             <div className="bg-black/40 rounded-2xl p-4 border border-white/5 mb-5 text-center">
               <p className="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2">{t("Next session available at")}</p>
               <p className="text-2xl font-black text-amber-400" style={{ fontFamily: "'Outfit', sans-serif" }}>
-                {cooldownUntil ? cooldownUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--'}
+                {cooldownUntil ? cooldownUntil.toLocaleTimeString(dateLoc, { hour: '2-digit', minute: '2-digit' }) : '--:--'}
               </p>
               <p className="text-xs text-zinc-500 mt-1">
-                {cooldownUntil ? cooldownUntil.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) : ''}
+                {cooldownUntil ? cooldownUntil.toLocaleDateString(dateLoc, { weekday: 'long', month: 'short', day: 'numeric' }) : ''}
               </p>
             </div>
 
@@ -6491,7 +6641,7 @@ export function ExerciseView({ plan, user }) {
                 {viewingCompletedDay.session && (
                   <div className="flex items-center gap-3 mt-2">
                     <span className="text-xs text-zinc-400">
-                      {new Date(viewingCompletedDay.session.started_at).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })}
+                      {new Date(viewingCompletedDay.session.started_at).toLocaleDateString(dateLoc, { weekday: 'long', month: 'short', day: 'numeric' })}
                     </span>
                     {viewingCompletedDay.session.duration_seconds && (
                       <span className="text-xs font-bold text-amber-400">
@@ -6553,7 +6703,7 @@ export function ExerciseView({ plan, user }) {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {logs.map((log, sIdx) => (
                         <div key={log.id || sIdx} className="bg-white/5 rounded-xl px-3 py-2 border border-white/5">
-                          <div className="text-[10px] font-black text-zinc-500 mb-0.5">S{sIdx + 1}</div>
+                          <div className="text-[10px] font-black text-zinc-500 mb-0.5">{fmt('Set {n}', { n: sIdx + 1 })}</div>
                           <div className="text-sm font-black text-white">
                             {log.weight}<span className="text-zinc-500 text-xs">{log.unit || 'kg'}</span>
                             <span className="text-zinc-400 font-medium"> × {log.reps}</span>
